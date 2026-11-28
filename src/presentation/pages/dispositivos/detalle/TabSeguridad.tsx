@@ -183,17 +183,21 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
   const { t } = useTranslation()
   const { confirmarBroker } = useFlota()
   const [nota, setNota] = useState('')
+  const [token, setToken] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [mensaje, setMensaje] = useState<Mensaje>(null)
+  // HU-44 esc. 2: broker por API; el token nuevo ya está en el nodo como relevo.
+  const conRelevo = dispositivo.broker_pendiente_motivo === 'esperando_relevo'
 
   const enviar = async (evento: React.FormEvent) => {
     evento.preventDefault()
     setEnviando(true)
     setMensaje(null)
-    const resultado = await confirmarBroker(dispositivo.id, nota.trim())
+    const resultado = await confirmarBroker(dispositivo.id, nota.trim(), conRelevo ? token.trim() : undefined)
     setEnviando(false)
     if (resultado === 'ok') {
       setNota('')
+      setToken('')
       setMensaje({ tipo: 'ok', texto: t('dispositivos.brokerConfirmado') })
     } else {
       setMensaje({ tipo: 'error', texto: t('comunes.error') })
@@ -223,6 +227,13 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
               </span>
             )}
           </Aviso>
+          {conRelevo && (
+            <div>
+              <Label htmlFor="broker-token">{t('dispositivos.tokenRelevo')}</Label>
+              <Input id="broker-token" value={token} required minLength={16} maxLength={200} autoComplete="off" spellCheck={false}
+                onChange={(e) => setToken(e.target.value)} />
+            </div>
+          )}
           <div>
             <Label htmlFor="broker-nota">{t('dispositivos.notaBroker')}</Label>
             <Input id="broker-nota" value={nota} maxLength={500} onChange={(e) => setNota(e.target.value)} />
