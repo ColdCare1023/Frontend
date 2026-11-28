@@ -48,6 +48,20 @@ export function AccionContextual({
     )
   }
   if (accion === 'reenviar') return <ReenviarDesafio dispositivo={dispositivo} variante={variante} className={className} />
+  // HU-44 esc. 2: con el broker por API la confirmación pide el token del relevo;
+  // se hace en la pestaña de seguridad del equipo, no desde la fila.
+  if (dispositivo.broker_pendiente_motivo === 'esperando_relevo') {
+    return (
+      <Button
+        variant={variante}
+        size="sm"
+        className={cn('relative z-10', className)}
+        onClick={() => navigate(`/dispositivos/${encodeURIComponent(dispositivo.id)}?tab=seguridad`)}
+      >
+        {t('dispositivos.confirmarBroker')}
+      </Button>
+    )
+  }
   return <ConfirmarConsola dispositivo={dispositivo} variante={variante} className={className} />
 }
 
