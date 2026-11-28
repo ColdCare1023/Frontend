@@ -1880,8 +1880,10 @@
     "brokerPendienteMotivo": {
       "modo_manual": "Motivo: el broker se administra a mano (EMQX Serverless).",
       "api_broker_error": "Motivo: la API del broker rechazó la operación; revise la instancia.",
-      "api_broker_sin_configurar": "Motivo: la API del broker no está configurada en el backend."
-    }
+      "api_broker_sin_configurar": "Motivo: la API del broker no está configurada en el backend.",
+      "esperando_relevo": "Motivo: el token nuevo debe cargarse primero en el nodo (mqtt_relevo); al confirmar con él, el sistema lo carga en el broker."
+    },
+    "tokenRelevo": "Token cargado en el nodo como relevo"
   },
   "comunes": {
     "ayudaPantalla": "Acerca de {{pagina}}",

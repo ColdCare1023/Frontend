@@ -179,9 +179,10 @@ export function useDispositivos() {
   // HU-43/HU-44: el administrador declara hecha en la consola de EMQX la
   // operación que quedó pendiente (crear/actualizar o retirar el usuario).
   const confirmarBroker = useCallback(
-    async (deviceId: string, nota: string | undefined): Promise<'ok' | 'error'> => {
+    async (deviceId: string, nota: string | undefined, token?: string): Promise<'ok' | 'error'> => {
       try {
-        await apiClient.post(rutaApi`/api/dispositivos/${deviceId}/broker/confirmar`, { nota: nota || undefined })
+        // HU-44 esc. 2: con el broker por API, la rotación se confirma con el token ya cargado en el nodo.
+        await apiClient.post(rutaApi`/api/dispositivos/${deviceId}/broker/confirmar`, { nota: nota || undefined, token: token || undefined })
         await consultar()
         return 'ok'
       } catch {

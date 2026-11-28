@@ -1880,8 +1880,10 @@
     "brokerPendienteMotivo": {
       "modo_manual": "Reason: the broker is managed manually (EMQX Serverless).",
       "api_broker_error": "Reason: the broker API rejected the operation; check the instance.",
-      "api_broker_sin_configurar": "Reason: the broker API is not configured in the backend."
-    }
+      "api_broker_sin_configurar": "Reason: the broker API is not configured in the backend.",
+      "esperando_relevo": "Reason: the new token must first be loaded on the node (mqtt_relevo); confirming with it loads it into the broker."
+    },
+    "tokenRelevo": "Token loaded on the node as relay"
   },
   "comunes": {
     "ayudaPantalla": "About {{pagina}}",

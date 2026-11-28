@@ -3107,7 +3107,7 @@
           "dispositivos"
         ],
         "summary": "Confirmar Operacion Broker",
-        "description": "HU-43/HU-44: el administrador confirma que hizo en la consola del broker\nla operación pendiente (crear/actualizar o retirar el usuario del nodo).\n\nCambiar la contraseña en la consola no cierra las sesiones abiertas: tras\nconfirmar se expulsa la sesión, para que quien siguiera conectado con el\ntoken anterior tenga que reautenticarse (y el broker ya lo rechace).\n\nRotación por compromiso: confirmar NO termina la retención. Si la consola\nno se cambió (o el cambio no se guardó), el broker seguiría aceptando el\ntoken filtrado. Se envía un desafío y la retención termina cuando el nodo\nlo firma con el token nuevo (`posesion_pendiente` hasta entonces).",
+        "description": "HU-43/HU-44: el administrador confirma que hizo en la consola del broker\nla operación pendiente (crear/actualizar o retirar el usuario del nodo).\n\nCambiar la contraseña en la consola no cierra las sesiones abiertas: tras\nconfirmar se expulsa la sesión, para que quien siguiera conectado con el\ntoken anterior tenga que reautenticarse (y el broker ya lo rechace).\n\nRotación por compromiso: confirmar NO termina la retención. Si la consola\nno se cambió (o el cambio no se guardó), el broker seguiría aceptando el\ntoken filtrado. Se envía un desafío y la retención termina cuando el nodo\nlo firma con el token nuevo (`posesion_pendiente` hasta entonces).\n\nHU-44 esc. 2 con el broker administrado por API: la rotación quedó\nesperando el relevo; aquí, con el token ya cargado en el nodo, el backend\ncomprueba que es el emitido (contra su hash), lo carga en el broker y recién\nentonces expulsa la sesión.",
         "operationId": "confirmar_operacion_broker_api_dispositivos__device_id__broker_confirmar_post",
         "security": [
           {
@@ -5339,12 +5339,25 @@
               }
             ],
             "title": "Nota"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "ConfirmarBrokerRequest",
-        "description": "HU-43/HU-44: el administrador confirma que hizo la operación pendiente\nen la consola del broker."
+        "description": "HU-43/HU-44: el administrador confirma que hizo la operación pendiente\nen la consola del broker. Con el broker administrado por API, la rotación se\nconfirma con el token ya cargado en el nodo (HU-44 esc. 2)."
       },
       "CredencialDispositivoResponse": {
         "properties": {
