@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useReportesBPA = vi.hoisted(() => vi.fn())
 // `importOriginal`: solo se sustituye el hook. `diasDeRango`,
@@ -14,6 +14,11 @@ vi.mock('@/application/hooks/useReportesBPA', async (importOriginal) => ({
 
 import { ReportesPage } from '@/presentation/pages/ReportesPage'
 import { fechaRelativa } from '@/presentation/pages/reportes/formatoReporte'
+
+// Una prueba fija la fecha; se restaura aunque falle.
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 function montar(over: Record<string, unknown> = {}) {
   const acciones = {
@@ -100,6 +105,12 @@ describe('ReportesPage (RF-13, HU-38)', () => {
   })
 
   it('los atajos ajustan las fechas sin generar', async () => {
+    // Fecha fija a mitad de mes: el día 30 de un mes de 30 días «Este mes» y
+    // «30 días» son el mismo rango y `atajoDe` marca «30 días» (la prueba
+    // fallaba solo ese día). Solo se fija Date; los temporizadores siguen reales
+    // para no bloquear a userEvent.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-15T15:00:00Z'))
     const { generar } = montar()
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: '30 días' }))
