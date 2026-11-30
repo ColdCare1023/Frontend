@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
+import type { EstadoAlerta } from '@/domain/value-objects/EstadoAlerta'
 import { apiClient, API_BASE_URL, getAccessToken } from '../api/apiClient'
 import { normalizarFechasUtc } from '../api/fechasUtc'
 import { EVENTO_SSE_DEMO } from '../demo/constantesDemo'
@@ -40,7 +41,14 @@ export interface CambioConectividad {
  * nodo, alertas y avisos de buffer no llegaban en tiempo real.
  */
 export const EVENTOS_LECTURA = ['lectura', 'fallo_sensor', 'inferencia_omitida'] as const
-export const EVENTOS_ALERTA = ['alerta', 'episodio_actualizado', 'recuperacion'] as const
+/**
+ * D6 (HU-23 esc. 3 / HU-32): `alerta_actualizada` es el reconocimiento, la
+ * atención o la rectificación hechos por una persona (quizá en otra sesión),
+ * emitido por `alertas_router.py` tras el COMMIT. Llega a `onAlerta` para que
+ * las listas y el contador «Alertas pendientes (N)» se relean sin esperar al
+ * sondeo; no es una alerta nueva, así que no genera aviso.
+ */
+export const EVENTOS_ALERTA = ['alerta', 'episodio_actualizado', 'recuperacion', 'alerta_actualizada'] as const
 /** Contrato v1.0 (`event_type`) y eventos heredados (`tipo_sse`). */
 const EVENTOS_OFFLINE = ['lwt_offline', 'desconexion'] as const
 const EVENTOS_ONLINE = ['online', 'reconexion'] as const
@@ -85,6 +93,12 @@ export interface EventoAlerta {
   device_id: string
   temperatura_interna?: number | null
   timestamp?: string
+  /** `alerta_actualizada`: alerta que cambió, su estado nuevo, qué cambió
+   *  (`reconocimiento` | `atencion` | `rectificacion`) y quién (UUID). */
+  id?: string
+  estado?: EstadoAlerta
+  cambio?: string
+  actor_id?: string
 }
 
 export interface AvisoDispositivo {
