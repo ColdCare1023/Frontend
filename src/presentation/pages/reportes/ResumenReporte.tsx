@@ -15,6 +15,7 @@ import { Esqueleto } from '../../components/ui/esqueleto'
 import { BarraTiempoEnRango } from './BarraTiempoEnRango'
 import { CurvaMiniReporte } from './CurvaMiniReporte'
 import { textoPorcentaje } from './formatoReporte'
+import { UbicacionesPeriodo } from './UbicacionesPeriodo'
 
 const MAX_EQUIPOS = 5
 
@@ -149,6 +150,7 @@ function ContenidoResumen({
           ))}
         </dl>
       </div>
+      <UbicacionesPeriodo reporte={reporte} />
       <div className="grid grid-cols-2 gap-2 px-4 pb-4 sm:flex sm:flex-wrap sm:items-center xl:px-5">
         <h3 className="sr-only">{t('reportes.descargas')}</h3>
         <Button size="sm" className="col-span-2 w-full max-sm:h-11 sm:w-auto" aria-busy={descargandoPdf} disabled={descargandoPdf} onClick={onPdf}>

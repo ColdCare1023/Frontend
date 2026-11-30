@@ -21,6 +21,12 @@ export interface Dispositivo {
   fecha_instalacion: string | null
   instalado_por: string | null
   observaciones_instalacion: string | null
+  /**
+   * HU-51 esc. 2: responsable físico de la instalación (texto libre, ≤ 120).
+   * Opcional: un backend anterior no lo envía y `instalado_por` (quien la
+   * registró) sigue siendo la única referencia.
+   */
+  responsable_instalacion?: string | null
   // HU-53/HU-54: responsable registrado (destinatario de notificaciones).
   responsable_nombre: string | null
   responsable_email: string | null
@@ -62,7 +68,13 @@ export interface Dispositivo {
   ultimo_latido_en?: string | null
 }
 
-export type OperacionBroker = 'aprovisionar' | 'retirar'
+/**
+ * HU-43/HU-44: operaciones del broker que pueden quedar pendientes. HU-44
+ * esc. 3: «expulsar_sesion» = la credencial se retiró pero el broker no cerró
+ * la sesión abierta; confirmarla en el sistema reintenta la expulsión.
+ */
+export const OPERACIONES_BROKER = ['aprovisionar', 'retirar', 'expulsar_sesion'] as const
+export type OperacionBroker = (typeof OPERACIONES_BROKER)[number]
 
 /** B-16: capacidad nominal del buffer LittleFS del nodo (300 archivos × 100 lecturas). */
 export const CAPACIDAD_BUFFER_LITTLEFS = 30_000
@@ -106,6 +118,31 @@ export interface CredencialRotada {
   sesion_broker_cerrada: boolean | null
   /** HU-44: rotación por compromiso pendiente en la consola: la telemetría se retiene. */
   telemetria_retenida?: boolean
+}
+
+/**
+ * HU-44 esc. 3: respuesta de la revocación. En el backend la credencial queda
+ * revocada de inmediato; esto dice qué hizo el broker.
+ */
+export interface RevocacionCredencial {
+  device_id: string
+  revocada_en: string
+  /** true: el broker retiró el usuario; false: su API falló; null: no se intentó (modo manual o sin API). */
+  credencial_broker_retirada?: boolean | null
+  /** true: cerró la sesión abierta (o no había); false: no la cerró; null: API del broker no configurada. */
+  sesion_broker_cerrada?: boolean | null
+  broker_pendiente?: OperacionBroker | null
+  broker_pendiente_motivo?: string | null
+  /** Instrucción del backend cuando el broker no completó la revocación. */
+  mensaje_broker?: string | null
+}
+
+/**
+ * HU-44 esc. 3: la revocación solo se informa como completa si el broker retiró
+ * la credencial y no dejó la sesión abierta. Sin cuerpo no se sabe: no lo está.
+ */
+export function revocacionCompletaEnBroker(revocacion: RevocacionCredencial | null | undefined): boolean {
+  return revocacion?.credencial_broker_retirada === true && revocacion.sesion_broker_cerrada !== false
 }
 
 /** HU-44: «compromiso» = el token anterior se filtró (retiene la telemetría hasta confirmar la consola). */

@@ -171,3 +171,21 @@ describe('demoAdapter — instalación (HU-51)', () => {
     expect(await cambios('FARM-02-CDL')).toBe(antes)
   })
 })
+
+describe('demoAdapter — revocación (HU-44 esc. 3)', () => {
+  it('responde 200 con el resultado en el broker, como el backend', async () => {
+    const respuesta = await demoAdapter(crearConfig({
+      method: 'post',
+      url: '/api/dispositivos/FARM-02-CDL/credenciales/revocar',
+      data: JSON.stringify({ motivo: 'Equipo extraviado' }),
+    }))
+
+    expect(respuesta.status).toBe(200)
+    // La demo modela el broker manual (EMQX Serverless): queda pendiente retirar el usuario.
+    expect(respuesta.data).toMatchObject({
+      device_id: 'FARM-02-CDL', credencial_broker_retirada: null, sesion_broker_cerrada: null,
+      broker_pendiente: 'retirar', broker_pendiente_motivo: 'modo_manual',
+    })
+    expect((respuesta.data as { mensaje_broker: string }).mensaje_broker).toMatch(/FARM-02-CDL/)
+  })
+})

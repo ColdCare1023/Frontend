@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import { Loader2, ShieldAlert } from 'lucide-react'
 
-import { useAuthStore } from '@/application/stores/authStore'
+import { SesionCerradaDuranteOperacion, useAuthStore } from '@/application/stores/authStore'
 import { AuthShell } from '../components/auth/AuthShell'
 import { CamposPasswordNueva } from '../components/auth/CamposPasswordNueva'
 import { errorPasswordNueva } from '../components/auth/errorPasswordNueva'
@@ -46,6 +46,8 @@ export function CambiarPasswordPage() {
       await cambiarPassword(actual, password)
       void navigate('/dashboard', { replace: true })
     } catch (err) {
+      // HU-40 esc. 3: el usuario salió con el cambio en vuelo; ya está en el login.
+      if (err instanceof SesionCerradaDuranteOperacion) return
       const estado = axios.isAxiosError(err) ? err.response?.status : undefined
       const detalle = axios.isAxiosError(err) ? String(err.response?.data?.detail ?? '') : ''
       setError(

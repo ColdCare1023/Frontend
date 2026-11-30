@@ -10,6 +10,8 @@ import {
   SidePanel, SidePanelBody, SidePanelContent, SidePanelHeader, SidePanelTitle, SidePanelTrigger,
 } from '@/presentation/components/ui/side-panel'
 
+import type { RangoCurvaTablero } from '../HistorialPage'
+
 const Historial = lazy(() => import('../HistorialPage').then((m) => ({ default: m.HistorialPage })))
 const Alertas = lazy(() => import('../AlertasPage').then((m) => ({ default: m.AlertasPage })))
 const Reportes = lazy(() => import('../ReportesPage').then((m) => ({ default: m.ReportesPage })))
@@ -20,7 +22,11 @@ const Guia = lazy(() => import('../GuiaPage').then((m) => ({ default: m.GuiaPage
 const RUTAS_CONSULTA = ['/historial', '/alertas', '/reportes', '/trazabilidad', '/metricas-ia', '/guia'] as const
 type RutaConsulta = typeof RUTAS_CONSULTA[number]
 
-export function ConsultasFarmacia({ equipoId }: { equipoId?: string | null }) {
+/**
+ * HU-36 desde el tablero. HU-31 esc. 4: `rangoCurva` enlaza el panel de
+ * filtros del Historial con el rango de la curva del monitoreo.
+ */
+export function ConsultasFarmacia({ equipoId, rangoCurva }: { equipoId?: string | null; rangoCurva?: RangoCurvaTablero }) {
   const { t } = useTranslation()
   const rol = useAuthStore((s) => s.usuario?.rol)
   const [abierto, setAbierto] = useState(false)
@@ -113,7 +119,7 @@ export function ConsultasFarmacia({ equipoId }: { equipoId?: string | null }) {
           <SidePanelBody key={ruta} hidden={activa !== ruta} className="overscroll-contain bg-background px-3 py-3 sm:px-5">
             <section ref={activa === ruta ? cuerpoActual : undefined} tabIndex={-1} aria-label={t(item.claveI18n)} className="outline-none">
               <Suspense fallback={<p role="status" className="py-2 text-body text-muted">{t('app.cargando')}</p>}>
-                {ruta === '/historial' && <Historial key={equipoId ?? ''} integrada equipoId={equipoId} />}
+                {ruta === '/historial' && <Historial key={equipoId ?? ''} integrada equipoId={equipoId} rangoCurva={rangoCurva} />}
                 {ruta === '/alertas' && <Alertas integrada />}
                 {ruta === '/reportes' && <Reportes key={equipoId ?? ''} integrada equipoId={equipoId} />}
                 {ruta === '/trazabilidad' && <Integridad integrada />}

@@ -201,3 +201,58 @@ describe('AuditoriaPage — HU-42/HU-50: resultado real, seguridad y exportació
     expect(codigos).not.toContain('BLOQUEO_TEMPORAL')
   })
 })
+
+/** HU-50 esc. 3: la correlación por IP usa el filtro del SERVIDOR (`ip_origen`), no las 200 filas cargadas. */
+describe('AuditoriaPage — filtro por IP de origen (HU-50 esc. 3)', () => {
+  beforeEach(() => useAuditoria.mockReset())
+
+  it('consulta al servidor con la IP y conserva los demás filtros', async () => {
+    const usuario = userEvent.setup()
+    const consultar = vi.fn()
+    useAuditoria.mockReturnValue({ registros: [registro()], cargando: false, consultar })
+    render(<AuditoriaPage />)
+
+    await usuario.type(screen.getByLabelText(/acción/i), 'LOGIN_FALLIDO')
+    await usuario.type(screen.getByLabelText(/^IP de origen$/i), ' 203.0.113.7 ')
+    await usuario.click(screen.getByRole('button', { name: /^buscar$/i }))
+
+    expect(consultar).toHaveBeenLastCalledWith(expect.objectContaining({ accion: 'LOGIN_FALLIDO', ip_origen: '203.0.113.7' }))
+    expect(screen.getByText('IP: 203.0.113.7')).toBeInTheDocument()
+  })
+
+  it('acepta una IPv6', async () => {
+    const usuario = userEvent.setup()
+    const consultar = vi.fn()
+    useAuditoria.mockReturnValue({ registros: [registro()], cargando: false, consultar })
+    render(<AuditoriaPage />)
+
+    await usuario.type(screen.getByLabelText(/^IP de origen$/i), '2001:db8::1')
+    await usuario.click(screen.getByRole('button', { name: /^buscar$/i }))
+
+    expect(consultar).toHaveBeenLastCalledWith(expect.objectContaining({ ip_origen: '2001:db8::1' }))
+  })
+
+  it.each(['300.1.1.1', '10.0.0', '10.0.0.0/8', 'servidor-1'])('una IP inválida (%s) no consulta y explica el formato', async (ip) => {
+    const usuario = userEvent.setup()
+    const consultar = vi.fn()
+    useAuditoria.mockReturnValue({ registros: [registro()], cargando: false, consultar })
+    render(<AuditoriaPage />)
+
+    await usuario.type(screen.getByLabelText(/^IP de origen$/i), ip)
+    await usuario.click(screen.getByRole('button', { name: /^buscar$/i }))
+
+    expect(consultar).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent(/IPv4 o IPv6/)
+    expect(screen.getByLabelText(/^IP de origen$/i)).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('una IP del resumen de orígenes filtra en el servidor', async () => {
+    const consultar = vi.fn()
+    useAuditoria.mockReturnValue({ registros: [registro({ resultado: 'fallido' })], cargando: false, consultar })
+    render(<AuditoriaPage />)
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /filtrar por la IP 190\.12\.4\.7/i }))
+
+    expect(consultar).toHaveBeenLastCalledWith(expect.objectContaining({ ip_origen: '190.12.4.7' }))
+  })
+})

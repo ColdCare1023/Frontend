@@ -315,7 +315,10 @@ describe('Detalle de dispositivo (pestañas)', () => {
   })
 
   it('revoca con motivo obligatorio desde la zona de riesgo', async () => {
-    const revocarCredencial = vi.fn().mockResolvedValue('revocada')
+    const revocarCredencial = vi.fn().mockResolvedValue({
+      device_id: 'FARM-01-CDL', revocada_en: '2026-11-29T10:00:00Z', credencial_broker_retirada: true,
+      sesion_broker_cerrada: true, broker_pendiente: null, broker_pendiente_motivo: null, mensaje_broker: null,
+    })
     montar([dispositivo({ mqtt_token_activo: true })], { revocarCredencial }, '/dispositivos/FARM-01-CDL?tab=seguridad')
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Revocar credencial…' }))
@@ -326,6 +329,40 @@ describe('Detalle de dispositivo (pestañas)', () => {
     await user.click(confirmar)
     expect(revocarCredencial).toHaveBeenCalledWith('FARM-01-CDL', 'Equipo extraviado')
     expect(await screen.findByText(/Credencial revocada: el sistema ya no acepta/)).toBeInTheDocument()
+  })
+
+  it('HU-44 esc. 3: si el broker no expulsó la sesión, avisa en lugar de informar éxito', async () => {
+    const revocarCredencial = vi.fn().mockResolvedValue({
+      device_id: 'FARM-01-CDL', revocada_en: '2026-11-29T10:00:00Z', credencial_broker_retirada: true,
+      sesion_broker_cerrada: false, broker_pendiente: 'expulsar_sesion', broker_pendiente_motivo: 'api_broker_error',
+      mensaje_broker: 'La API del broker no expulsó la sesión abierta del nodo.',
+    })
+    montar([dispositivo({ mqtt_token_activo: true })], { revocarCredencial }, '/dispositivos/FARM-01-CDL?tab=seguridad')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Revocar credencial…' }))
+    const dialogo = screen.getByRole('alertdialog')
+    await user.type(within(dialogo).getByLabelText('Motivo'), 'Equipo extraviado')
+    await user.click(within(dialogo).getByRole('button', { name: 'Revocar credencial' }))
+
+    expect(await screen.findByText('La API del broker no expulsó la sesión abierta del nodo.')).toBeInTheDocument()
+    expect(screen.getByText(/el broker no completó la revocación/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Credencial revocada: el sistema ya no acepta/)).not.toBeInTheDocument()
+  })
+
+  it('HU-44 esc. 3: con el broker manual (credencial no retirada) también avisa', async () => {
+    const revocarCredencial = vi.fn().mockResolvedValue({
+      device_id: 'FARM-01-CDL', revocada_en: '2026-11-29T10:00:00Z', credencial_broker_retirada: null,
+      sesion_broker_cerrada: null, broker_pendiente: 'retirar', broker_pendiente_motivo: 'modo_manual', mensaje_broker: null,
+    })
+    montar([dispositivo({ mqtt_token_activo: true })], { revocarCredencial }, '/dispositivos/FARM-01-CDL?tab=seguridad')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Revocar credencial…' }))
+    const dialogo = screen.getByRole('alertdialog')
+    await user.type(within(dialogo).getByLabelText('Motivo'), 'Equipo extraviado')
+    await user.click(within(dialogo).getByRole('button', { name: 'Revocar credencial' }))
+
+    expect(await screen.findByText(/el broker no completó la revocación/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Credencial revocada: el sistema ya no acepta/)).not.toBeInTheDocument()
   })
 
   it('una credencial revocada en el backend no ofrece revocar de nuevo', () => {

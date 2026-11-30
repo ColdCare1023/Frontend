@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { PencilLine, ShieldCheck } from 'lucide-react'
 
 import type { CambiosRectificacion, ResultadoRectificacion } from '@/application/hooks/useAlertas'
+import { useCambiosRemotosAlerta } from '@/application/hooks/useCambiosRemotosAlerta'
 import type { AccionCorrectiva, AlertaTermica } from '@/domain/entities/AlertaTermica'
 import { enlaceVerificarCadena } from '@/lib/enlaceCadena'
 import { fechaHora } from '@/lib/formato'
@@ -96,15 +97,26 @@ export function CronologiaAtencion({
   const [guardando, setGuardando] = useState(false)
   const [errorRect, setErrorRect] = useState<'conflicto' | 'prohibido' | 'error' | null>(null)
 
+  // D6: con la relectura por SSE puede haber dos lecturas en vuelo; solo la
+  // última pedida se aplica (una respuesta antigua que llega tarde no pisa la
+  // nueva) y el resalte pedido por una lectura descartada no se pierde.
+  const ultimaLectura = useRef(0)
+  const resaltePendiente = useRef(false)
   const cargar = useCallback(
     async (resaltar = false) => {
+      const lectura = ++ultimaLectura.current
+      resaltePendiente.current ||= resaltar
       setEstado((previo) => (previo === 'listo' ? 'listo' : 'cargando'))
       try {
         const datos = await obtenerCiclo(alerta.id)
+        if (lectura !== ultimaLectura.current) return
         setCiclo(datos)
         setEstado('listo')
-        if (resaltar && datos.length > 0) setResaltada(datos[datos.length - 1].id)
+        if (resaltePendiente.current && datos.length > 0) setResaltada(datos[datos.length - 1].id)
+        resaltePendiente.current = false
       } catch {
+        if (lectura !== ultimaLectura.current) return
+        resaltePendiente.current = false
         setEstado('error')
       }
     },
@@ -115,6 +127,10 @@ export function CronologiaAtencion({
     void cargar(pedirResalte.current)
     pedirResalte.current = false
   }, [cargar])
+
+  // D6 (HU-23 esc. 3 / HU-28): otra sesión atendió o rectificó esta alerta.
+  // La fila de /api/alertas no cambia al rectificar: solo el evento lo indica.
+  useCambiosRemotosAlerta(alerta.id, () => void cargar())
 
   useEffect(() => {
     if (resaltada) nuevaRef.current?.focus()

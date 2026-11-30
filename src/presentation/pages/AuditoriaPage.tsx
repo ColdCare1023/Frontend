@@ -9,6 +9,7 @@ import { RESULTADOS_AUDITORIA, type RegistroAuditoria, type ResultadoAuditoria, 
 import { apiClient } from '@/infrastructure/api/apiClient'
 import { claveDia, contarPorDia } from '@/lib/agruparPorDia'
 import { fechaHora, hora } from '@/lib/formato'
+import { normalizarIp } from '@/lib/ip'
 import { rangoPagina } from '@/lib/paginacion'
 import { cn } from '@/lib/utils'
 import { useResponsivePageSize } from '@/presentation/hooks/useResponsivePageSize'
@@ -79,6 +80,8 @@ export function AuditoriaPage() {
   const [categoria, setCategoria] = useState<CategoriaAuditoria | null>(null)
   const [expandida, setExpandida] = useState<string | null>(null)
   const [masFiltros, setMasFiltros] = useState(false)
+  // HU-50 esc. 3: una IP mal escrita se corrige antes de consultar.
+  const [errorIp, setErrorIp] = useState(false)
 
   // Base del histograma: la última carga SIN periodo, para que no se reduzca
   // a una barra al filtrar un día.
@@ -105,7 +108,20 @@ export function AuditoriaPage() {
   const porDia = useMemo(() => contarPorDia(filtradas, fechaDe), [filtradas])
 
   const consultarCon = (crudos: FiltrosAuditoria, dia: string | null = null) => {
-    const nuevos = { ...crudos, usuario_id: crudos.usuario_id?.trim() || undefined, accion: crudos.accion?.trim() || undefined }
+    const ipEscrita = crudos.ip_origen?.trim() || undefined
+    const ip = ipEscrita ? normalizarIp(ipEscrita) : null
+    if (ipEscrita && !ip) {
+      setErrorIp(true)
+      setMasFiltros(true)
+      return
+    }
+    setErrorIp(false)
+    const nuevos = {
+      ...crudos,
+      usuario_id: crudos.usuario_id?.trim() || undefined,
+      accion: crudos.accion?.trim() || undefined,
+      ip_origen: ip ?? undefined,
+    }
     setFiltros(nuevos)
     setAplicados(nuevos)
     setDiaHistograma(dia)
@@ -144,6 +160,7 @@ export function AuditoriaPage() {
   const chips: Chip[] = []
   if (aplicados.accion) chips.push({ clave: 'accion', texto: t('auditoria.chip.accion', { valor: aplicados.accion }), quitar: () => consultarCon({ ...aplicados, accion: undefined }, diaHistograma) })
   if (aplicados.usuario_id) chips.push({ clave: 'usuario', texto: t('auditoria.chip.usuario', { valor: nombreUsuario(aplicados.usuario_id) ?? aplicados.usuario_id }), quitar: () => consultarCon({ ...aplicados, usuario_id: undefined }, diaHistograma) })
+  if (aplicados.ip_origen) chips.push({ clave: 'ip', texto: t('auditoria.chip.ip', { valor: aplicados.ip_origen }), quitar: () => consultarCon({ ...aplicados, ip_origen: undefined }, diaHistograma) })
   if (aplicados.resultado) chips.push({ clave: 'resultado', texto: t('auditoria.chip.resultado', { valor: t(`auditoria.resultados.${aplicados.resultado}`) }), quitar: () => consultarCon({ ...aplicados, resultado: undefined }, diaHistograma) })
   if (aplicados.desde || aplicados.hasta) {
     const desde = aplicados.desde ? fechaHora(aplicados.desde) : ''
@@ -235,7 +252,7 @@ export function AuditoriaPage() {
               abierto={masFiltros}
               onCambiar={setMasFiltros}
               controla="auditoria-mas-filtros"
-              activos={(aplicados.usuario_id ? 1 : 0) + (aplicados.resultado ? 1 : 0) + (aplicados.desde || aplicados.hasta ? 1 : 0)}
+              activos={(aplicados.usuario_id ? 1 : 0) + (aplicados.resultado ? 1 : 0) + (aplicados.ip_origen ? 1 : 0) + (aplicados.desde || aplicados.hasta ? 1 : 0)}
               texto={t('auditoria.filtro.mas')}
               textoActivos={(count) => t('auditoria.filtro.masActivos', { count })}
             />
@@ -262,6 +279,30 @@ export function AuditoriaPage() {
               {RESULTADOS_AUDITORIA.map((valor) => <option key={valor} value={valor}>{t(`auditoria.resultados.${valor}`)}</option>)}
             </NativeSelect>
             <p id="fa-resultado-ayuda" className="sr-only">{t('auditoria.filtroResultado.ayuda')}</p>
+          </div>
+          {/* HU-50 esc. 3: correlación por IP en el servidor (no solo en las filas cargadas). */}
+          <div className="min-w-0">
+            <Label htmlFor="fa-ip" className="text-meta text-muted">{t('auditoria.filtroIp.etiqueta')}</Label>
+            <Input
+              id="fa-ip"
+              className="codigo h-9 max-sm:h-11 pointer-coarse:h-11"
+              inputMode="text"
+              autoComplete="off"
+              spellCheck={false}
+              value={filtros.ip_origen ?? ''}
+              onChange={(e) => {
+                setErrorIp(false)
+                actualizarFiltro('ip_origen', e.target.value)
+              }}
+              placeholder={t('auditoria.filtroIp.placeholder')}
+              aria-invalid={errorIp || undefined}
+              aria-describedby={errorIp ? 'fa-ip-error' : 'fa-ip-ayuda'}
+            />
+            {errorIp ? (
+              <p id="fa-ip-error" role="alert" className="mt-1 text-meta text-critical">{t('auditoria.filtroIp.invalida')}</p>
+            ) : (
+              <p id="fa-ip-ayuda" className="sr-only">{t('auditoria.filtroIp.ayuda')}</p>
+            )}
           </div>
           <div className="min-w-0">
             <Label htmlFor="fa-desde" className="text-meta text-muted">{t('historial.desde')}</Label>
@@ -510,12 +551,21 @@ export function AuditoriaPage() {
               <TarjetaRail titulo={t('auditoria.rail.origenes')}>
                 <ul className="divide-y divide-border">
                   {origenes.map(([ip, v]) => (
-                    <li key={ip} className="flex items-baseline justify-between gap-3 py-1.5 first:pt-0 last:pb-0">
-                      <span className="codigo text-body text-foreground">{ip}</span>
-                      <span className="nums text-meta text-muted">
-                        {t('auditoria.rail.origenValor', { count: v.total })}
-                        {v.fallidas > 0 && <span className="text-critical"> · {t('auditoria.dia.fallidas', { count: v.fallidas })}</span>}
-                      </span>
+                    <li key={ip}>
+                      {/* HU-50 esc. 3: el resumen cuenta solo lo cargado; la IP abre la consulta del servidor. */}
+                      <button
+                        type="button"
+                        aria-label={t('auditoria.rail.filtrarIp', { ip })}
+                        aria-pressed={aplicados.ip_origen === ip}
+                        onClick={() => consultarCon({ ...aplicados, ip_origen: ip }, diaHistograma)}
+                        className="-mx-2 flex min-h-10 w-[calc(100%+1rem)] cursor-pointer items-baseline justify-between gap-3 rounded-(--radius-field) px-2 py-1.5 text-left transition-colors duration-(--duration-micro) hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <span className="codigo text-body text-foreground">{ip}</span>
+                        <span className="nums text-meta text-muted">
+                          {t('auditoria.rail.origenValor', { count: v.total })}
+                          {v.fallidas > 0 && <span className="text-critical"> · {t('auditoria.dia.fallidas', { count: v.fallidas })}</span>}
+                        </span>
+                      </button>
                     </li>
                   ))}
                 </ul>

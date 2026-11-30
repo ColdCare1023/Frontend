@@ -1,4 +1,4 @@
-import axios, { type AxiosAdapter } from 'axios'
+import axios, { type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 
 import { MODO_DEMO } from '../demo/modoDemo'
 import { normalizarFechasUtc } from './fechasUtc'
@@ -61,13 +61,22 @@ export function setOnPrivacidadRequerida(handler: () => void): void {
 
 const DETALLE_PRIVACIDAD = /pol[ií]tica de privacidad/i
 
+/**
+ * HU-40: un 401 solo invalida el token con el que salió la petición. Si entre
+ * el envío y la respuesta la pestaña instaló otro (cambio de contraseña, o
+ * logout y nuevo login), el rechazo no dice nada de la sesión vigente.
+ */
+function rechazaTokenVigente(config: InternalAxiosRequestConfig | undefined): boolean {
+  return accessToken !== null && config?.headers?.get('Authorization') === `Bearer ${accessToken}`
+}
+
 apiClient.interceptors.response.use(
   (response) => {
     response.data = normalizarFechasUtc(response.data)
     return response
   },
   (error) => {
-    if (axios.isAxiosError(error) && error.response?.status === 401 && accessToken) {
+    if (axios.isAxiosError(error) && error.response?.status === 401 && rechazaTokenVigente(error.config)) {
       accessToken = null
       onSesionExpirada?.()
     }

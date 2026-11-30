@@ -42,17 +42,23 @@ export function useFuenteEstadoVivo() {
       return activos
     }
 
+    // D6: cada reconocer/atender (de esta u otra sesión) relee el contador;
+    // dos relecturas pueden quedar en vuelo y responder en desorden. Solo la
+    // última pedida escribe «Alertas pendientes (N)» (como `ultimaConsulta`
+    // en useAlertasPendientes); una anterior que llega tarde se descarta.
+    let ultimaConsultaAlertas = 0
     const consultarAlertas = async () => {
+      const consulta = ++ultimaConsultaAlertas
       try {
         const paginas = await Promise.all(
           ['pendiente', 'reconocida'].map((estado) =>
             apiClient.get<AlertaTermica[]>('/api/alertas', { params: { estado, limite: '200' } }).then((r) => r.data),
           ),
         )
-        if (vivo) store.setState({ alertas: resumirAlertas(paginas) })
+        if (vivo && consulta === ultimaConsultaAlertas) store.setState({ alertas: resumirAlertas(paginas) })
         return true
       } catch {
-        if (vivo) store.setState({ alertas: null })
+        if (vivo && consulta === ultimaConsultaAlertas) store.setState({ alertas: null })
         return false
       }
     }

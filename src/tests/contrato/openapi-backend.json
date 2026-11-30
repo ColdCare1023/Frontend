@@ -1444,6 +1444,40 @@
             }
           },
           {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
             "name": "limite",
             "in": "query",
             "required": false,
@@ -1991,6 +2025,27 @@
               ],
               "title": "Resultado"
             }
+          },
+          {
+            "name": "ip_origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                {
+                  "type": "string",
+                  "format": "ipv6"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ip Origen"
+            }
           }
         ],
         "responses": {
@@ -2122,6 +2177,27 @@
                 }
               ],
               "title": "Resultado"
+            }
+          },
+          {
+            "name": "ip_origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                {
+                  "type": "string",
+                  "format": "ipv6"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ip Origen"
             }
           }
         ],
@@ -2528,7 +2604,7 @@
           "ia"
         ],
         "summary": "Consultar Inferencia Lectura",
-        "description": "HU-47: qué versión del modelo, qué vector de features y qué\nprobabilidad por clase produjeron la clasificación de una lectura\nconcreta. Vista de solo lectura — no existe endpoint de escritura.",
+        "description": "HU-47: qué versión del modelo, qué vector de features y qué\nprobabilidad por clase produjeron la clasificación de una lectura\nconcreta. Vista de solo lectura — no existe endpoint de escritura.\n\nHU-18 esc. 4: incluye la predicción del modelo preventivo de esa lectura\n(`prediccion_preventiva`: versión, H, esquema de features, clase,\nprobabilidad, modo y la política vigente al inferir según el registro de\ngobierno de esa versión), si se registró.",
         "operationId": "consultar_inferencia_lectura_api_ia_inferencia__lectura_id__get",
         "security": [
           {
@@ -3055,7 +3131,7 @@
           "dispositivos"
         ],
         "summary": "Revocar Credencial",
-        "description": "HU-44 Escenario 1: invalida de inmediato la credencial de un\ndispositivo cuyas credenciales se sospechan comprometidas.",
+        "description": "HU-44 Escenario 1: invalida de inmediato la credencial de un\ndispositivo cuyas credenciales se sospechan comprometidas.\n\nHU-44 Escenario 3: responde con el resultado en el broker (credencial\nretirada y sesión expulsada) y lo que quedó pendiente, en lugar de un 204\nsin cuerpo que aparentaba éxito aunque el broker no hubiera expulsado.",
         "operationId": "revocar_credencial_api_dispositivos__device_id__credenciales_revocar_post",
         "security": [
           {
@@ -3085,8 +3161,15 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevocacionCredencialResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -5841,7 +5924,8 @@
                 "type": "string",
                 "enum": [
                   "aprovisionar",
-                  "retirar"
+                  "retirar",
+                  "expulsar_sesion"
                 ]
               },
               {
@@ -6244,7 +6328,8 @@
                 "type": "string",
                 "enum": [
                   "aprovisionar",
-                  "retirar"
+                  "retirar",
+                  "expulsar_sesion"
                 ]
               },
               {
@@ -6626,7 +6711,10 @@
                 "enum": [
                   "payload_alterado",
                   "enlace_roto",
-                  "no_verificable"
+                  "no_verificable",
+                  "lectura_difiere_de_cadena",
+                  "lectura_ausente",
+                  "lectura_sin_eslabon"
                 ]
               },
               {
@@ -6645,6 +6733,34 @@
               }
             ],
             "title": "Chain Seq"
+          },
+          "lectura_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lectura Id"
+          },
+          "campos_discrepantes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Campos Discrepantes"
+          },
+          "origen_id": {
+            "type": "string",
+            "enum": [
+              "eslabon",
+              "lectura"
+            ],
+            "title": "Origen Id",
+            "default": "eslabon"
           }
         },
         "type": "object",
@@ -7346,6 +7462,16 @@
             "type": "boolean",
             "title": "Ia Experimental",
             "default": false
+          },
+          "prediccion_preventiva": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrediccionPreventivaEvidenciaResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -7901,6 +8027,170 @@
         "title": "PasswordTemporalResponse",
         "description": "BE-025: la contraseña temporal se muestra una sola vez, en esta\nrespuesta (no se guarda en claro en ninguna parte)."
       },
+      "PrediccionPreventivaEvidenciaResponse": {
+        "properties": {
+          "modo": {
+            "type": "string",
+            "title": "Modo"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "clase": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "riesgo_preventivo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clase"
+          },
+          "puntuacion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Puntuacion"
+          },
+          "puntuacion_calibrada": {
+            "type": "boolean",
+            "title": "Puntuacion Calibrada",
+            "default": false
+          },
+          "umbral": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umbral"
+          },
+          "horizonte_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizonte Min"
+          },
+          "modelo_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo Version"
+          },
+          "modelo_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo Sha256"
+          },
+          "conjunto_features": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conjunto Features"
+          },
+          "inferido_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inferido En"
+          },
+          "probabilidades": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probabilidades"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "estado_registro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado Registro"
+          },
+          "politica_operativa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Politica Operativa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modo",
+          "estado"
+        ],
+        "title": "PrediccionPreventivaEvidenciaResponse",
+        "description": "HU-18 esc. 4: predicción del modelo preventivo registrada para la lectura\n(en modo sombra no tiene efecto operativo). `conjunto_features` es la\nversión del esquema de características con que corrió."
+      },
       "PrivacidadResponse": {
         "properties": {
           "privacy_accepted": {
@@ -8338,6 +8628,86 @@
           "humedad_ambiental"
         ],
         "title": "ResumenSerieResponse"
+      },
+      "RevocacionCredencialResponse": {
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "title": "Device Id"
+          },
+          "revocada_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Revocada En"
+          },
+          "credencial_broker_retirada": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credencial Broker Retirada"
+          },
+          "sesion_broker_cerrada": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sesion Broker Cerrada"
+          },
+          "broker_pendiente": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "aprovisionar",
+                  "retirar",
+                  "expulsar_sesion"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente"
+          },
+          "broker_pendiente_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Motivo"
+          },
+          "mensaje_broker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensaje Broker"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_id",
+          "revocada_en"
+        ],
+        "title": "RevocacionCredencialResponse",
+        "description": "HU-44 esc. 3: resultado de la revocación en el broker. En el backend la\ncredencial queda revocada de inmediato; aquí consta qué hizo el broker,\npara no informar éxito en silencio si no lo hizo."
       },
       "RevocarCredencialRequest": {
         "properties": {
@@ -9055,6 +9425,18 @@
               }
             ],
             "title": "Primer Registro Inconsistente"
+          },
+          "primer_lectura_sin_eslabon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primer Lectura Sin Eslabon"
           },
           "alcance": {
             "type": "string",

@@ -466,7 +466,32 @@
     "politica": {
       "experimental": "Experimental",
       "aprobada": "Approved version",
-      "sin_aprobacion_registrada": "No approval on record"
+      "sin_aprobacion_registrada": "No approval on record",
+      "no_aprobada": "Version not approved"
+    },
+    "sinHorizonte": "No horizon on record",
+    "preventiva": {
+      "titulo": "Preventive prediction",
+      "modos": {
+        "sombra": "Shadow mode — does not decide the risk",
+        "activo": "Active mode: may flag preventive risk",
+        "desactivado": "Disabled mode"
+      },
+      "estado": "Prediction status",
+      "estados": {
+        "ok": "Classified the reading"
+      },
+      "sinClase": "No class (not classified)",
+      "probabilidad": "Preventive risk probability",
+      "estadoRegistro": "Registry status at inference",
+      "estadosRegistro": {
+        "EXPERIMENTAL": "Experimental",
+        "VALIDATED_OFFLINE": "Validated offline",
+        "APPROVED_FOR_DEPLOYMENT": "Approved for deployment",
+        "REJECTED_INSUFFICIENT_EVIDENCE": "Rejected: insufficient evidence"
+      },
+      "sinRegistro": "Not in the registry",
+      "motivo": "Reason"
     },
     "verEvidencia": "Show risk origin",
     "evidenciaTitulo": "How this risk was assigned",
@@ -535,7 +560,14 @@
       "resultadosPeriodo_other": "{{count}} readings in the period",
       "conexion": "Connection",
       "todasConexiones": "All",
-      "chipConexion": "Connection: {{valor}}"
+      "chipConexion": "Connection: {{valor}}",
+      "rangoCurva": "Monitoring curve range",
+      "rangoCurvaAyuda": "Changes the range of the dashboard temperature curve; it shows the last 24 h by default.",
+      "rangoCurvaOpciones": {
+        "1": "Last hour",
+        "24": "Last 24 h",
+        "168": "Last 7 days"
+      }
     },
     "curva": {
       "titulo": "Period curve",
@@ -645,6 +677,7 @@
     "guardarAccion": "Save action",
     "guardando": "Saving…",
     "accionRegistrada": "Corrective action logged.",
+    "atendidaPorOtraSesion": "Someone else attended this alert while you had it open. Their action is in the timeline.",
     "conflictoEstado": "This alert was already updated by someone else. The list was refreshed with its current status.",
     "sinAlertas": "There are no alerts on record yet.",
     "sinPendientes": "There are no pending alerts.",
@@ -902,6 +935,10 @@
     "discrepancia_payload_alterado": "Content modified after it was recorded",
     "discrepancia_enlace_roto": "Link to the previous record is broken",
     "discrepancia_no_verificable": "Not verifiable: sealing key missing",
+    "discrepancia_lectura_difiere_de_cadena": "The stored reading differs from the one recorded in the chain",
+    "discrepancia_lectura_ausente": "The reading recorded in the chain is missing (deleted or modified)",
+    "discrepancia_lectura_sin_eslabon": "Reading with no record in the traceability chain",
+    "discrepanciaOtra": "Discrepancy: {{tipo}}",
     "totalRupturas": "Breaks detected",
     "posterioresConsistentes": "Subsequent records still linked",
     "posterioresConsistentesValor": "{{c}} of {{n}}",
@@ -1007,6 +1044,9 @@
       "noVerificables_one": "{{count}} not verifiable (key missing).",
       "noVerificables_other": "{{count}} not verifiable (key missing).",
       "idRegistro": "Record ID",
+      "idLectura": "Reading ID",
+      "camposDiscrepantes": "Fields that differ: {{campos}}",
+      "primeraLecturaSinEslabon": "First reading with no record in the chain: {{id}}",
       "integra": "Intact",
       "corrupta": "Corrupt",
       "noVerificable": "Not verifiable"
@@ -1144,7 +1184,15 @@
     "usar30": "Use 30 days",
     "generadoAnuncio": "Report generated: {{lecturas}} readings, {{alertas}} alerts and {{registros}} traceability records.",
     "descargas": "Downloads",
-    "curvaLeyenda": "Devices in the curve"
+    "curvaLeyenda": "Devices in the curve",
+    "ubicacionPeriodo": "Sensor location in the period",
+    "ubicacionSinDato": "No location recorded",
+    "ubicacionCambio": "{{anterior}} → {{nuevo}} from {{fecha}}",
+    "ubicacionInstalador": "Installed by {{nombre}}",
+    "ubicacionHistorial_one": "{{count}} change in the configuration history",
+    "ubicacionHistorial_other": "{{count}} changes in the configuration history",
+    "ubicacionPosteriores_one": "{{count}} change after the period",
+    "ubicacionPosteriores_other": "{{count}} changes after the period"
   },
   "auditoria": {
     "titulo": "Audit log",
@@ -1271,12 +1319,19 @@
       "todas": "All",
       "ayuda": "Queries the server for actions with that result only."
     },
+    "filtroIp": {
+      "etiqueta": "Source IP",
+      "placeholder": "E.g. 203.0.113.7",
+      "ayuda": "Queries the server for actions recorded from that IP, not only the loaded rows.",
+      "invalida": "Enter a complete IPv4 or IPv6 address, without a mask (e.g. 203.0.113.7 or 2001:db8::1)."
+    },
     "chip": {
       "accion": "Action: {{valor}}",
       "usuario": "User: {{valor}}",
       "periodo": "Period: {{valor}}",
       "resultado": "Result: {{valor}}",
-      "categoria": "Category: {{valor}}"
+      "categoria": "Category: {{valor}}",
+      "ip": "IP: {{valor}}"
     },
     "filtro": {
       "etiqueta": "Filter the log",
@@ -1324,7 +1379,8 @@
       "origenes": "Most frequent origins",
       "origenValor_one": "{{count}} action",
       "origenValor_other": "{{count}} actions",
-      "alcance": "Scope"
+      "alcance": "Scope",
+      "filtrarIp": "Filter by IP {{ip}} on the server"
     },
     "categorias": {
       "acceso": "Access and credentials",
@@ -1564,7 +1620,9 @@
     "rotarCredencialA": "Request credential rotation for device {{id}}",
     "revocarCredencial": "Revoke credential",
     "revocarCredencialA": "Revoke MQTT credential for device {{id}}",
-    "credencialRevocada": "Credential revoked: the system no longer accepts readings from this node. With EMQX Serverless, also remove its user in the console.",
+    "credencialRevocada": "Credential revoked: the system no longer accepts readings from this node; the broker removed its user and closed its session.",
+    "credencialRevocadaBrokerIncompleto": "Credential revoked in the system, but the broker did not complete the revocation.",
+    "credencialRevocadaBrokerSinDetalle": "Check the EMQX console: remove user {{id}}, expel its session and confirm the operation in the system.",
     "probarIoT": "Test device",
     "probarIoTA": "Open IoT test scenarios for {{id}}",
     "simulacionSoloDemo": "{{id}} · Local sample scenarios. No ESP32, MQTT, or EMQX connection is made.",
@@ -1596,14 +1654,18 @@
     "mesesVigenciaAyuda": "The next calibration date is calculated from the date and the validity (1 to 60 months).",
     "brokerPendiente": {
       "aprovisionar": "Pending in the broker: create the user or change its password",
-      "retirar": "Pending in broker: remove user"
+      "retirar": "Pending in broker: remove user",
+      "expulsar_sesion": "Pending in the broker: expel the node's open session"
     },
+    "brokerPendienteOtra": "Pending in the broker: {{operacion}}",
     "brokerPendienteDesde": "Pending since {{fecha}}",
     "confirmarBroker": "Confirm in console",
     "confirmarBrokerDescripcion": {
       "aprovisionar": "Confirm that you created or updated user {{id}} with the current token in the EMQX console.",
-      "retirar": "Confirm that you removed user {{id}} from the EMQX console."
+      "retirar": "Confirm that you removed user {{id}} from the EMQX console.",
+      "expulsar_sesion": "The broker did not close the open session of {{id}}. Confirm to retry expelling the session of {{id}}."
     },
+    "confirmarBrokerDescripcionOtra": "Confirm that you completed the pending operation for {{id}} in the EMQX console.",
     "notaBroker": "Note (optional)",
     "brokerConfirmado": "Broker operation confirmed and recorded in the audit log.",
     "telemetriaRetenida": "Telemetry held",
@@ -1793,7 +1855,10 @@
       "cambios": "Location and contact changes",
       "sinResponsable": "No contact registered: critical excursion notices will have no recipient.",
       "instaladoPor": "Installed by",
-      "instaladorSinNombre": "User {{id}}…"
+      "instaladorSinNombre": "User {{id}}…",
+      "responsableInstalacion": "Installation lead",
+      "opcional": "(optional)",
+      "responsableInstalacionAyuda": "Who did the physical installation (e.g. the technician). If left blank, the person recording the change is the one on record."
     },
     "configuracionTab": {
       "nodo": "Node",

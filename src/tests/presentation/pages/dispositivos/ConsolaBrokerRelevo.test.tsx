@@ -62,3 +62,17 @@ describe('ConsolaBroker — HU-44 esc. 2', () => {
     expect(screen.queryByLabelText('Token cargado en el nodo como relevo')).not.toBeInTheDocument()
   })
 })
+
+describe('ConsolaBroker — HU-44 esc. 3: expulsión de sesión pendiente', () => {
+  it('rotula «expulsar_sesion» con texto, no con la clave de traducción', () => {
+    render(
+      <MemoryRouter>
+        <TabSeguridad dispositivo={dispositivo({ broker_pendiente: 'expulsar_sesion', broker_pendiente_motivo: 'api_broker_error' })} />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByText(/dispositivos\.(brokerPendiente|confirmarBrokerDescripcion)\./)).not.toBeInTheDocument()
+    expect(screen.getByText(/expulsar la sesión abierta del nodo/i)).toBeInTheDocument()
+    expect(screen.getByText(/reintentar la expulsión de la sesión de FARM-01-CDL/i)).toBeInTheDocument()
+  })
+})

@@ -5,6 +5,7 @@ import {
   aplicarCambioConectividad,
   type CausaRotacion,
   type CredencialRotada,
+  type RevocacionCredencial,
   type Dispositivo,
   type DispositivoAlta,
   type HistorialConfiguracion,
@@ -13,6 +14,35 @@ import { apiClient } from '@/infrastructure/api/apiClient'
 import { suscribirseTiempoReal } from '@/infrastructure/sse/sseClient'
 import { rutaApi } from '@/lib/rutaApi'
 import { cuerpoCalibracion } from './useCalibracion'
+
+/**
+ * HU-54 esc. 4: campos que `GET /api/dispositivos` (DispositivoResponse) no
+ * trae y que sí calcula `GET /api/dispositivos/estado-operativo`. Sin ellos un
+ * equipo en SIN_DATOS se veía «Normal» en la lista y no se contaba.
+ */
+const CAMPOS_ESTADO_OPERATIVO = [
+  'estado_operativo',
+  'ultimo_reporte_en',
+  'umbral_sin_datos_segundos',
+  'incidencias_operativas',
+  'sensores',
+  'buffer_littlefs',
+  'umbral_puerta_abierta_segundos',
+] as const satisfies readonly (keyof Dispositivo)[]
+
+/** Añade a cada ficha su estado operativo (solo los equipos activos lo tienen). */
+export function combinarEstadoOperativo(fichas: Dispositivo[], estados: readonly Dispositivo[]): Dispositivo[] {
+  const porId = new Map(estados.map((estado) => [estado.id, estado]))
+  return fichas.map((ficha) => {
+    const estado = porId.get(ficha.id)
+    if (!estado) return ficha
+    const extra: Partial<Dispositivo> = {}
+    for (const campo of CAMPOS_ESTADO_OPERATIVO) {
+      if (estado[campo] !== undefined) Object.assign(extra, { [campo]: estado[campo] })
+    }
+    return { ...ficha, ...extra }
+  })
+}
 
 export function useDispositivos() {
   const [dispositivos, setDispositivos] = useState<Dispositivo[]>([])
@@ -23,8 +53,17 @@ export function useDispositivos() {
     setCargando(true)
     setErrorCarga(false)
     try {
-      const { data } = await apiClient.get<Dispositivo[]>('/api/dispositivos')
-      setDispositivos(data)
+      // HU-54 esc. 4: el estado operativo es el mismo que usa el dashboard. Si
+      // no responde (backend anterior, caída puntual), la lista se muestra con
+      // la ficha sola, como antes.
+      const [{ data }, estados] = await Promise.all([
+        apiClient.get<Dispositivo[]>('/api/dispositivos'),
+        apiClient
+          .get<Dispositivo[]>('/api/dispositivos/estado-operativo', { params: { todos: true } })
+          .then(({ data: lista }) => (Array.isArray(lista) ? lista : []))
+          .catch(() => [] as Dispositivo[]),
+      ])
+      setDispositivos(combinarEstadoOperativo(data, estados))
     } catch {
       // No se relanza: quien refresca tras una operación ya hecha no debe
       // perder su resultado por un fallo de la recarga.
@@ -101,18 +140,25 @@ export function useDispositivos() {
   // HU-51: ubicación y metadatos de instalación del sensor. El PATCH del
   // backend conserva los campos que no se envían; un campo vaciado en el
   // formulario se envía como `null` para que de verdad se borre.
+  // HU-51 esc. 2: `responsable_instalacion` es opcional y aditivo. Se envía
+  // solo si se escribió (o `null` para borrar uno ya registrado): un backend
+  // anterior rechaza con 422 un campo que no conoce, y sin él registra como
+  // responsable al usuario que guarda (instalado_por).
   const actualizarInstalacion = useCallback(
     async (
       deviceId: string,
       ubicacion: string | undefined,
       fechaInstalacion: string | undefined,
       observaciones: string | undefined,
+      responsableInstalacion?: string | null,
     ): Promise<'ok' | 'error'> => {
+      const responsable = responsableInstalacion === null ? null : responsableInstalacion?.trim() || undefined
       try {
         await apiClient.patch(rutaApi`/api/dispositivos/${deviceId}/instalacion`, {
           ubicacion: ubicacion || null,
           fecha_instalacion: fechaInstalacion || null,
           observaciones: observaciones || null,
+          ...(responsable !== undefined ? { responsable_instalacion: responsable } : {}),
         })
         await consultar()
         return 'ok'
@@ -226,12 +272,17 @@ export function useDispositivos() {
     [consultar],
   )
 
+  // HU-44 esc. 3: devuelve lo que hizo el broker (null si la respuesta llegó
+  // sin cuerpo); el llamador no informa éxito si no retiró y expulsó.
   const revocarCredencial = useCallback(
-    async (deviceId: string, motivo: string): Promise<'revocada' | 'error'> => {
+    async (deviceId: string, motivo: string): Promise<RevocacionCredencial | null | 'error'> => {
       try {
-        await apiClient.post(rutaApi`/api/dispositivos/${deviceId}/credenciales/revocar`, { motivo })
+        const { data } = await apiClient.post<RevocacionCredencial | null>(
+          rutaApi`/api/dispositivos/${deviceId}/credenciales/revocar`,
+          { motivo },
+        )
         await consultar()
-        return 'revocada'
+        return data || null
       } catch {
         return 'error'
       }

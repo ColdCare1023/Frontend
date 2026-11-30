@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
+import type { EstadoAlerta } from '@/domain/value-objects/EstadoAlerta'
 import { apiClient, API_BASE_URL, getAccessToken } from '../api/apiClient'
 import { normalizarFechasUtc } from '../api/fechasUtc'
 import { EVENTO_SSE_DEMO } from '../demo/constantesDemo'
@@ -40,7 +41,14 @@ export interface CambioConectividad {
  * nodo, alertas y avisos de buffer no llegaban en tiempo real.
  */
 export const EVENTOS_LECTURA = ['lectura', 'fallo_sensor', 'inferencia_omitida'] as const
-export const EVENTOS_ALERTA = ['alerta', 'episodio_actualizado', 'recuperacion'] as const
+/**
+ * D6 (HU-23 esc. 3 / HU-32): `alerta_actualizada` es el reconocimiento, la
+ * atención o la rectificación hechos por una persona (quizá en otra sesión),
+ * emitido por `alertas_router.py` tras el COMMIT. Llega a `onAlerta` para que
+ * las listas y el contador «Alertas pendientes (N)» se relean sin esperar al
+ * sondeo; no es una alerta nueva, así que no genera aviso.
+ */
+export const EVENTOS_ALERTA = ['alerta', 'episodio_actualizado', 'recuperacion', 'alerta_actualizada'] as const
 /** Contrato v1.0 (`event_type`) y eventos heredados (`tipo_sse`). */
 const EVENTOS_OFFLINE = ['lwt_offline', 'desconexion'] as const
 const EVENTOS_ONLINE = ['online', 'reconexion'] as const
@@ -80,12 +88,39 @@ export interface ResultadoPruebaPosesion {
 export type TipoEventoAlerta = (typeof EVENTOS_ALERTA)[number]
 export type TipoAvisoDispositivo = (typeof EVENTOS_AVISO_DISPOSITIVO)[number]
 
-export interface EventoAlerta {
-  tipo: TipoEventoAlerta
+/**
+ * `alerta`, `episodio_actualizado` y `recuperacion`: el payload es la LECTURA
+ * que abrió, actualizó o cerró el episodio (`LecturaResponse` del backend). Su
+ * `id` es el de la lectura, no el de la alerta (el episodio viaja en
+ * `episodio_alerta`), así que no se declara: casar alertas por `id` aquí sería
+ * un error silencioso.
+ */
+export interface EventoAlertaLectura {
+  tipo: Exclude<TipoEventoAlerta, 'alerta_actualizada'>
   device_id: string
   temperatura_interna?: number | null
   timestamp?: string
 }
+
+export type CambioAlertaRemoto = 'reconocimiento' | 'atencion' | 'rectificacion'
+
+/**
+ * D6: `alerta_actualizada` (`evento_alerta_actualizada` del backend). Aquí
+ * `id` SÍ es el de la alerta; `actor_id` es el UUID de quien la cambió (sin
+ * nombre ni texto libre: eso se lee por la API con su RBAC).
+ */
+export interface EventoAlertaActualizada {
+  tipo: 'alerta_actualizada'
+  id: string
+  device_id: string
+  estado: EstadoAlerta
+  cambio: CambioAlertaRemoto
+  actor_id: string
+  timestamp: string
+}
+
+/** Unión discriminada por `tipo`: estrechar antes de leer `id` o `estado`. */
+export type EventoAlerta = EventoAlertaLectura | EventoAlertaActualizada
 
 export interface AvisoDispositivo {
   tipo: TipoAvisoDispositivo
@@ -272,7 +307,7 @@ function abrirConexion(): () => void {
         }
         for (const tipo of EVENTOS_ALERTA) {
           escuchar(tipo, (datos) =>
-            oyentes.forEach((o) => o.onAlerta?.({ ...(datos as unknown as Omit<EventoAlerta, 'tipo'>), tipo })),
+            oyentes.forEach((o) => o.onAlerta?.({ ...datos, tipo } as unknown as EventoAlerta)),
           )
         }
         for (const tipo of EVENTOS_OFFLINE) {

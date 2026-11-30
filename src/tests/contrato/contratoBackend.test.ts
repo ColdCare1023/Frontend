@@ -8,6 +8,10 @@ import { obtenerEvidenciaInferencia } from '@/application/hooks/useEvidenciaInfe
 import { cuerpoCalibracion } from '@/application/hooks/useCalibracion'
 import { cuerpoDesactivacion, cuerpoRegistroVersion } from '@/application/hooks/useVersionesModelo'
 import { TIME_QUALITY_LECTURA } from '@/domain/entities/LecturaTermica'
+import { OPERACIONES_BROKER, type RevocacionCredencial } from '@/domain/entities/Dispositivo'
+import { TIPOS_DISCREPANCIA } from '@/domain/entities/RegistroTrazabilidad'
+import es from '@/infrastructure/i18n/locales/es.json'
+import en from '@/infrastructure/i18n/locales/en.json'
 import openapi from './openapi-backend.json'
 import { instalarAdaptadorFalso } from '../ayudas'
 import { errores, esquemaPeticion, existeRuta } from './validarOpenApi'
@@ -139,6 +143,59 @@ describe('contrato con el backend — Dispositivos', () => {
     }).components.schemas.LecturaResponse.properties.time_quality
     const valores = propiedad.anyOf.find((o) => o.enum)?.enum ?? []
     expect([...valores].sort()).toEqual([...TIME_QUALITY_LECTURA].sort())
+  })
+
+  it('HU-44 esc. 3: la revocación responde 200 con RevocacionCredencialResponse', () => {
+    const operacion = (openapi as unknown as {
+      paths: Record<string, Record<string, { responses: Record<string, { content?: Record<string, { schema: { $ref?: string } }> }> }>>
+    }).paths['/api/dispositivos/{device_id}/credenciales/revocar'].post
+    expect(operacion.responses['200']?.content?.['application/json'].schema.$ref).toBe('#/components/schemas/RevocacionCredencialResponse')
+    const esquema = (openapi as unknown as { components: { schemas: Record<string, { properties: Record<string, unknown>; required: string[] }> } })
+      .components.schemas.RevocacionCredencialResponse
+    const ejemplo: Required<RevocacionCredencial> = {
+      device_id: 'FARM-09', revocada_en: '2026-11-29T10:00:00Z', credencial_broker_retirada: true, sesion_broker_cerrada: false,
+      broker_pendiente: 'expulsar_sesion', broker_pendiente_motivo: 'api_broker_error', mensaje_broker: 'Reintente la expulsión.',
+    }
+    expect(Object.keys(ejemplo).sort()).toEqual(Object.keys(esquema.properties).sort())
+    expect(errores(ejemplo, { $ref: '#/components/schemas/RevocacionCredencialResponse' })).toEqual([])
+  })
+
+  it('HU-44 esc. 3: broker_pendiente usa las operaciones que publica la API, todas traducidas', () => {
+    const esquemas = (openapi as unknown as {
+      components: { schemas: Record<string, { properties: Record<string, { anyOf: Array<{ enum?: string[] }> }> }> }
+    }).components.schemas
+    for (const nombre of ['DispositivoResponse', 'RevocacionCredencialResponse']) {
+      const valores = esquemas[nombre].properties.broker_pendiente.anyOf.find((o) => o.enum)?.enum ?? []
+      expect({ nombre, valores: [...valores].sort() }).toEqual({ nombre, valores: [...OPERACIONES_BROKER].sort() })
+    }
+    for (const locale of [es, en] as unknown as Array<{ dispositivos: Record<string, Record<string, string>> }>) {
+      for (const operacion of OPERACIONES_BROKER) {
+        expect(locale.dispositivos.brokerPendiente[operacion]).toBeTruthy()
+        expect(locale.dispositivos.confirmarBrokerDescripcion[operacion]).toContain('{{id}}')
+      }
+    }
+  })
+})
+
+describe('contrato con el backend — HU-37 verificación por dispositivo y periodo', () => {
+  type Propiedad = { enum?: string[]; anyOf?: Array<{ enum?: string[] }> }
+  const esquemas = (openapi as unknown as { components: { schemas: Record<string, { properties: Record<string, Propiedad> }> } })
+    .components.schemas
+
+  it('tipo_discrepancia usa los valores que publica la API, todos traducidos', () => {
+    const valores = esquemas.EstadoRegistroSegmentoResponse.properties.tipo_discrepancia.anyOf?.find((o) => o.enum)?.enum ?? []
+    expect([...valores].sort()).toEqual([...TIPOS_DISCREPANCIA].sort())
+    for (const locale of [es, en] as unknown as Array<{ trazabilidad: Record<string, string> }>) {
+      for (const tipo of TIPOS_DISCREPANCIA) expect(locale.trazabilidad[`discrepancia_${tipo}`]).toBeTruthy()
+    }
+  })
+
+  it('el frontend conoce los campos nuevos del segmento', () => {
+    expect(Object.keys(esquemas.EstadoRegistroSegmentoResponse.properties)).toEqual(
+      expect.arrayContaining(['lectura_id', 'campos_discrepantes', 'origen_id']),
+    )
+    expect(esquemas.EstadoRegistroSegmentoResponse.properties.origen_id.enum).toEqual(['eslabon', 'lectura'])
+    expect(Object.keys(esquemas.VerificacionSegmentoResponse.properties)).toContain('primer_lectura_sin_eslabon')
   })
 })
 

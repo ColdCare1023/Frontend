@@ -66,7 +66,22 @@ const cifra = (valor: number | null | undefined, decimales = 1) => (valor == nul
 const fechaDe = (l: LecturaTermica) => l.timestamp
 const claveLectura = (l: LecturaTermica) => l.id ?? `${l.device_id}-${l.timestamp}`
 
-export function HistorialPage({ integrada = false, equipoId }: { integrada?: boolean; equipoId?: string | null } = {}) {
+/**
+ * HU-31 esc. 4: integrado en el tablero, el panel de filtros (HU-36) también
+ * cambia el rango de la curva del monitoreo, que sigue siendo del tablero
+ * (24 h por defecto).
+ */
+export interface RangoCurvaTablero {
+  horas: number
+  opciones: readonly number[]
+  onCambiar: (horas: number) => void
+}
+
+export function HistorialPage({
+  integrada = false,
+  equipoId,
+  rangoCurva,
+}: { integrada?: boolean; equipoId?: string | null; rangoCurva?: RangoCurvaTablero } = {}) {
   const nombresEquipo = useEtiquetasEquipo()
   const { t } = useTranslation()
   const [inicio] = useState<FiltrosHistorial>(() => integrada ? (equipoId ? { device_id: equipoId } : {}) : filtrosDeUrl())
@@ -276,6 +291,25 @@ export function HistorialPage({ integrada = false, equipoId }: { integrada?: boo
           </div>
         </div>
         <div id="historial-mas-filtros" className={cn('grid-cols-1 gap-x-3 gap-y-2 min-[480px]:grid-cols-2', masFiltros ? 'grid sm:contents' : 'hidden')}>
+          {integrada && rangoCurva && (
+            <div className="min-w-0">
+              <Label htmlFor="f-rango-curva" className="text-meta text-muted">{t('historial.filtro.rangoCurva')}</Label>
+              <NativeSelect
+                id="f-rango-curva"
+                className="h-9 max-sm:h-11 pointer-coarse:h-11"
+                aria-describedby="f-rango-curva-ayuda"
+                value={String(rangoCurva.horas)}
+                onChange={(e) => rangoCurva.onCambiar(Number(e.target.value))}
+              >
+                {rangoCurva.opciones.map((horas) => (
+                  <option key={horas} value={horas}>
+                    {t(`historial.filtro.rangoCurvaOpciones.${horas}`, { defaultValue: `${horas} h` })}
+                  </option>
+                ))}
+              </NativeSelect>
+              <p id="f-rango-curva-ayuda" className="sr-only">{t('historial.filtro.rangoCurvaAyuda')}</p>
+            </div>
+          )}
           <div className="min-w-0">
             <Label htmlFor="f-riesgo" className="text-meta text-muted">{t('historial.nivelRiesgo')}</Label>
             <NativeSelect id="f-riesgo" className="h-9 max-sm:h-11 pointer-coarse:h-11" value={filtros.riesgo_efectivo ?? ''} onChange={(e) => consultarCon({ ...filtros, riesgo_efectivo: e.target.value || undefined })}>

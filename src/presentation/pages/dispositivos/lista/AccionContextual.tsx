@@ -155,7 +155,7 @@ function ConfirmarConsola({ dispositivo, variante, className }: { dispositivo: D
               <p className="text-title text-foreground">{t('dispositivos.confirmarBroker')}</p>
               {dispositivo.broker_pendiente && (
                 <p className="mt-1 text-meta text-muted">
-                  {t(`dispositivos.confirmarBrokerDescripcion.${dispositivo.broker_pendiente}`, { id: dispositivo.id })}
+                  {t(`dispositivos.confirmarBrokerDescripcion.${dispositivo.broker_pendiente}`, { id: dispositivo.id, defaultValue: t('dispositivos.confirmarBrokerDescripcionOtra', { id: dispositivo.id }) })}
                 </p>
               )}
               {dispositivo.broker_pendiente_desde && (

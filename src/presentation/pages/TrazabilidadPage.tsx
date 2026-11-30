@@ -635,20 +635,30 @@ function ResultadoSegmento({ resultado }: { resultado: VerificacionSegmento }) {
           <span className="text-warning-700"> {t('trazabilidad.segmento.noVerificables', { count: resultado.total_no_verificables })}</span>
         )}
       </p>
+      {resultado.primer_lectura_sin_eslabon && (
+        <p className="mt-0.5 flex items-center gap-1 text-meta text-critical">
+          <span title={resultado.primer_lectura_sin_eslabon}>
+            {t('trazabilidad.segmento.primeraLecturaSinEslabon', { id: idCorto(resultado.primer_lectura_sin_eslabon) })}
+          </span>
+          <BotonCopiar valor={resultado.primer_lectura_sin_eslabon} campo={t('trazabilidad.segmento.idLectura')} />
+        </p>
+      )}
       {resultado.registros_del_dispositivo.length > 0 && (
         // Lista con desplazamiento propio: alcanzable con el teclado.
         <ul tabIndex={0} aria-labelledby={idResumen} className="mt-2 max-h-56 divide-y divide-border overflow-y-auto rounded-md text-meta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           {resultado.registros_del_dispositivo.map((r) => {
             const estadoRegistro = estadoDe(r)
+            // HU-37 esc. 2: una lectura sin eslabón trae el ID de thermal_readings, no de la cadena.
+            const etiquetaId = t(r.origen_id === 'lectura' ? 'trazabilidad.segmento.idLectura' : 'trazabilidad.segmento.idRegistro')
             return (
               <li key={r.id} data-estado={estadoRegistro} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                 <span className="nums shrink-0 text-muted">{fechaHora(r.timestamp)}</span>
                 <span className="min-w-0 flex-1 font-medium">{etiquetaEvento(r.tipo_evento, t)}</span>
                 {estadoRegistro !== 'integro' && (
                   <span className="flex w-full items-center gap-1 sm:w-auto">
-                    <span className="sr-only">{t('trazabilidad.segmento.idRegistro')}: </span>
+                    <span className="sr-only">{etiquetaId}: </span>
                     <span className="codigo text-faint" title={r.id}>{idCorto(r.id)}</span>
-                    <BotonCopiar valor={r.id} campo={t('trazabilidad.segmento.idRegistro')} />
+                    <BotonCopiar valor={r.id} campo={etiquetaId} />
                   </span>
                 )}
                 <Badge dot variant={estadoRegistro === 'integro' ? 'ok' : estadoRegistro === 'corrupto' ? 'critical' : 'warn'}>
@@ -659,7 +669,12 @@ function ResultadoSegmento({ resultado }: { resultado: VerificacionSegmento }) {
                   }[estadoRegistro]}
                 </Badge>
                 {estadoRegistro === 'corrupto' && r.tipo_discrepancia && (
-                  <span className="w-full text-faint">{t(`trazabilidad.discrepancia_${r.tipo_discrepancia}`)}</span>
+                  <span className="w-full text-faint">
+                    {t(`trazabilidad.discrepancia_${r.tipo_discrepancia}`, { defaultValue: t('trazabilidad.discrepanciaOtra', { tipo: r.tipo_discrepancia }) })}
+                    {r.campos_discrepantes && r.campos_discrepantes.length > 0 && (
+                      <> · {t('trazabilidad.segmento.camposDiscrepantes', { campos: r.campos_discrepantes.map(humanizar).join(', ') })}</>
+                    )}
+                  </span>
                 )}
               </li>
             )

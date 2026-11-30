@@ -4,7 +4,9 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { useAuthStore } from '@/application/stores/authStore'
-import { getAccessToken, setAccessToken } from '@/infrastructure/api/apiClient'
+import type { AxiosRequestConfig } from 'axios'
+
+import { apiClient, getAccessToken, setAccessToken } from '@/infrastructure/api/apiClient'
 import { RequireAuth, RequirePasswordPropia } from '@/presentation/components/RouteGuards'
 import { CambiarPasswordPage } from '@/presentation/pages/CambiarPasswordPage'
 import { LoginPage } from '@/presentation/pages/LoginPage'
@@ -178,6 +180,40 @@ describe('Contraseña temporal', () => {
     })
     await waitFor(() => expect(getAccessToken()).toBe(nuevo))
     expect(useAuthStore.getState().requiereCambioPassword).toBe(false)
+  })
+
+  it('HU-40 esc. 3: «Salir» con el cambio en vuelo deja la sesión cerrada y no entra al panel', async () => {
+    const nuevo = tokenDe('tecnico', 'tecnico@upc.pe')
+    adaptador = instalarAdaptadorFalso(() => ({ data: { access_token: nuevo, token_type: 'bearer' } }))
+    const delegado = apiClient.defaults.adapter as (config: AxiosRequestConfig) => Promise<unknown>
+    let liberar!: () => void
+    const enVuelo = new Promise<void>((resolver) => (liberar = resolver))
+    apiClient.defaults.adapter = (async (config: AxiosRequestConfig) => {
+      if (config.url === '/api/auth/cambiar-password') await enVuelo
+      return delegado(config)
+    }) as typeof apiClient.defaults.adapter
+    setAccessToken('token-anterior')
+    useAuthStore.setState({
+      usuario: { id: 'u-1', email: 'tecnico@upc.pe', rol: 'tecnico', expiraEn: Date.now() + 3600_000 },
+      autenticado: true,
+      requiereCambioPassword: true,
+    })
+    const user = userEvent.setup()
+    montar('/cambiar-password')
+
+    await user.type(screen.getByLabelText('Contraseña actual'), 'Temporal-1234')
+    await user.type(screen.getByLabelText('Nueva contraseña'), 'PropiaClave2026')
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'PropiaClave2026')
+    await user.click(screen.getByRole('button', { name: 'Guardar contraseña' }))
+    await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    liberar()
+
+    await waitFor(() => expect(adaptador.peticiones.filter((p) => p.url === '/api/auth/logout')).toHaveLength(2))
+    expect(screen.queryByText('panel de control')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(useAuthStore.getState().autenticado).toBe(false)
+    expect(getAccessToken()).toBeNull()
   })
 
   it('una contraseña actual incorrecta no cambia nada', async () => {

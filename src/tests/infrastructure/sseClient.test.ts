@@ -4,6 +4,7 @@ import { aplicarCambioConectividad, type Dispositivo } from '@/domain/entities/D
 import { setAccessToken } from '@/infrastructure/api/apiClient'
 import {
   type CambioConectividad,
+  type EventoAlerta,
   type MotivoDesconexionSse,
   REINTENTO_BASE_MS,
   REINTENTO_FLUJOS_MS,
@@ -295,6 +296,25 @@ describe('suscribirseTiempoReal: catálogo de eventos del backend (FE-008)', () 
 
     expect(alertas).toEqual(['alerta:FARM-01', 'recuperacion:FARM-01'])
     expect(avisos).toEqual(['buffer_saturado:FARM-01', 'saturacion_buffer:FARM-02'])
+    cerrar()
+  })
+
+  // D6 (HU-23 esc. 3 / HU-32): el backend anuncia el reconocimiento y la
+  // atención hechos desde otra sesión; los oyentes de alertas lo reciben.
+  it('entrega «alerta_actualizada» a los oyentes de alertas con su id y estado', async () => {
+    const eventos: EventoAlerta[] = []
+    const cerrar = suscribirseTiempoReal({ onAlerta: (e) => eventos.push(e) })
+    const sse = await fuente()
+
+    sse.emitir('alerta_actualizada', {
+      id: 'a-1', device_id: 'FARM-01', estado: 'atendida', cambio: 'atencion',
+      actor_id: 'u-1', timestamp: '2026-11-29T03:00:00',
+    })
+
+    expect(eventos).toEqual([{
+      tipo: 'alerta_actualizada', id: 'a-1', device_id: 'FARM-01', estado: 'atendida', cambio: 'atencion',
+      actor_id: 'u-1', timestamp: '2026-11-29T03:00:00Z',
+    }])
     cerrar()
   })
 

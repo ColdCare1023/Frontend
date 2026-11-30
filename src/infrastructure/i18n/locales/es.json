@@ -466,7 +466,32 @@
     "politica": {
       "experimental": "Experimental",
       "aprobada": "Versión aprobada",
-      "sin_aprobacion_registrada": "Sin aprobación registrada"
+      "sin_aprobacion_registrada": "Sin aprobación registrada",
+      "no_aprobada": "Versión no aprobada"
+    },
+    "sinHorizonte": "Sin horizonte registrado",
+    "preventiva": {
+      "titulo": "Predicción preventiva",
+      "modos": {
+        "sombra": "Modo sombra — no decide el riesgo",
+        "activo": "Modo activo: puede marcar riesgo preventivo",
+        "desactivado": "Modo desactivado"
+      },
+      "estado": "Estado de la predicción",
+      "estados": {
+        "ok": "Clasificó la lectura"
+      },
+      "sinClase": "Sin clase (no clasificó)",
+      "probabilidad": "Probabilidad de riesgo preventivo",
+      "estadoRegistro": "Estado en el registro al inferir",
+      "estadosRegistro": {
+        "EXPERIMENTAL": "Experimental",
+        "VALIDATED_OFFLINE": "Validado offline",
+        "APPROVED_FOR_DEPLOYMENT": "Aprobado para despliegue",
+        "REJECTED_INSUFFICIENT_EVIDENCE": "Rechazado por evidencia insuficiente"
+      },
+      "sinRegistro": "No consta en el registro",
+      "motivo": "Motivo"
     },
     "verEvidencia": "Ver origen del riesgo",
     "evidenciaTitulo": "Cómo se obtuvo este riesgo",
@@ -535,7 +560,14 @@
       "resultadosPeriodo_other": "{{count}} lecturas en el periodo",
       "conexion": "Conexión",
       "todasConexiones": "Todas",
-      "chipConexion": "Conexión: {{valor}}"
+      "chipConexion": "Conexión: {{valor}}",
+      "rangoCurva": "Rango de la curva del monitoreo",
+      "rangoCurvaAyuda": "Cambia el rango de la curva térmica del tablero; por defecto muestra las últimas 24 h.",
+      "rangoCurvaOpciones": {
+        "1": "Última hora",
+        "24": "Últimas 24 h",
+        "168": "Últimos 7 días"
+      }
     },
     "curva": {
       "titulo": "Curva del periodo",
@@ -645,6 +677,7 @@
     "guardarAccion": "Guardar acción",
     "guardando": "Guardando…",
     "accionRegistrada": "Acción correctiva registrada.",
+    "atendidaPorOtraSesion": "Mientras la tenías abierta, ya la atendió otra persona. Su acción está en la cronología.",
     "conflictoEstado": "Esta alerta ya fue actualizada por otra persona. La lista se refrescó con su estado actual.",
     "sinAlertas": "Todavía no hay alertas registradas.",
     "sinPendientes": "No hay alertas pendientes.",
@@ -902,6 +935,10 @@
     "discrepancia_payload_alterado": "Contenido modificado después de registrarse",
     "discrepancia_enlace_roto": "Enlace con el registro anterior roto",
     "discrepancia_no_verificable": "No verificable: falta la clave de sellado",
+    "discrepancia_lectura_difiere_de_cadena": "La lectura guardada difiere de la registrada en la cadena",
+    "discrepancia_lectura_ausente": "Falta la lectura que registra la cadena (borrada o modificada)",
+    "discrepancia_lectura_sin_eslabon": "Lectura sin registro en la cadena de trazabilidad",
+    "discrepanciaOtra": "Discrepancia: {{tipo}}",
     "totalRupturas": "Rupturas detectadas",
     "posterioresConsistentes": "Posteriores que siguen enlazados",
     "posterioresConsistentesValor": "{{c}} de {{n}}",
@@ -1007,6 +1044,9 @@
       "noVerificables_one": "{{count}} no verificable (falta la clave).",
       "noVerificables_other": "{{count}} no verificables (falta la clave).",
       "idRegistro": "ID del registro",
+      "idLectura": "ID de la lectura",
+      "camposDiscrepantes": "Campos que difieren: {{campos}}",
+      "primeraLecturaSinEslabon": "Primera lectura sin registro en la cadena: {{id}}",
       "integra": "Íntegra",
       "corrupta": "Corrupta",
       "noVerificable": "No verificable"
@@ -1144,7 +1184,15 @@
     "usar30": "Usar 30 días",
     "generadoAnuncio": "Reporte generado: {{lecturas}} lecturas, {{alertas}} alertas y {{registros}} registros de trazabilidad.",
     "descargas": "Descargas",
-    "curvaLeyenda": "Equipos en la curva"
+    "curvaLeyenda": "Equipos en la curva",
+    "ubicacionPeriodo": "Ubicación del sensor en el periodo",
+    "ubicacionSinDato": "Sin ubicación registrada",
+    "ubicacionCambio": "{{anterior}} → {{nuevo}} desde {{fecha}}",
+    "ubicacionInstalador": "Instalado por {{nombre}}",
+    "ubicacionHistorial_one": "{{count}} cambio en el historial de configuración",
+    "ubicacionHistorial_other": "{{count}} cambios en el historial de configuración",
+    "ubicacionPosteriores_one": "{{count}} cambio posterior al periodo",
+    "ubicacionPosteriores_other": "{{count}} cambios posteriores al periodo"
   },
   "auditoria": {
     "titulo": "Bitácora de auditoría",
@@ -1271,12 +1319,19 @@
       "todas": "Todos",
       "ayuda": "Consulta en el servidor solo las acciones con ese resultado."
     },
+    "filtroIp": {
+      "etiqueta": "IP de origen",
+      "placeholder": "Ej.: 203.0.113.7",
+      "ayuda": "Consulta en el servidor las acciones registradas desde esa IP, no solo las filas cargadas.",
+      "invalida": "Escribe una dirección IPv4 o IPv6 completa, sin máscara (p. ej. 203.0.113.7 o 2001:db8::1)."
+    },
     "chip": {
       "accion": "Acción: {{valor}}",
       "usuario": "Usuario: {{valor}}",
       "periodo": "Periodo: {{valor}}",
       "resultado": "Resultado: {{valor}}",
-      "categoria": "Categoría: {{valor}}"
+      "categoria": "Categoría: {{valor}}",
+      "ip": "IP: {{valor}}"
     },
     "filtro": {
       "etiqueta": "Filtrar la bitácora",
@@ -1324,7 +1379,8 @@
       "origenes": "Orígenes más frecuentes",
       "origenValor_one": "{{count}} acción",
       "origenValor_other": "{{count}} acciones",
-      "alcance": "Alcance"
+      "alcance": "Alcance",
+      "filtrarIp": "Filtrar por la IP {{ip}} en el servidor"
     },
     "categorias": {
       "acceso": "Acceso y credenciales",
@@ -1564,7 +1620,9 @@
     "rotarCredencialA": "Solicitar rotación de credencial del equipo {{id}}",
     "revocarCredencial": "Revocar credencial",
     "revocarCredencialA": "Revocar credencial MQTT del equipo {{id}}",
-    "credencialRevocada": "Credencial revocada: el sistema ya no acepta las lecturas del nodo. Si el broker es EMQX Serverless, retire también su usuario en la consola.",
+    "credencialRevocada": "Credencial revocada: el sistema ya no acepta las lecturas del nodo; el broker retiró su usuario y cerró su sesión.",
+    "credencialRevocadaBrokerIncompleto": "Credencial revocada en el sistema, pero el broker no completó la revocación.",
+    "credencialRevocadaBrokerSinDetalle": "Revise la consola de EMQX: retire el usuario {{id}}, expulse su sesión y confirme la operación en el sistema.",
     "probarIoT": "Probar el equipo",
     "probarIoTA": "Abrir escenarios de prueba IoT para {{id}}",
     "simulacionSoloDemo": "{{id}} · Escenarios locales de ejemplo. No contactan ESP32, MQTT ni EMQX.",
@@ -1596,14 +1654,18 @@
     "mesesVigenciaAyuda": "El sistema calcula la próxima calibración a partir de la fecha y la vigencia (1 a 60 meses).",
     "brokerPendiente": {
       "aprovisionar": "Pendiente en el broker: crear usuario o cambiar su contraseña",
-      "retirar": "Pendiente en el broker: retirar usuario"
+      "retirar": "Pendiente en el broker: retirar usuario",
+      "expulsar_sesion": "Pendiente en el broker: expulsar la sesión abierta del nodo"
     },
+    "brokerPendienteOtra": "Pendiente en el broker: {{operacion}}",
     "brokerPendienteDesde": "Pendiente desde {{fecha}}",
     "confirmarBroker": "Confirmar en la consola",
     "confirmarBrokerDescripcion": {
       "aprovisionar": "Confirme que creó o actualizó el usuario {{id}} con el token vigente en la consola de EMQX.",
-      "retirar": "Confirme que retiró el usuario {{id}} de la consola de EMQX."
+      "retirar": "Confirme que retiró el usuario {{id}} de la consola de EMQX.",
+      "expulsar_sesion": "El broker no cerró la sesión abierta de {{id}}. Confirme para reintentar la expulsión de la sesión de {{id}}."
     },
+    "confirmarBrokerDescripcionOtra": "Confirme que completó en la consola de EMQX la operación pendiente de {{id}}.",
     "notaBroker": "Nota (opcional)",
     "brokerConfirmado": "Operación en el broker confirmada y registrada en la auditoría.",
     "telemetriaRetenida": "Telemetría retenida",
@@ -1793,7 +1855,10 @@
       "cambios": "Cambios de ubicación y responsable",
       "sinResponsable": "Sin responsable registrado: los avisos de excursión crítica no tendrán destinatario.",
       "instaladoPor": "Instalado por",
-      "instaladorSinNombre": "Usuario {{id}}…"
+      "instaladorSinNombre": "Usuario {{id}}…",
+      "responsableInstalacion": "Responsable de la instalación",
+      "opcional": "(opcional)",
+      "responsableInstalacionAyuda": "Quien hizo la instalación física (p. ej. el técnico). Si lo dejas vacío, queda como responsable quien registra el cambio."
     },
     "configuracionTab": {
       "nodo": "Nodo",
