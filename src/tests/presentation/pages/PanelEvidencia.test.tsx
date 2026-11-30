@@ -284,12 +284,14 @@ describe('PanelEvidencia: contexto declarado de la inferencia (R5)', () => {
 
   it('la clase del modelo sale de `clase_modelo`, nunca de la excursión de la regla', () => {
     montar(aEvidencia(api({ clasificacion_final: 'excursion_critica', riesgo_efectivo: 'excursion_critica', clase_modelo: null })))
-    expect(screen.getByTestId('clase-modelo')).toHaveTextContent('Sin inferencia del modelo')
+    expect(screen.getByTestId('clase-modelo')).toHaveTextContent('Sin clasificación')
+    expect(screen.getByTestId('clase-modelo')).not.toHaveTextContent(/excursión/i)
   })
 
   it('con un backend anterior (sin `clase_modelo`) tampoco muestra excursión crítica como clase del modelo', () => {
     montar(aEvidencia(api({ clasificacion_final: 'excursion_critica', riesgo_efectivo: 'excursion_critica' })))
-    expect(screen.getByTestId('clase-modelo')).toHaveTextContent('Sin inferencia del modelo')
+    expect(screen.getByTestId('clase-modelo')).toHaveTextContent('Sin clasificación')
+    expect(screen.getByTestId('clase-modelo')).not.toHaveTextContent(/excursión/i)
   })
 
   it('rotula el estado NO_APLICA_SIN_PUERTA del nodo sin MC-38 y su motivo', () => {
