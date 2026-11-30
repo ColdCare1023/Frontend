@@ -1274,7 +1274,7 @@
     "totalEventos": "Recorded actions",
     "fallidos": "Failed or denied",
     "bloqueos": "Temporary lockouts",
-    "alcancePanel": "A record of controls. It is not a security certification.",
+    "alcancePanel": "A record of controls. It does not certify security or confirm attacks.",
     "bloqueosTemporales_one": "{{count}} temporary access lockout recorded.",
     "bloqueosTemporales_other": "{{count}} temporary access lockouts recorded.",
     "ip": "Source IP",

@@ -1274,7 +1274,7 @@
     "totalEventos": "Acciones registradas",
     "fallidos": "Fallidas o denegadas",
     "bloqueos": "Bloqueos temporales",
-    "alcancePanel": "Registro de controles. No es una certificación de seguridad.",
+    "alcancePanel": "Registro de controles. No certifica seguridad ni confirma ataques.",
     "bloqueosTemporales_one": "{{count}} bloqueo temporal de acceso registrado.",
     "bloqueosTemporales_other": "{{count}} bloqueos temporales de acceso registrados.",
     "ip": "IP de origen",

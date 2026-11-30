@@ -264,8 +264,7 @@ describe('AuditoriaPage — filtro por IP de origen (HU-50 esc. 3)', () => {
  * bloqueos temporales registrados.
  */
 describe('AuditoriaPage: alcance del panel (HU-50 esc. 4)', () => {
-  const ALCANCE =
-    'Supervisión y evidencia técnica de los controles registrados. No constituye una certificación de seguridad ni la confirmación de un ataque.'
+  const ALCANCE = 'Registro de controles. No certifica seguridad ni confirma ataques.'
 
   beforeEach(() => useAuditoria.mockReset())
 
