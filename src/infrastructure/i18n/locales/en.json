@@ -1190,6 +1190,15 @@
     "descargas": "Downloads",
     "curvaLeyenda": "Devices in the curve",
     "ubicacionPeriodo": "Sensor location in the period",
+    "alertasPeriodo": {
+      "titulo": "Alerts in the period",
+      "horaCaptura": "Capture time",
+      "horaRegistro": "Recorded time",
+      "nivel": "Risk level",
+      "estado": "Status",
+      "sinCaptura": "No capture time",
+      "nota": "Sorted by the capture time of their first reading, which places them in the report period."
+    },
     "ubicacionSinDato": "No location recorded",
     "ubicacionCambio": "{{anterior}} → {{nuevo}} from {{fecha}}",
     "ubicacionInstalador": "Installed by {{nombre}}",

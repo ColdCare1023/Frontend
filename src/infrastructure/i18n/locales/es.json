@@ -1190,6 +1190,15 @@
     "descargas": "Descargas",
     "curvaLeyenda": "Equipos en la curva",
     "ubicacionPeriodo": "Ubicación del sensor en el periodo",
+    "alertasPeriodo": {
+      "titulo": "Alertas del periodo",
+      "horaCaptura": "Hora de captura",
+      "horaRegistro": "Hora de registro",
+      "nivel": "Nivel de riesgo",
+      "estado": "Estado",
+      "sinCaptura": "Sin hora de captura",
+      "nota": "Ordenadas por la hora de captura de su lectura inicial, la que las ubica en el periodo del reporte."
+    },
     "ubicacionSinDato": "Sin ubicación registrada",
     "ubicacionCambio": "{{anterior}} → {{nuevo}} desde {{fecha}}",
     "ubicacionInstalador": "Instalado por {{nombre}}",
