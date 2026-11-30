@@ -206,6 +206,19 @@ describe('HistorialPage — HU-34/HU-35: riesgo efectivo y puerta MC-38 opcional
     expect(screen.getByRole('cell', { name: /fuera de rango/i })).toBeInTheDocument()
   })
 
+  it('las filas fuera de rango no repiten la frase de riesgo; el detalle la dice una vez', async () => {
+    montar([
+      lectura({ id: 'l-1', temperatura_interna: 9.4, riesgo_efectivo: 'excursion_critica' }),
+      lectura({ id: 'l-2', timestamp: '2026-07-25T11:59:00Z', temperatura_interna: 9.6, riesgo_efectivo: 'excursion_critica' }),
+    ])
+    const tabla = screen.getByRole('table')
+    expect(screen.getAllByRole('cell', { name: /^fuera de rango$/i })).toHaveLength(2)
+    expect(tabla).not.toHaveTextContent(/salió del rango/i)
+    await userEvent.click(screen.getAllByRole('button', { name: /ver detalle de la lectura/i })[0])
+    expect(document.querySelector('tr[data-detalle]')).toHaveTextContent(/la temperatura salió del rango/i)
+    expect(screen.getAllByText(/la temperatura salió del rango/i)).toHaveLength(1)
+  })
+
   it('distingue un sensor ausente de una puerta cerrada al consultar el detalle', async () => {
     montar([lectura({ apertura_refrigerador: null })])
     await userEvent.click(screen.getByRole('button', { name: /ver detalle de la lectura/i }))

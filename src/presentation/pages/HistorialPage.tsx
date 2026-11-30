@@ -454,8 +454,9 @@ export function HistorialPage({
               </span>
             </CeldaRegistro>
             {/* HU-34: el estado de riesgo (sin clasificación IA no es Normal), no la clase cruda de la IA. */}
+            {/* Solo la etiqueta corta en cada fila: la frase de qué hacer vive en el detalle de la lectura. */}
             <CeldaRegistro area="b">
-              <RiskBadge nivel={estadoRiesgoDe(lectura)} />
+              <RiskBadge nivel={estadoRiesgoDe(lectura)} detalle={false} />
               {vencidaDe(lectura) && (
                 <span role="img" aria-label={t('historial.calibracionVencidaFila')} title={t('historial.calibracionVencidaFila')} className="ml-2 inline-flex align-middle text-warning-700">
                   <CalendarX2 aria-hidden className="size-3.5" />
@@ -582,8 +583,13 @@ function DetalleLectura({
     lectura.received_at && (lectura.captured_at ?? lectura.timestamp)
       ? Math.round((Date.parse(lectura.received_at) - Date.parse(lectura.captured_at ?? lectura.timestamp)) / 1000)
       : null
+  // La frase de qué hacer se dice aquí, una vez, y no en cada fila de la tabla.
+  const estado = estadoRiesgoDe(lectura)
   return (
     <>
+      {estado && estado !== 'normal' && (
+        <p className="mb-3 text-body text-subtle">{t(`riesgo.detalle.${estado}`)}</p>
+      )}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-5">
         <Dato etiqueta={t('historial.dispositivo')} className="codigo">{lectura.device_id}</Dato>
         <Dato etiqueta={t('historial.detalle.tempAmbiente')} className="nums">{cifra(lectura.temperatura_ambiental)} °C</Dato>
