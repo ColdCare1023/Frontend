@@ -668,11 +668,15 @@ function ResultadoSegmento({ resultado }: { resultado: VerificacionSegmento }) {
                     no_verificable: t('trazabilidad.segmento.noVerificable'),
                   }[estadoRegistro]}
                 </Badge>
-                {estadoRegistro === 'corrupto' && r.tipo_discrepancia && (
+                {estadoRegistro !== 'integro' && r.tipo_discrepancia && (
                   <span className="w-full text-faint">
                     {t(`trazabilidad.discrepancia_${r.tipo_discrepancia}`, { defaultValue: t('trazabilidad.discrepanciaOtra', { tipo: r.tipo_discrepancia }) })}
                     {r.campos_discrepantes && r.campos_discrepantes.length > 0 && (
                       <> · {t('trazabilidad.segmento.camposDiscrepantes', { campos: r.campos_discrepantes.map(humanizar).join(', ') })}</>
+                    )}
+                    {/* HU-37 esc. 2: lo que un eslabón antiguo no encadena no se da por íntegro. */}
+                    {r.campos_no_verificables && r.campos_no_verificables.length > 0 && (
+                      <> · {t('trazabilidad.segmento.camposNoVerificables', { campos: r.campos_no_verificables.map(humanizar).join(', ') })}</>
                     )}
                   </span>
                 )}
