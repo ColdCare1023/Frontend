@@ -288,12 +288,13 @@ export function ComparacionSellos({ detalle }: { detalle: DetalleInconsistencia 
 }
 
 /**
- * HU-26 escenario 4: el resultado declara qué certifica y qué no. El alcance
- * que envía el backend se muestra tal cual. Sin él, a la vista va una frase
- * por cada punto del criterio (qué detecta, el límite de cada versión de
- * sellado presente, que no equivale a inmutabilidad ni certifica toda la
- * historia, y que no es una certificación sanitaria ni regulatoria); el texto
- * normativo completo queda en «Detalles técnicos» (`completo`).
+ * HU-26 escenario 4: el resultado declara qué certifica y qué no. A la vista
+ * va una sola línea corta; el alcance, plegado en «¿Qué garantiza esta
+ * revisión?»: el texto del backend tal cual o, sin él, una frase por cada
+ * punto del criterio (qué detecta, el límite de cada versión de sellado
+ * presente, que no equivale a inmutabilidad ni certifica toda la historia, y
+ * que no es una certificación sanitaria ni regulatoria). El texto normativo
+ * completo sigue en «Detalles técnicos» (`completo`).
  */
 export function AlcanceVerificacion({
   texto,
@@ -308,12 +309,8 @@ export function AlcanceVerificacion({
   className?: string
 }) {
   const { t } = useTranslation()
-  if (texto || completo) {
-    return (
-      <p data-testid={texto ? 'alcance-verificacion' : undefined} className={cn('max-w-[72ch] text-meta text-muted', className)}>
-        {texto ?? t('trazabilidad.alcanceVerificacion')}
-      </p>
-    )
+  if (completo) {
+    return <p className={cn('max-w-[72ch] text-meta text-muted', className)}>{t('trazabilidad.alcanceVerificacion')}</p>
   }
   const desconocidas = versiones.length === 0
   const lineas = [
@@ -323,11 +320,21 @@ export function AlcanceVerificacion({
     'noInmutable',
     'noCertifica',
   ].filter((l): l is string => Boolean(l))
+  // A la vista, una línea corta; el alcance completo (obligatorio) queda plegado.
   return (
-    <ul data-testid="alcance-verificacion" className={cn('max-w-[72ch] space-y-0.5 text-meta text-muted', className)}>
-      {lineas.map((l) => (
-        <li key={l}>{t(`trazabilidad.alcanceLineas.${l}`)}</li>
-      ))}
-    </ul>
+    <div className={cn('max-w-[72ch]', className)}>
+      <p className="text-meta text-muted">{t('trazabilidad.alcanceCorto')}</p>
+      <Detalles className="mt-1" titulo={t('trazabilidad.alcanceQueGarantiza')}>
+        {texto ? (
+          <p data-testid="alcance-verificacion" className="text-meta text-muted">{texto}</p>
+        ) : (
+          <ul data-testid="alcance-verificacion" className="space-y-0.5 text-meta text-muted">
+            {lineas.map((l) => (
+              <li key={l}>{t(`trazabilidad.alcanceLineas.${l}`)}</li>
+            ))}
+          </ul>
+        )}
+      </Detalles>
+    </div>
   )
 }

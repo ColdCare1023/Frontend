@@ -1165,7 +1165,9 @@
     },
     "aislarNoConcluida": "No se puede aislar: falta la clave de sellado de esa cadena.",
     "horaDesde": "Hora de inicio (opcional)",
-    "horaHasta": "Hora de fin (opcional)"
+    "horaHasta": "Hora de fin (opcional)",
+    "alcanceCorto": "Revisa que el historial no se haya alterado. No es una certificación.",
+    "alcanceQueGarantiza": "¿Qué garantiza esta revisión?"
   },
   "reportes": {
     "titulo": "Reportes de monitoreo",

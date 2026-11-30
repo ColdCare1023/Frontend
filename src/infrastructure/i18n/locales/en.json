@@ -1165,7 +1165,9 @@
     },
     "aislarNoConcluida": "It cannot be isolated: that chain’s sealing key is missing.",
     "horaDesde": "Start time (optional)",
-    "horaHasta": "End time (optional)"
+    "horaHasta": "End time (optional)",
+    "alcanceCorto": "Checks that the history was not altered. It is not a certification.",
+    "alcanceQueGarantiza": "What does this check guarantee?"
   },
   "reportes": {
     "titulo": "Monitoring reports",

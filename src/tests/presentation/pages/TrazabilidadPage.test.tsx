@@ -178,23 +178,29 @@ describe('TrazabilidadPage (RF-14, RF-15, HU-26, HU-47)', () => {
     expect(detalle).toHaveTextContent('7 de 7')
   })
 
-  it('declara que la verificación no es una certificación DIGEMID', () => {
+  it('declara que la verificación no es una certificación DIGEMID', async () => {
     montar({
       verificacion: {
         integra: true, total_registros: 1, primer_registro_inconsistente: null,
         detalle_inconsistencia: null, registros_posteriores_afectados: 0,
       },
     })
+    // A la vista, una línea corta; el alcance completo, plegado.
+    expect(screen.getByText('Revisa que el historial no se haya alterado. No es una certificación.')).toBeInTheDocument()
+    const interruptor = screen.getByRole('button', { name: '¿Qué garantiza esta revisión?' })
+    expect(interruptor).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(interruptor)
     expect(screen.getByTestId('alcance-verificacion')).toHaveTextContent(/DIGEMID/)
   })
 
-  it('sin alcance del backend, declara a la vista cada punto del criterio (HU-26 esc. 4)', () => {
+  it('sin alcance del backend, declara cada punto del criterio al desplegarlo (HU-26 esc. 4)', async () => {
     montar({
       verificacion: {
         integra: true, estado: 'integra', total_registros: 1, primer_registro_inconsistente: null,
         detalle_inconsistencia: null, registros_posteriores_afectados: 0, versiones_hash: [],
       },
     })
+    await userEvent.click(screen.getByRole('button', { name: '¿Qué garantiza esta revisión?' }))
     const alcance = screen.getByTestId('alcance-verificacion')
     expect(alcance).toBeVisible()
     expect(alcance).toHaveTextContent(/detecta cambios en los registros con el sellado usado/i)
@@ -387,13 +393,15 @@ describe('TrazabilidadPage — HU-26: verificación por chain_id', () => {
     expect(screen.getByText(/SHA-256 sin clave \(v1\/v2\) · HMAC-SHA256 con clave \(v3\)/)).toBeInTheDocument()
   })
 
-  it('el alcance del backend se declara junto al resultado, a la vista (esc. 4)', () => {
+  it('el alcance del backend se declara junto al resultado, plegado tras una línea corta (esc. 4)', async () => {
     montar({
       verificacion: {
         integra: true, estado: 'integra', chain_id: 'SISTEMA', total_registros: 12, primer_registro_inconsistente: null,
         detalle_inconsistencia: null, registros_posteriores_afectados: 0, alcance: 'No constituye una certificación DIGEMID.',
       },
     })
+    expect(screen.getByText('Revisa que el historial no se haya alterado. No es una certificación.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '¿Qué garantiza esta revisión?' }))
     const alcance = screen.getByTestId('alcance-verificacion')
     expect(alcance).toBeVisible()
     expect(alcance).toHaveTextContent('No constituye una certificación DIGEMID.')
