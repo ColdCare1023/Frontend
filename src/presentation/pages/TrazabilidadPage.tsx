@@ -3,7 +3,7 @@ import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import { Fingerprint, FlaskConical, Link2, Search, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react'
+import { Search, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react'
 
 import { useTrazabilidad } from '@/application/hooks/useTrazabilidad'
 import { useAuthStore } from '@/application/stores/authStore'
@@ -29,7 +29,7 @@ import { Detalles } from '../components/ui/detalles'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../components/ui/dialog'
 import { Input, Label, NativeSelect } from '../components/ui/input'
 import { SelectorFecha } from '../components/ui/selector-fecha'
-import { etiquetaEvento, iconoEvento, resumenPayload } from './trazabilidad/iconosEvento'
+import { etiquetaEvento, resumenPayload } from './trazabilidad/iconosEvento'
 import { AlcanceVerificacion, ComparacionSellos, VeredictoCadena } from './trazabilidad/VeredictoCadena'
 
 const TIPOS_EVENTO = ['LECTURA_TERMICA', 'ALERTA_TERMICA', 'ACCION_CORRECTIVA', 'REPORTE_BPA', 'AUDITORIA', 'CONECTIVIDAD']
@@ -233,7 +233,6 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
             <summary className="w-fit cursor-pointer py-2 text-meta font-medium text-muted hover:text-foreground">{t('registros.herramientas')}</summary>
             <div className="flex flex-wrap gap-1">
               <Button type="button" variant="ghost" size="sm" className="h-9 pointer-coarse:h-11" aria-expanded={mostrarSellos} onClick={() => setMostrarSellos((actual) => !actual)}>
-                <Fingerprint aria-hidden />
                 {mostrarSellos ? t('trazabilidad.ocultarSellos') : t('trazabilidad.mostrarSellos')}
               </Button>
               {MODO_DEMO && (
@@ -247,7 +246,6 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
                     await verificarIntegridad(cadenaElegida || undefined)
                   }}
                 >
-                  <FlaskConical aria-hidden />
                   {t('trazabilidad.simularDemo')}
                 </Button>
               )}
@@ -311,7 +309,6 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
             </>
           }
           renderCeldas={(r) => {
-            const Icono = iconoEvento(r.tipo_evento)
             const corrupto = detalle?.id === r.id
             const resumen = resumenPayload(r, t)
             return (
@@ -319,20 +316,17 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
                 {/* La cadena de custodia como carril: un nodo neutro por registro. */}
                 <CeldaRegistro area="oculta" className="relative px-0 py-0 first:pl-0 before:absolute before:inset-y-0 before:left-1/2 before:w-px before:-translate-x-1/2 before:bg-border">
                   <span data-corrupta={corrupto || undefined} className="relative z-[1] mx-auto flex size-6 items-center justify-center rounded-full bg-surface text-muted ring-1 ring-border data-[corrupta]:text-critical data-[corrupta]:ring-critical">
-                    {corrupto ? <ShieldAlert aria-hidden className="size-3.5" /> : <Icono aria-hidden className="size-3.5" />}
+                    {corrupto ? <ShieldAlert aria-hidden className="size-3.5" /> : <span aria-hidden className="size-1.5 rounded-full bg-border-strong" />}
                   </span>
                 </CeldaRegistro>
                 <CeldaRegistro area="oculta" className="nums whitespace-nowrap text-body text-subtle">{hora(r.timestamp)}</CeldaRegistro>
                 <CeldaRegistro area="a">
-                  <div className="flex min-w-0 items-start gap-2">
-                    <Icono aria-hidden className="mt-0.5 size-4 shrink-0 text-muted sm:hidden" />
-                    <div className="min-w-0">
-                      <p className="truncate text-body text-foreground">
-                        {corrupto && <span className="sr-only">{t('trazabilidad.registroAfectado')}: </span>}
-                        {etiquetaEvento(r.tipo_evento, t)}
-                      </p>
-                      {resumen && <p className="hidden truncate text-meta text-faint sm:block">{resumen}</p>}
-                    </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-body text-foreground">
+                      {corrupto && <span className="sr-only">{t('trazabilidad.registroAfectado')}: </span>}
+                      {etiquetaEvento(r.tipo_evento, t)}
+                    </p>
+                    {resumen && <p className="hidden truncate text-meta text-faint sm:block">{resumen}</p>}
                   </div>
                 </CeldaRegistro>
                 {/* Bajo 640 px hora, equipo y resumen comparten esta línea: hasta 2 líneas en vez de cortarse. */}
@@ -346,7 +340,7 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
                 {mostrarSellos && (
                   <CeldaRegistro area="oculta" className="codigo text-meta text-faint">
                     <span className="flex items-center gap-1.5">
-                      {r.previous_hash.slice(0, 8)}…<Link2 aria-hidden className="size-3 shrink-0" />{r.hash_actual.slice(0, 8)}…
+                      {r.previous_hash.slice(0, 8)}…<span aria-hidden>→</span>{r.hash_actual.slice(0, 8)}…
                     </span>
                   </CeldaRegistro>
                 )}
@@ -469,7 +463,7 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
           <Detalles className="mt-2" titulo={t('trazabilidad.segmento.queRevisa')}>
             <div className="space-y-2 text-meta text-muted">
               <p>{t('trazabilidad.cadenaExplicacion')}</p>
-              {verificacionSegmento && <AlcanceVerificacion texto={verificacionSegmento.alcance} />}
+              {verificacionSegmento && <AlcanceVerificacion texto={verificacionSegmento.alcance} completo />}
             </div>
           </Detalles>
         </SeccionDetalle>
@@ -477,7 +471,6 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
           <SeccionDetalle titulo={t('trazabilidad.composicion.titulo')}>
               <ul className="-mx-2 space-y-0.5">
                 {composicion.map(([tipo, n]) => {
-                  const Icono = iconoEvento(tipo)
                   const activo = tipoEvento === tipo
                   return (
                     <li key={tipo}>
@@ -492,7 +485,6 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
                         )}
                       >
                         <span className="flex w-full items-center gap-2 text-body">
-                          <Icono aria-hidden className="size-4 shrink-0 text-muted" />
                           <span className="min-w-0 flex-1 truncate text-foreground">{etiquetaEvento(tipo, t)}</span>
                           <span className="nums text-meta text-muted">{n}</span>
                         </span>
@@ -555,10 +547,7 @@ function DetalleRegistro({
     <>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-4">
         <Dato etiqueta={t('trazabilidad.fecha')} className="nums">{fechaHora(registro.timestamp)}</Dato>
-        <Dato etiqueta={t('auditoria.detalle.fechaUtc')} className="codigo text-meta">{registro.timestamp}</Dato>
-        <Dato etiqueta={t('trazabilidad.detalle.codigoEvento')} className="codigo">{registro.tipo_evento}</Dato>
         <Dato etiqueta={t('historial.dispositivo')} className="codigo">{registro.device_id ?? '—'}</Dato>
-        <Dato etiqueta={t('trazabilidad.detalle.usuario')} className="codigo break-all">{registro.usuario_id ?? '—'}</Dato>
       </dl>
       <div className="mt-3 border-t border-border pt-3">
         <p className="text-meta font-medium text-muted">{t('trazabilidad.detalle.contenido')}</p>
@@ -572,17 +561,6 @@ function DetalleRegistro({
           <p className="mt-1 text-body text-faint">{t('trazabilidad.detalle.sinContenido')}</p>
         )}
       </div>
-      <dl className="mt-3 grid gap-3 border-t border-border pt-3 lg:grid-cols-2">
-        <Dato etiqueta={t('trazabilidad.hashAnterior')} className="flex min-w-0 items-start gap-1">
-          <span className="codigo min-w-0 break-all text-meta text-muted">{registro.previous_hash}</span>
-          <BotonCopiar valor={registro.previous_hash} campo={t('trazabilidad.hashAnterior')} />
-        </Dato>
-        <Dato etiqueta={t('trazabilidad.hash')} className="flex min-w-0 items-start gap-1">
-          <span className="codigo min-w-0 break-all text-meta text-muted">{registro.hash_actual}</span>
-          <BotonCopiar valor={registro.hash_actual} campo={t('trazabilidad.hash')} />
-        </Dato>
-      </dl>
-      <p className="mt-1 text-meta text-faint">{t('trazabilidad.detalle.enlace')}</p>
       {corrupto && (
         <div className="mt-3 border-t border-border pt-3">
           <ComparacionSellos detalle={corrupto} />
@@ -590,12 +568,30 @@ function DetalleRegistro({
       )}
       {onVerificarDia && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="ghost" size="sm" onClick={onVerificarDia}>
-            <ShieldCheck aria-hidden />
+          <Button variant="secondary" size="sm" onClick={onVerificarDia}>
             {t('trazabilidad.detalle.verificarEquipoDia')}
           </Button>
         </div>
       )}
+      {/* Para auditoría: códigos, usuario y sellos completos, plegados. */}
+      <Detalles className="mt-3 border-t border-border pt-2" titulo={t('trazabilidad.detallesTecnicos')}>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+          <Dato etiqueta={t('auditoria.detalle.fechaUtc')} className="codigo text-meta">{registro.timestamp}</Dato>
+          <Dato etiqueta={t('trazabilidad.detalle.codigoEvento')} className="codigo">{registro.tipo_evento}</Dato>
+          <Dato etiqueta={t('trazabilidad.detalle.usuario')} className="codigo break-all">{registro.usuario_id ?? '—'}</Dato>
+        </dl>
+        <dl className="mt-3 grid gap-3 lg:grid-cols-2">
+          <Dato etiqueta={t('trazabilidad.hashAnterior')} className="flex min-w-0 items-start gap-1">
+            <span className="codigo min-w-0 break-all text-meta text-muted">{registro.previous_hash}</span>
+            <BotonCopiar valor={registro.previous_hash} campo={t('trazabilidad.hashAnterior')} />
+          </Dato>
+          <Dato etiqueta={t('trazabilidad.hash')} className="flex min-w-0 items-start gap-1">
+            <span className="codigo min-w-0 break-all text-meta text-muted">{registro.hash_actual}</span>
+            <BotonCopiar valor={registro.hash_actual} campo={t('trazabilidad.hash')} />
+          </Dato>
+        </dl>
+        <p className="mt-1 text-meta text-faint">{t('trazabilidad.detalle.enlace')}</p>
+      </Detalles>
     </>
   )
 }

@@ -7,8 +7,7 @@ import { resumenPeriodo } from '@/lib/resumenTermico'
 import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
 import es from '@/infrastructure/i18n/locales/es.json'
 import { clasificarAccion } from '@/presentation/pages/auditoria/categoriasAuditoria'
-import { iconoEvento } from '@/presentation/pages/trazabilidad/iconosEvento'
-import { Link2, LogIn, Lock, ScrollText, ShieldX, Thermometer } from 'lucide-react'
+import { LogIn, Lock, ScrollText, ShieldX } from 'lucide-react'
 
 const local = (y: number, m: number, d: number, h: number, min = 0) => new Date(y, m - 1, d, h, min).toISOString()
 
@@ -60,7 +59,7 @@ describe('resumenTermico', () => {
   })
 })
 
-describe('categoriasAuditoria e iconosEvento', () => {
+describe('categoriasAuditoria', () => {
   it('clasifica los códigos del backend en su categoría e icono', () => {
     expect(clasificarAccion('LOGIN_FALLIDO')).toEqual({ categoria: 'acceso', icono: LogIn })
     expect(clasificarAccion('BLOQUEO_TEMPORAL')).toEqual({ categoria: 'acceso', icono: Lock })
@@ -74,10 +73,5 @@ describe('categoriasAuditoria e iconosEvento', () => {
   it('toda clave de auditoria.eventos tiene una categoría distinta de Otras', () => {
     const sinCategoria = Object.keys(es.auditoria.eventos).filter((codigo) => clasificarAccion(codigo).categoria === 'otros')
     expect(sinCategoria).toEqual([])
-  })
-
-  it('cada tipo conocido tiene icono; el desconocido usa Link2', () => {
-    expect(iconoEvento('LECTURA_REGISTRADA')).toBe(Thermometer)
-    expect(iconoEvento('TIPO_RARO')).toBe(Link2)
   })
 })

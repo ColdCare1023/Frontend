@@ -1,6 +1,5 @@
 import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useTranslation } from 'react-i18next'
-import { Info } from 'lucide-react'
 
 import { useClasificacionPreventiva } from '@/application/hooks/useClasificacionPreventiva'
 import { useModeloIA } from '@/application/hooks/useModeloIA'
@@ -123,10 +122,7 @@ export function MetricasIAPage({ integrada = false }: { integrada?: boolean } = 
             </div>
             <FichaModelo className="order-5 lg:col-span-12" metricas={m} />
           </div>
-          <p className="flex items-start gap-2 text-meta text-muted">
-            <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            {t('metricasIA.notaUsoProfesional')}
-          </p>
+          <p className="text-meta text-muted">{t('metricasIA.notaUsoProfesional')}</p>
         </SeccionDetalle>
       </>
     )

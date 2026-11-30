@@ -491,7 +491,7 @@ describe('VersionesModelo: desactivar la versión activa (P-12)', () => {
     adaptador = montar(false, undefined, [ACTIVA])
     await screen.findByTestId('version-modelo-3.0.0')
     expect(screen.queryByRole('button', { name: /Desactivar/ })).not.toBeInTheDocument()
-    expect(screen.getByText(/Solo lectura\. Registrar, activar y desactivar versiones corresponde al administrador\./)).toBeInTheDocument()
+    expect(screen.getByText(/Solo lectura: las gestiona el administrador\./)).toBeInTheDocument()
   })
 
   it('la confirmación explica el efecto y exige un motivo de al menos 10 caracteres (sin llamar al backend)', async () => {
