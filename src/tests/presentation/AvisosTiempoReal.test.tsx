@@ -53,8 +53,8 @@ describe('AvisosTiempoReal', () => {
 
     const criticos = screen.getAllByRole('alert')
     expect(criticos.map((n) => n.textContent)).toEqual([
-      'FARM-01 se desconectó del broker.',
-      'Nueva alerta térmica en FARM-02.',
+      'FARM-01 perdió la conexión.',
+      'Nueva alerta en FARM-02.',
     ])
   })
 
@@ -63,7 +63,7 @@ describe('AvisosTiempoReal', () => {
     act(() => {
       suscriptores[0].onAvisoDispositivo?.({ tipo: 'saturacion_buffer', device_id: 'FARM-03', timestamp: 'x', detalle: null })
     })
-    expect(screen.getByRole('alert')).toHaveTextContent('El buffer local de FARM-03 se saturó')
+    expect(screen.getByRole('alert')).toHaveTextContent('FARM-03 no pudo guardar todas las lecturas')
   })
 
   it('una reconexión no genera ruido', () => {
@@ -115,7 +115,7 @@ describe('AvisosTiempoReal', () => {
       suscriptores[0].onPruebaPosesion?.({ device_id: 'FARM-01', verificada: false, motivo: 'firma_invalida' })
     })
     const criticos = screen.getAllByRole('alert').map((n) => n.textContent)
-    expect(criticos[0]).toContain('Excursión crítica de origen no verificado en FARM-01: 11.50 °C')
+    expect(criticos[0]).toContain('Fuera de rango sin verificar en FARM-01: 11.50 °C')
     expect(criticos[1]).toContain('FARM-01 sigue con el token anterior')
   })
 
@@ -226,10 +226,10 @@ describe('AvisosTiempoReal', () => {
         suscriptores[0].onAlerta?.(evento('alerta', 'e3'))
       })
       expect(screen.getAllByRole('alert').map((n) => n.textContent)).toEqual([
-        'Nueva alerta térmica en FARM-01.',
-        'Nueva alerta térmica en FARM-01.',
+        'Nueva alerta en FARM-01.',
+        'Nueva alerta en FARM-01.',
       ])
-      expect(avisosCriticos()).toEqual(['Nueva alerta térmica en FARM-01.', 'Nueva alerta térmica en FARM-01.'])
+      expect(avisosCriticos()).toEqual(['Nueva alerta en FARM-01.', 'Nueva alerta en FARM-01.'])
       expect(screen.getByRole('status')).toHaveTextContent('FARM-01')
     })
 

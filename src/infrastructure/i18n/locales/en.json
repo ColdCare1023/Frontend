@@ -2293,7 +2293,7 @@
     }
   },
   "sesion": {
-    "porExpirar": "Your session expires in {{restante}}. Save your work."
+    "porExpirar": "Your session ends in {{restante}}."
   },
   "guia": {
     "farmacia": {
@@ -2575,11 +2575,11 @@
   "avisosTiempoReal": {
     "region": "Real-time notices",
     "cerrar": "Dismiss notice",
-    "alerta": "New temperature alert on {{device}}.",
+    "alerta": "New alert on {{device}}.",
     "recuperacion": "{{device}} is back in the safe range.",
-    "desconexion": "{{device}} disconnected from the broker.",
-    "buffer_80": "{{device}}'s local buffer is above 80%.",
-    "buffer_saturado": "{{device}}'s local buffer is full: readings may have been lost.",
+    "desconexion": "{{device}} lost its connection.",
+    "buffer_80": "{{device}} has many readings waiting to send.",
+    "buffer_saturado": "{{device}} could not store every reading: some data may be missing.",
     "registros_en_cuarentena": "{{device}} quarantined records (conflicting content).",
     "wifi_reconexion_prolongada": "{{device}} reconnected to the network after a long time without a connection.",
     "conmutacion_respaldo": "{{device}} is running on backup power.",
@@ -2594,14 +2594,14 @@
     "ota_rechazada": "{{device}} rejected the update order.",
     "ota_fallida": "{{device}} could not install update {{version}}.",
     "ota_revertida": "{{device}} rolled back to version {{version}}: the update failed its boot check.",
-    "excursion_no_verificada": "Critical excursion of unverified origin on {{device}}: {{temperatura}} °C. Check the refrigerator with the backup thermometer.",
+    "excursion_no_verificada": "Unverified out-of-range reading on {{device}}: {{temperatura}} °C. Check with the backup thermometer.",
     "monitoreo_suspendido": "Monitoring of {{device}} suspended: compromise credential rotation.",
-    "sensor_fault": "{{device}}'s temperature sensor is failing: the inside temperature is unknown.",
+    "sensor_fault": "The temperature sensor on {{device}} is failing.",
     "colision_clave": "{{device}} sent a reading with an identity already used and different values.",
     "posesion_verificada": "{{device}} proved the new credential: recording resumes.",
     "posesion_firma_invalida": "{{device}} is still on the previous token: the broker still accepts it. Change the password in the console and use \"Resend challenge\".",
     "titulo": {
-      "critico": "Critical alert",
+      "critico": "Attention",
       "aviso": "Notice",
       "ok": "Confirmed"
     },

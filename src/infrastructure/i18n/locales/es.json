@@ -2293,7 +2293,7 @@
     }
   },
   "sesion": {
-    "porExpirar": "Tu sesión expirará en {{restante}}. Guarda lo que estés haciendo."
+    "porExpirar": "Tu sesión se cerrará en {{restante}}."
   },
   "guia": {
     "farmacia": {
@@ -2575,11 +2575,11 @@
   "avisosTiempoReal": {
     "region": "Avisos en tiempo real",
     "cerrar": "Cerrar aviso",
-    "alerta": "Nueva alerta térmica en {{device}}.",
+    "alerta": "Nueva alerta en {{device}}.",
     "recuperacion": "{{device}} volvió al rango seguro.",
-    "desconexion": "{{device}} se desconectó del broker.",
-    "buffer_80": "El buffer local de {{device}} supera el 80 %.",
-    "buffer_saturado": "El buffer local de {{device}} se saturó: puede haber lecturas perdidas.",
+    "desconexion": "{{device}} perdió la conexión.",
+    "buffer_80": "{{device}} acumula muchas lecturas sin enviar.",
+    "buffer_saturado": "{{device}} no pudo guardar todas las lecturas: pueden faltar datos.",
     "registros_en_cuarentena": "{{device}} apartó registros en cuarentena (contenido en conflicto).",
     "wifi_reconexion_prolongada": "{{device}} se reconectó a la red tras un periodo prolongado sin conexión.",
     "conmutacion_respaldo": "{{device}} funciona con la alimentación de respaldo.",
@@ -2594,14 +2594,14 @@
     "ota_rechazada": "{{device}} rechazó la orden de actualización.",
     "ota_fallida": "{{device}} no pudo instalar la actualización {{version}}.",
     "ota_revertida": "{{device}} volvió a la versión {{version}}: la actualización no superó el arranque.",
-    "excursion_no_verificada": "Excursión crítica de origen no verificado en {{device}}: {{temperatura}} °C. Compruebe el refrigerador con el termómetro de respaldo.",
+    "excursion_no_verificada": "Fuera de rango sin verificar en {{device}}: {{temperatura}} °C. Comprueba con el termómetro de respaldo.",
     "monitoreo_suspendido": "Monitoreo de {{device}} suspendido: rotación de credencial por compromiso.",
-    "sensor_fault": "El sensor de temperatura de {{device}} falla: no se conoce la temperatura interior.",
+    "sensor_fault": "Falla el sensor de temperatura de {{device}}.",
     "colision_clave": "{{device}} envió una lectura con una identidad ya usada y valores distintos.",
     "posesion_verificada": "{{device}} probó la credencial nueva: se reanuda el registro.",
     "posesion_firma_invalida": "{{device}} sigue con el token anterior: el broker aún lo acepta. Cambie la contraseña en la consola y use «Reenviar desafío».",
     "titulo": {
-      "critico": "Alerta crítica",
+      "critico": "Atención",
       "aviso": "Aviso",
       "ok": "Confirmado"
     },
