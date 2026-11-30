@@ -286,8 +286,8 @@ describe('PanelEvidencia: excursión confirmada por la regla (HU-47 esc. 1)', ()
 
   it('la regla independiente dice que la temperatura salió de 2–8 °C y el riesgo efectivo es la excursión crítica', () => {
     montar(excursion(), lecturaExcursion)
-    expect(screen.getByText(/Regla independiente de temperatura/)).toHaveTextContent(
-      'Regla independiente de temperatura: La temperatura salió del rango esperado de 2⁠–⁠8 °C.',
+    expect(screen.getByText(/^Regla de 2⁠–⁠8 °C:/)).toHaveTextContent(
+      'Regla de 2⁠–⁠8 °C: La temperatura salió del rango esperado de 2⁠–⁠8 °C.',
     )
     expect(screen.queryByText(/Sin excursión confirmada/)).not.toBeInTheDocument()
     expect(estadoRotulado()).toBe('excursion_critica')
@@ -296,16 +296,16 @@ describe('PanelEvidencia: excursión confirmada por la regla (HU-47 esc. 1)', ()
   it('la excursión no aparece como clase ni como probabilidad del modelo', () => {
     montar(excursion(), lecturaExcursion)
     // Clase del modelo: la suya (riesgo preventivo), no la excursión de la regla.
-    const clase = screen.getByText('Nivel propuesto por el modelo').parentElement as HTMLElement
-    expect(within(clase).getByText('Riesgo preventivo')).toBeInTheDocument()
-    expect(within(clase).queryByText('Excursión crítica')).not.toBeInTheDocument()
+    const clase = screen.getByText('Sugerencia del modelo').parentElement as HTMLElement
+    expect(within(clase).getByText('A punto de salir del rango')).toBeInTheDocument()
+    expect(within(clase).queryByText('Fuera de rango')).not.toBeInTheDocument()
     // Probabilidades: solo las dos clases del modelo, con sus valores.
     const probabilidades = screen.getByRole('heading', { name: 'Probabilidades del modelo' }).parentElement as HTMLElement
     expect(within(probabilidades).getByText('Normal')).toBeInTheDocument()
-    expect(within(probabilidades).getByText('Riesgo preventivo')).toBeInTheDocument()
+    expect(within(probabilidades).getByText('A punto de salir del rango')).toBeInTheDocument()
     expect(within(probabilidades).getByText('35.0 %')).toBeInTheDocument()
     expect(within(probabilidades).getByText('65.0 %')).toBeInTheDocument()
-    expect(within(probabilidades).queryByText('Excursión crítica')).not.toBeInTheDocument()
+    expect(within(probabilidades).queryByText('Fuera de rango')).not.toBeInTheDocument()
     expect(within(probabilidades).getAllByText(/%$/)).toHaveLength(2)
   })
 

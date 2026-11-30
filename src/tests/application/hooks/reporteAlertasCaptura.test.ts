@@ -110,7 +110,7 @@ describe('Reporte BPA — CSV con la hora de captura de cada alerta (HU-38 esc. 
     expect(cabecera.split(';')).toEqual(['Hora de captura', 'Hora de registro', 'Equipo', 'Nivel de riesgo', 'Estado'])
     expect(filas).toHaveLength(3)
     const columnas = filas.map((f) => f.split(';'))
-    expect(columnas[0]).toEqual([fechaHora(DIFERIDA.capturada_en), fechaHora(DIFERIDA.created_at), 'FARM-01-CDL', 'Excursión crítica', 'Pendiente'])
+    expect(columnas[0]).toEqual([fechaHora(DIFERIDA.capturada_en), fechaHora(DIFERIDA.created_at), 'FARM-01-CDL', 'Fuera de rango', 'Pendiente'])
     expect(columnas[1][0]).toBe(fechaHora(EN_VIVO.capturada_en))
     // Sin `capturada_en` la celda queda vacía: el CSV no presenta el registro como captura.
     expect(columnas[2][0]).toBe('')

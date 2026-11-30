@@ -255,7 +255,7 @@ describe('ReportesPage — alertas del periodo con su hora de captura (HU-38 esc
     expect(primera.querySelector('time[data-hora="captura"]')).toHaveAttribute('dateTime', '2026-07-10T03:10:00Z')
     expect(primera.querySelector('time[data-hora="registro"]')).toHaveAttribute('dateTime', '2026-07-10T09:00:00Z')
     expect(primera).toHaveTextContent('FARM-01-CDL')
-    expect(primera).toHaveTextContent('Excursión crítica')
+    expect(primera).toHaveTextContent('Fuera de rango')
     expect(segunda.querySelector('time[data-hora="captura"]')).toHaveAttribute('dateTime', '2026-07-10T05:00:00Z')
     expect(within(seccion).getByRole('columnheader', { name: 'Hora de captura' })).toBeInTheDocument()
   })

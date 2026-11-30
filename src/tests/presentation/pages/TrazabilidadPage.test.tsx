@@ -582,7 +582,7 @@ describe('TrazabilidadPage — HU-37 esc. 2: eslabones antiguos sin los campos n
     const fila = resultado.querySelector('li')!
     expect(fila).toHaveTextContent('No verificable')
     expect(fila).not.toHaveTextContent('Íntegra')
-    expect(fila).toHaveTextContent(/registro anterior a encadenar/i)
+    expect(fila).toHaveTextContent(/registro antiguo: algunos campos no se pueden comprobar/i)
     expect(fila).toHaveTextContent(/Estado conectividad, Uptime ms/)
   })
 })
