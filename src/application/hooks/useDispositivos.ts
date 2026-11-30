@@ -15,6 +15,35 @@ import { suscribirseTiempoReal } from '@/infrastructure/sse/sseClient'
 import { rutaApi } from '@/lib/rutaApi'
 import { cuerpoCalibracion } from './useCalibracion'
 
+/**
+ * HU-54 esc. 4: campos que `GET /api/dispositivos` (DispositivoResponse) no
+ * trae y que sí calcula `GET /api/dispositivos/estado-operativo`. Sin ellos un
+ * equipo en SIN_DATOS se veía «Normal» en la lista y no se contaba.
+ */
+const CAMPOS_ESTADO_OPERATIVO = [
+  'estado_operativo',
+  'ultimo_reporte_en',
+  'umbral_sin_datos_segundos',
+  'incidencias_operativas',
+  'sensores',
+  'buffer_littlefs',
+  'umbral_puerta_abierta_segundos',
+] as const satisfies readonly (keyof Dispositivo)[]
+
+/** Añade a cada ficha su estado operativo (solo los equipos activos lo tienen). */
+export function combinarEstadoOperativo(fichas: Dispositivo[], estados: readonly Dispositivo[]): Dispositivo[] {
+  const porId = new Map(estados.map((estado) => [estado.id, estado]))
+  return fichas.map((ficha) => {
+    const estado = porId.get(ficha.id)
+    if (!estado) return ficha
+    const extra: Partial<Dispositivo> = {}
+    for (const campo of CAMPOS_ESTADO_OPERATIVO) {
+      if (estado[campo] !== undefined) Object.assign(extra, { [campo]: estado[campo] })
+    }
+    return { ...ficha, ...extra }
+  })
+}
+
 export function useDispositivos() {
   const [dispositivos, setDispositivos] = useState<Dispositivo[]>([])
   const [cargando, setCargando] = useState(true)
@@ -24,8 +53,17 @@ export function useDispositivos() {
     setCargando(true)
     setErrorCarga(false)
     try {
-      const { data } = await apiClient.get<Dispositivo[]>('/api/dispositivos')
-      setDispositivos(data)
+      // HU-54 esc. 4: el estado operativo es el mismo que usa el dashboard. Si
+      // no responde (backend anterior, caída puntual), la lista se muestra con
+      // la ficha sola, como antes.
+      const [{ data }, estados] = await Promise.all([
+        apiClient.get<Dispositivo[]>('/api/dispositivos'),
+        apiClient
+          .get<Dispositivo[]>('/api/dispositivos/estado-operativo', { params: { todos: true } })
+          .then(({ data: lista }) => (Array.isArray(lista) ? lista : []))
+          .catch(() => [] as Dispositivo[]),
+      ])
+      setDispositivos(combinarEstadoOperativo(data, estados))
     } catch {
       // No se relanza: quien refresca tras una operación ya hecha no debe
       // perder su resultado por un fallo de la recarga.
