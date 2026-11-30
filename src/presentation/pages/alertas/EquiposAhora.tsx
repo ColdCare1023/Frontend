@@ -40,11 +40,10 @@ export function EquiposAhora({ ahora, integrada = false }: { ahora: number; inte
 
   return (
     <section aria-labelledby="equipos-ahora-titulo" className="superficie overflow-hidden">
-      <header className="flex min-h-12 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border px-4 py-2.5">
+      <header className="flex min-h-12 items-center border-b border-border px-4 py-2.5">
         <h2 id="equipos-ahora-titulo" className="text-title text-foreground">
           {t('alertas.ahora.titulo')}
         </h2>
-        <p className="text-meta text-faint">{t('alertas.ahora.ayuda')}</p>
       </header>
       <ul className="divide-y divide-border">
         {filas.map(({ equipo, lectura, estado }) => {

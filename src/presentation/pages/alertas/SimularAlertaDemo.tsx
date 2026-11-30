@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, FlaskConical, OctagonAlert, TriangleAlert } from 'lucide-react'
+import { ChevronDown, OctagonAlert, TriangleAlert } from 'lucide-react'
 
 import { apiClient } from '@/infrastructure/api/apiClient'
 import { DISPOSITIVO_DEMO } from '@/infrastructure/demo/constantesDemo'
@@ -34,7 +34,6 @@ export function SimularAlertaDemo({ onError }: { onError: () => void }) {
     <Menu>
       <MenuTrigger asChild>
         <Button variant="secondary" size="sm" aria-label={t('alertas.demo.simularEtiqueta')} disabled={enviando}>
-          <FlaskConical aria-hidden />
           {t('alertas.demo.simular')}
           <ChevronDown aria-hidden className="text-faint" />
         </Button>

@@ -376,9 +376,6 @@ export function AlertasPage({ integrada = false }: { integrada?: boolean } = {})
                     {t('alertas.resumen.verIncidentes', { count: incidentesActivos })}
                   </a>
                 )}
-                <p className="hidden pr-1 text-meta text-faint sm:block">
-                  {ordenEsTriage(filtro) ? t('alertas.ordenUrgencia') : t('alertas.ordenReciente')}
-                </p>
               </div>
 
               {errorCarga ? (
