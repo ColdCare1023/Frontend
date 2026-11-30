@@ -97,8 +97,11 @@ const FilaEquipo = memo(function FilaEquipo({
   ahora,
   onElegir,
   onVerDetalles,
+  nombreRepetido,
 }: {
   equipo: Dispositivo
+  /** Otro equipo se llama igual: solo entonces el código técnico ayuda a distinguirlos. */
+  nombreRepetido: boolean
   seleccionado: boolean
   temperatura: TemperaturaEquipo | undefined
   ahora: number
@@ -131,7 +134,7 @@ const FilaEquipo = memo(function FilaEquipo({
           <span className="w-full [overflow-wrap:anywhere] text-body font-medium text-foreground" title={nombre}>
             {nombre}
           </span>
-          {nombre !== equipo.id && <span className="codigo w-full [overflow-wrap:anywhere] text-meta text-muted">{equipo.id}</span>}
+          {nombre !== equipo.id && nombreRepetido && <span className="codigo w-full [overflow-wrap:anywhere] text-meta text-muted">{equipo.id}</span>}
         </button>
         {!historica && valor !== null && (
           <span className="nums whitespace-nowrap text-body font-semibold text-foreground">{valor.toFixed(1)} °C</span>
@@ -219,6 +222,7 @@ export const CeldaEstadoEquipos = memo(function CeldaEstadoEquipos({
               <FilaEquipo
                 key={equipo.id}
                 equipo={equipo}
+                nombreRepetido={ordenados.some((otro) => otro.id !== equipo.id && otro.nombre?.trim() === equipo.nombre?.trim())}
                 seleccionado={equipo.id === deviceId}
                 temperatura={temperaturas[equipo.id]}
                 ahora={ahora}

@@ -194,7 +194,7 @@ test('HU-48: buffer lleno muestra el periodo en cola, las pérdidas y la brecha 
   await entrar(page, 'Administrador')
   await aplicarEscenario(page, 'Simular buffer lleno y pérdidas')
   await cerrarSimulador(page)
-  const equipo = page.getByRole('region', { name: 'Conexión, sensores y calibración' })
+  const equipo = page.getByRole('region', { name: 'Detalles técnicos' })
   await expect(equipo.getByTestId('buffer-rango')).toContainText(/Periodo en cola: .+ – .+ · Perdidas: \d+/)
   await page.getByRole('button', { name: 'Ver equipo', exact: true }).click()
   const brechas = page.getByRole('dialog').getByRole('list', { name: 'Brechas por buffer lleno' })
