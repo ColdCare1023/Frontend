@@ -72,6 +72,16 @@ Decisiones tomadas para que el código cumpla el texto del criterio. Son
   devuelve la curva a la ventana móvil. Para revertirlo basta con no pasar
   `onCambiarPeriodo` en `DashboardPage` (el panel vuelve a cambiar solo los
   atajos).
+- **HU-36 esc. 1 (total de la tabla frente a la curva).** La tabla y su
+  `X-Total-Count` filtran por hora de llegada y cuentan todos los orígenes; la
+  curva (`/api/lecturas/serie`) filtra por hora de captura y su
+  `total_lecturas` cuenta solo lecturas del nodo con hora. Sin lecturas
+  reancladas que crucen un extremo, `X-Total-Count = total_lecturas +
+  lecturas_sin_hora + lecturas_manuales`, y el Historial explica la diferencia
+  bajo la curva. Una lectura reanclada que llega después de «Hasta» la cuenta
+  la curva y no la tabla: alinear el criterio de la tabla queda pendiente en
+  el backend (`contar`/`listar` de `lectura_repository.py`). Fijado en
+  `src/tests/application/hooks/historialTotalSerie.test.ts`.
 - **HU-32 esc. 2 (indicador «en amarillo»).** El aviso «Reconectando al flujo
   de lecturas…» usa el token `warning` (ámbar: `#b45f06` con texto `#8a4b06`
   en tema claro; `#e4a23a`/`#f5b94f` en oscuro) y se toma como el «amarillo»

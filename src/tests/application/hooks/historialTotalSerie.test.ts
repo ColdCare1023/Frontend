@@ -1,20 +1,34 @@
 /**
  * HU-36 esc. 1: con un rango personalizado, la tabla (GET /api/lecturas,
  * paginada) y la curva (GET /api/lecturas/serie, agregada) describen el MISMO
- * periodo. Se comprueba que el total sin paginar de la tabla (`X-Total-Count`)
- * coincide con `total_lecturas` de la serie.
+ * periodo. Se comprueba cómo cuadra el total sin paginar de la tabla
+ * (`X-Total-Count`) con los contadores de la serie.
  *
- * El backend se simula con su contrato: un conjunto de lecturas cada 10 s y
- * los mismos filtros del repositorio (`timestamp >= desde` y `<= hasta`,
- * lectura_repository.py). La tabla trae las filas exactas de la página; la
- * curva, agregados por intervalo (mín./máx./promedio): no son las lecturas
- * una a una, pero cuentan las mismas.
+ * El backend se simula con su contrato REAL (Backend@65babed,
+ * src/infrastructure/database/repositories/lectura_repository.py):
+ *
+ * - `listar`/`contar` (tabla y `X-Total-Count`): `timestamp` (hora de
+ *   LLEGADA) entre `desde` y `hasta`, todos los orígenes.
+ * - `resumir_periodo` (serie): hora de CAPTURA
+ *   `coalesce(timestamp_estimado, timestamp)` entre `desde` y `hasta`, con
+ *   `timestamp >= desde` y `timestamp <= hasta + 168 h`. `total_lecturas`
+ *   cuenta solo origen «dispositivo» con hora; las «sin hora» y las manuales
+ *   van aparte (`lecturas_sin_hora`, `lecturas_manuales`).
+ *
+ * Por eso la igualdad `X-Total-Count == total_lecturas` solo vale con
+ * lecturas del nodo sincronizadas. En general, sin lecturas reancladas que
+ * crucen un extremo, `X-Total-Count = total_lecturas + lecturas_sin_hora +
+ * lecturas_manuales`, y el Historial explica la diferencia («N sin hora», «N
+ * manuales»). Con una lectura `unsynced` reanclada cuya llegada cae fuera del
+ * periodo y su captura dentro, la tabla (por llegada) y la curva (por
+ * captura) no coinciden: brecha conocida del backend, pendiente de decidir.
  */
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { AxiosRequestConfig } from 'axios'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { useHistorial } from '@/application/hooks/useHistorial'
+import { lecturasNoDibujadas } from '@/lib/resumenSerie'
 import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
 import type { SerieTermica } from '@/domain/entities/SerieTermica'
 import { instalarAdaptadorFalso } from '../../ayudas'
@@ -36,30 +50,54 @@ function lecturasDe(device_id: string, cantidad: number, desfaseMs = 0): Lectura
     nivel_riesgo: 'normal',
     riesgo_efectivo: 'normal',
     excursion_confirmada: false,
+    origen: 'dispositivo',
+    time_quality: 'synced',
   }) as LecturaTermica)
 }
 
-/** Backend simulado con los filtros y la forma de respuesta del contrato. */
+/** Lectura suelta del equipo con los campos de origen y hora que se indiquen. */
+function lecturaSuelta(id: string, timestamp: string, extra: Partial<LecturaTermica>): LecturaTermica {
+  return { ...lecturasDe('FARM-01-CDL', 1)[0], id, timestamp, ...extra } as LecturaTermica
+}
+
+const RETRASO_LLEGADA_MS = 168 * 3_600_000
+
+const esManual = (l: LecturaTermica) => l.origen === 'manual'
+const esSinHora = (l: LecturaTermica) => !esManual(l) && l.time_quality === 'unsynced' && !l.timestamp_estimado
+const capturaMs = (l: LecturaTermica) => Date.parse(l.timestamp_estimado || l.timestamp)
+
+/** Backend simulado con los filtros y la forma de respuesta del contrato real. */
 function backendSimulado(todas: LecturaTermica[]) {
-  const enPeriodo = (params: Record<string, unknown>) => {
-    const desde = params.desde ? Date.parse(String(params.desde)) : Number.NEGATIVE_INFINITY
-    const hasta = params.hasta ? Date.parse(String(params.hasta)) : Number.POSITIVE_INFINITY
-    return todas.filter((l) => {
-      const ms = Date.parse(l.timestamp)
-      return ms >= desde && ms <= hasta && (!params.device_id || l.device_id === params.device_id)
+  const cotas = (params: Record<string, unknown>) => ({
+    desde: params.desde ? Date.parse(String(params.desde)) : Number.NEGATIVE_INFINITY,
+    hasta: params.hasta ? Date.parse(String(params.hasta)) : Number.POSITIVE_INFINITY,
+  })
+  const delEquipo = (params: Record<string, unknown>) => todas.filter((l) => !params.device_id || l.device_id === params.device_id)
+  // contar()/listar(): hora de llegada, todos los orígenes.
+  const porLlegada = (params: Record<string, unknown>) => {
+    const { desde, hasta } = cotas(params)
+    return delEquipo(params).filter((l) => Date.parse(l.timestamp) >= desde && Date.parse(l.timestamp) <= hasta)
+  }
+  // _filtro_captura(): hora de captura, con la llegada acotada.
+  const porCaptura = (params: Record<string, unknown>) => {
+    const { desde, hasta } = cotas(params)
+    return delEquipo(params).filter((l) => {
+      const llegada = Date.parse(l.timestamp)
+      return llegada >= desde && capturaMs(l) >= desde && llegada <= hasta + RETRASO_LLEGADA_MS && capturaMs(l) <= hasta
     })
   }
   const respuestas: { serie: SerieTermica[] } = { serie: [] }
   const adaptador = instalarAdaptadorFalso((config: AxiosRequestConfig) => {
     const params = (config.params ?? {}) as Record<string, unknown>
     if (config.url === '/api/lecturas') {
-      const filas = enPeriodo(params).sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))
+      const filas = porLlegada(params).sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))
       const offset = Number(params.offset ?? 0)
       const limite = Number(params.limite ?? 100)
       return { data: filas.slice(offset, offset + limite), headers: { 'x-total-count': String(filas.length) } }
     }
     if (config.url === '/api/lecturas/serie') {
-      const filas = enPeriodo(params)
+      const enPeriodo = porCaptura(params)
+      const filas = enPeriodo.filter((l) => !esManual(l) && !esSinHora(l))
       const temps = filas.map((l) => l.temperatura_interna as number)
       const est = filas.length
         ? { min: Math.min(...temps), max: Math.max(...temps), promedio: temps.reduce((a, b) => a + b, 0) / temps.length, n: temps.length }
@@ -73,8 +111,8 @@ function backendSimulado(todas: LecturaTermica[]) {
         intervalo_reporte_segundos: 10,
         umbral_brecha_segundos: 30,
         total_lecturas: filas.length,
-        lecturas_sin_hora: 0,
-        lecturas_manuales: 0,
+        lecturas_sin_hora: enPeriodo.filter(esSinHora).length,
+        lecturas_manuales: enPeriodo.filter(esManual).length,
         buckets: filas.length
           ? [{ inicio: String(params.desde), fin: String(params.hasta), lecturas: filas.length, temperatura_interna: est, temperatura_ambiental: est, humedad_ambiental: est }]
           : [],
@@ -148,5 +186,49 @@ describe('HU-36 esc. 1: rango personalizado — X-Total-Count frente a total_lec
     expect(result.current.series.map((s) => s.device_id).sort()).toEqual(['FARM-01-CDL', 'FARM-02'])
     expect(result.current.total).toBe(suma)
     expect(result.current.total).toBe(EN_RANGO + 540)
+  })
+
+  it('con manuales y sin hora: X-Total-Count = total_lecturas + lecturas_sin_hora + lecturas_manuales', async () => {
+    backend = backendSimulado([
+      ...lecturasDe('FARM-01-CDL', 8640),
+      lecturaSuelta('manual-1', '2026-07-20T08:30:00.000Z', { origen: 'manual', time_quality: null }),
+      lecturaSuelta('sin-hora-1', '2026-07-20T09:00:00.000Z', { time_quality: 'unsynced', timestamp_estimado: null }),
+      // Fuera del periodo: no cuenta en ninguno de los dos.
+      lecturaSuelta('manual-fuera', '2026-07-20T10:00:00.000Z', { origen: 'manual', time_quality: null }),
+    ])
+    const { result } = renderHook(() => useHistorial({ device_id: 'FARM-01-CDL', ...RANGO }, 15))
+    await waitFor(() => expect(result.current.cargandoSerie).toBe(false))
+
+    const [serie] = result.current.series
+    expect(serie).toMatchObject({ total_lecturas: EN_RANGO, lecturas_sin_hora: 1, lecturas_manuales: 1 })
+    expect(result.current.total).toBe(EN_RANGO + 2)
+    expect(result.current.total).toBe(serie.total_lecturas + serie.lecturas_sin_hora + serie.lecturas_manuales)
+    // La diferencia es la que el Historial explica bajo la curva («N sin hora», «N manuales»).
+    expect(lecturasNoDibujadas(result.current.series)).toEqual({ sinHora: 1, manuales: 1 })
+    expect(errores(backend.respuestas.serie.at(-1), { $ref: '#/components/schemas/SerieTermicaResponse' })).toEqual([])
+  })
+
+  /**
+   * Brecha conocida del backend (no del frontend): la tabla filtra por hora de
+   * LLEGADA y la curva por hora de CAPTURA. Una lectura `unsynced` reanclada
+   * capturada dentro del periodo pero llegada después de «hasta» (vaciado del
+   * buffer) la cuenta la curva y no la tabla. Esta prueba fija el contrato
+   * actual; si el backend pasa a filtrar la tabla por captura, debe cambiar.
+   */
+  it('contrato actual: una lectura reanclada que llega después de «hasta» la cuenta la curva y no la tabla', async () => {
+    backend = backendSimulado([
+      ...lecturasDe('FARM-01-CDL', 8640),
+      lecturaSuelta('reanclada-1', '2026-07-20T11:00:00.000Z', {
+        time_quality: 'unsynced',
+        timestamp_estimado: '2026-07-20T08:45:05.000Z',
+      }),
+    ])
+    const { result } = renderHook(() => useHistorial({ device_id: 'FARM-01-CDL', ...RANGO }, 15))
+    await waitFor(() => expect(result.current.cargandoSerie).toBe(false))
+
+    const [serie] = result.current.series
+    expect(serie.total_lecturas).toBe(EN_RANGO + 1)
+    expect(result.current.total).toBe(EN_RANGO)
+    expect(serie.total_lecturas + serie.lecturas_sin_hora + serie.lecturas_manuales - result.current.total).toBe(1)
   })
 })
