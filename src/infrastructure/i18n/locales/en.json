@@ -903,7 +903,7 @@
     "nuevaJustificacion": "Corrected justification",
     "reconocidaConAccion": "Acknowledged when the action was recorded",
     "enlaceNoEncontrado": "We couldn't find that alert. Look for it in Reports.",
-    "incidenteDesde": "since {{hace}}"
+    "incidenteDesde": "started {{hace}}"
   },
   "trazabilidad": {
     "titulo": "Record integrity",
