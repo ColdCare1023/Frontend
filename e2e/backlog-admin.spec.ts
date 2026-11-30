@@ -92,7 +92,7 @@ test('HU-46 / P-12: el administrador ve el rechazo 409, registra, activa y desac
   await expect(seccion.getByTestId('version-modelo-demo-4.0.0')).toContainText('Activa')
   // Activada la versión, el backend (demo) informa la preventiva en operación.
   await expect(preventiva).toHaveAttribute('data-situacion', 'operativa')
-  await expect(preventiva).toContainText('Modelo preventivo demo-4.0.0')
+  await expect(preventiva).toContainText('Versión demo-4.0.0 activa y aprobada')
 
   // P-12: desactivarla, con motivo, deja el registro sin versión activa y la preventiva vuelve a la línea base.
   await seccion.getByRole('button', { name: 'Desactivar la versión demo-4.0.0' }).click()
