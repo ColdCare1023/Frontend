@@ -171,7 +171,6 @@ function ContenidoResumen({
             </Button>
           </div>
           <p className="max-w-[72ch] text-meta text-muted">{t('reportes.notaFormatos')}</p>
-          <p className="mt-2 max-w-[72ch] text-meta text-muted lg:hidden">{t('reportes.notaPdf')}</p>
         </Detalles>
       </div>
 
