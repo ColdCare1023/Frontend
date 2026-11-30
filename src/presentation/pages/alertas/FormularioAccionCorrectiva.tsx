@@ -17,11 +17,6 @@ const ETIQUETA: Record<Campo, string> = {
   descripcion: 'alertas.etiquetaAccion',
   justificacion: 'alertas.etiquetaJustificacion',
 }
-const MARCADOR: Record<Campo, string> = {
-  decision: 'alertas.decisionPlaceholder',
-  descripcion: 'alertas.descripcionAccionPlaceholder',
-  justificacion: 'alertas.justificacionPlaceholder',
-}
 const ID: Record<Campo, string> = {
   decision: 'accion-decision',
   descripcion: 'accion-descripcion',
@@ -119,7 +114,6 @@ export function FormularioAccionCorrectiva({
                   setError(null)
                   onBorrador({ ...borrador, [campo]: e.target.value })
                 }}
-                placeholder={t(MARCADOR[campo])}
                 maxLength={MAX_CAMPO_ACCION}
                 rows={campo === 'descripcion' ? 3 : 2}
                 aria-required="true"

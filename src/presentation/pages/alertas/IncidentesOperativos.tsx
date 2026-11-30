@@ -102,6 +102,7 @@ export function IncidentesOperativos({
             {visibles.map((incidente, indice) => {
               const tipo = incidente.tipo ?? 'sin_datos'
               const activo = incidente.estado === 'activo'
+              const nombre = equipos.find((equipo) => equipo.id === incidente.device_id)?.nombre
               return (
                 <li key={incidente.id} {...propsFilaNueva(incidente.id, nuevos, indice)}>
                   <details className="group">
@@ -109,8 +110,8 @@ export function IncidentesOperativos({
                       <span className="min-w-0 flex-1">
                         <span className="block text-body font-medium text-foreground">{t(`alertas.incidenteTipo.${tipo}`)}</span>
                         <span className="block text-meta text-muted">
-                          {equipos.find((equipo) => equipo.id === incidente.device_id)?.nombre || incidente.device_id}
-                          {activo && <> · {t('alertas.incidenteActivoDesde', { hace: haceCuanto(incidente.detectado_en, ahora) })}</>}
+                          {nombre || incidente.device_id}
+                          {activo && <> · {t('alertas.incidenteDesde', { hace: haceCuanto(incidente.detectado_en, ahora) })}</>}
                           {tipo === 'excursion_no_verificada' && incidente.detalle?.temperatura_interna != null && (
                             <> · {t('alertas.incidenteTemperatura', { temperatura: formatearCifra(incidente.detalle.temperatura_interna) })}</>
                           )}
@@ -120,7 +121,8 @@ export function IncidentesOperativos({
                       <ChevronDown aria-hidden className="size-4 shrink-0 text-muted group-open:rotate-180" />
                     </summary>
                     <div className="space-y-1 border-t border-border bg-surface-sunken px-4 py-3 text-meta text-muted">
-                      <p className="codigo">{incidente.device_id}</p>
+                      {/* El código solo si el resumen mostró el nombre: no se repite. */}
+                      {nombre && <p className="codigo">{incidente.device_id}</p>}
                       <p>{tipo === 'sin_datos'
                         ? t('alertas.incidenteDetectado', { fecha: fechaHora(incidente.detectado_en), segundos: incidente.umbral_silencio_segundos })
                         : t('alertas.incidenteAbierto', { fecha: fechaHora(incidente.detectado_en) })}</p>

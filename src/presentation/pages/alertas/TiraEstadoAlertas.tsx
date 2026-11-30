@@ -1,14 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { CircleCheck, CircleHelp, ClipboardPen, Hourglass, OctagonAlert, TriangleAlert } from 'lucide-react'
 
-import { duracionLegible, fechaHoraCompacta, haceCuanto } from '@/lib/formato'
+import { duracionLegible } from '@/lib/formato'
 import { TiraEstado, type SegmentoTira } from '../../components/ui/tira-estado'
 import { textoConteo } from '../../components/ui/formato-cifra'
 import type { ResumenBandeja } from './logica'
 
 /**
- * Tira de estado de Alertas (DIRECTION §5.1): una frase guía con el foco del
- * momento y 2–4 cifras. Si el resumen no está disponible muestra «—», nunca
+ * Tira de estado de Alertas (DIRECTION §5.1): 2–4 cifras rotuladas, sin una
+ * frase que las repita. Si el resumen no está disponible muestra «—», nunca
  * 0: un cero sería un falso «todo en orden».
  */
 export function TiraEstadoAlertas({
@@ -16,14 +15,12 @@ export function TiraEstadoAlertas({
   incidentesActivos,
   estado,
   atendidasDisponibles,
-  ahora,
 }: {
   resumen: ResumenBandeja | null
   incidentesActivos: number | null
   estado: 'cargando' | 'listo' | 'error'
   /** Falló la GET de atendidas: sus dos cifras no se informan como 0. */
   atendidasDisponibles: boolean
-  ahora: number
 }) {
   const { t } = useTranslation()
   const noDisponible = (
@@ -85,77 +82,11 @@ export function TiraEstadoAlertas({
       etiqueta={t('alertas.resumen.titulo')}
       className="mb-3 xl:mb-4"
       segmentos={segmentos}
-      guia={<FraseGuia resumen={resumen} incidentesActivos={incidentesActivos ?? 0} estado={estado} ahora={ahora} />}
     />
   )
 }
 
-function FraseGuia({
-  resumen,
-  incidentesActivos,
-  estado,
-  ahora,
-}: {
-  resumen: ResumenBandeja | null
-  incidentesActivos: number
-  estado: 'cargando' | 'listo' | 'error'
-  ahora: number
-}) {
-  const { t } = useTranslation()
-  if (estado === 'cargando') return <EsqueletoEnLinea className="h-4 w-64 max-w-full" />
-  const clase = 'flex min-w-0 items-center gap-2 text-pretty'
-  if (estado === 'error' || !resumen) {
-    return (
-      <span className={clase}>
-        <CircleHelp aria-hidden className="size-4 shrink-0 text-faint" />
-        {t('alertas.guia.error')}
-      </span>
-    )
-  }
-  const fecha = fechaHoraCompacta(resumen.masAntigua)
-  if (resumen.criticasAbiertas > 0) {
-    return (
-      <span className={clase}>
-        <OctagonAlert aria-hidden className="size-4 shrink-0 text-critical" />
-        {t('alertas.guia.criticas', { count: resumen.criticasAbiertas, fecha })}
-      </span>
-    )
-  }
-  if (resumen.pendientes > 0) {
-    return (
-      <span className={clase}>
-        <TriangleAlert aria-hidden className="size-4 shrink-0 text-warning-600" />
-        {t('alertas.guia.pendientes', { count: resumen.pendientes, fecha })}
-      </span>
-    )
-  }
-  if (incidentesActivos > 0) {
-    return (
-      <span className={clase}>
-        <Hourglass aria-hidden className="size-4 shrink-0 text-faint" />
-        {t('alertas.guia.incidentes', { count: incidentesActivos })}
-      </span>
-    )
-  }
-  if (resumen.revisadas > 0) {
-    return (
-      <span className={clase}>
-        <ClipboardPen aria-hidden className="size-4 shrink-0 text-muted" />
-        {t('alertas.guia.revisadas', { count: resumen.revisadas })}
-      </span>
-    )
-  }
-  return (
-    <span className={clase}>
-      <CircleCheck aria-hidden className="size-4 shrink-0 text-success-600" />
-      {resumen.ultimaAtendida
-        ? t('alertas.guia.enOrden', { hace: haceCuanto(resumen.ultimaAtendida.atendida_en, ahora) })
-        : t('alertas.guia.enOrdenSinHistorial')}
-    </span>
-  )
-}
-
-/** Esqueleto en línea: la frase y las cifras viven dentro de `<p>` y `<dd>` (sin `<div>` anidado). */
+/** Esqueleto en línea: las cifras viven dentro de `<dd>` (sin `<div>` anidado). */
 function EsqueletoEnLinea({ className }: { className?: string }) {
   return <span aria-hidden className={`esqueleto inline-block rounded-(--radius-small) align-middle ${className ?? ''}`} />
 }

@@ -277,7 +277,7 @@ export function HistorialPage({
           <Label htmlFor="f-device" className="text-meta text-muted">{t('historial.filtro.equipo')}</Label>
           <div className="flex gap-2">
             <div className="min-w-0 flex-1">
-              <Input id="f-device" list="historial-equipos" className="h-9 max-sm:h-11 pointer-coarse:h-11" value={filtros.device_id ?? ''} onChange={(e) => actualizarFiltro('device_id', e.target.value)} placeholder={t('historial.codigoEquipoEjemplo')} />
+              <Input id="f-device" list="historial-equipos" className="h-9 max-sm:h-11 pointer-coarse:h-11" value={filtros.device_id ?? ''} onChange={(e) => actualizarFiltro('device_id', e.target.value)} />
               <datalist id="historial-equipos">{equiposVistos.map((equipo) => <option key={equipo} value={equipo} label={nombresEquipo.get(equipo)} />)}</datalist>
             </div>
             <BotonMasFiltros
@@ -419,7 +419,7 @@ export function HistorialPage({
           <>
             <EncabezadoRegistro className="w-[128px] whitespace-nowrap">{t('historial.columnas.hora')}</EncabezadoRegistro>
             {variosEquipos && <EncabezadoRegistro className="w-[136px]">{t('historial.dispositivo')}</EncabezadoRegistro>}
-            <EncabezadoRegistro className="w-[144px] text-right">{t('historial.tempInterna')}</EncabezadoRegistro>
+            <EncabezadoRegistro className="w-[144px] text-right">{t('historial.columnas.temperatura')}</EncabezadoRegistro>
             <EncabezadoRegistro className="w-[144px]">{t('historial.riesgo')}</EncabezadoRegistro>
           </>
         }

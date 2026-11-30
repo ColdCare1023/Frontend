@@ -220,7 +220,7 @@ test('demo: simular excursión crítica hace llegar una fila nueva sin recargar'
   await expect(nueva.getByRole('button', { name: /registrar acción correctiva/i })).toBeVisible()
   // El resumen se consulta a petición y debe incorporar la alerta recibida por SSE.
   await page.locator('summary').filter({ hasText: 'Actividad reciente' }).click()
-  await expect(page.getByRole('region', { name: 'Resumen de alertas' })).toContainText('2 críticas sin atender')
+  await expect(page.getByRole('region', { name: 'Resumen de alertas' })).toContainText(/Críticas sin atender\s*2/)
   expect(await page.evaluate(() => (window as unknown as { __sinRecargar?: boolean }).__sinRecargar)).toBe(true)
 })
 

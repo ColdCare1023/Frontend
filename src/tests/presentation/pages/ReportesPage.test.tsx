@@ -54,7 +54,7 @@ describe('ReportesPage (RF-13, HU-38)', () => {
   it('pide el periodo antes de generar el reporte', () => {
     montar()
 
-    expect(screen.getByText(/periodo del reporte/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Periodo' })).toBeInTheDocument()
     // Formulario y estado vacío ofrecen generar; nada se genera solo.
     expect(screen.getAllByRole('button', { name: /generar reporte/i }).length).toBeGreaterThan(0)
   })

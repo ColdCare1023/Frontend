@@ -595,7 +595,8 @@
     },
     "columnas": {
       "hora": "Hora",
-      "detalle": "Detalle"
+      "detalle": "Detalle",
+      "temperatura": "Temperatura"
     },
     "fila": {
       "verDetalle": "Ver detalle de la lectura de las {{hora}}, {{equipo}}",
@@ -720,12 +721,12 @@
     "acciones": "Acciones",
     "soloFarmaceutico": "Solo el personal farmacéutico puede reconocer una alerta.",
     "filtroEstado": "Filtrar alertas por estado de seguimiento",
-    "descripcionAccionPlaceholder": "Ej.: se movieron los viales a otro refrigerador",
+    "descripcionAccionPlaceholder": "Ej.: viales movidos a otro refrigerador",
     "descripcionAccionAyuda": "Describe qué se hizo para responder a la alerta. Quedará en el historial.",
     "etiquetaDecision": "Decisión adoptada",
-    "decisionPlaceholder": "Ej.: retener el lote hasta evaluarlo",
+    "decisionPlaceholder": "Ej.: retener el lote",
     "etiquetaJustificacion": "Justificación",
-    "justificacionPlaceholder": "Ej.: estuvo sobre 8 °C por 40 min",
+    "justificacionPlaceholder": "Ej.: 40 min sobre 8 °C",
     "etiquetaAccion": "Acción realizada",
     "incidentesOperativos": "Incidentes de equipos",
     "incidentesOperativosDetalle": "Fallas del equipo, no de temperatura: sin datos, sensor dañado o monitoreo pausado.",
@@ -901,7 +902,8 @@
     "nuevaDecision": "Decisión corregida",
     "nuevaJustificacion": "Justificación corregida",
     "reconocidaConAccion": "Reconocida al registrar la acción",
-    "enlaceNoEncontrado": "No encontramos esa alerta. Búscala en Reportes."
+    "enlaceNoEncontrado": "No encontramos esa alerta. Búscala en Reportes.",
+    "incidenteDesde": "desde {{hace}}"
   },
   "trazabilidad": {
     "titulo": "Integridad del historial",
@@ -1121,7 +1123,7 @@
   "reportes": {
     "titulo": "Reportes de monitoreo",
     "descripcion": "Descarga lecturas, alertas y acciones de un periodo.",
-    "rango": "Periodo del reporte",
+    "rango": "Periodo",
     "desde": "Desde",
     "hasta": "Hasta",
     "dispositivo": "Equipo (opcional)",

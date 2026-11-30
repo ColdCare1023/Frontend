@@ -595,7 +595,8 @@
     },
     "columnas": {
       "hora": "Time",
-      "detalle": "Details"
+      "detalle": "Details",
+      "temperatura": "Temperature"
     },
     "fila": {
       "verDetalle": "Show details of the {{hora}} reading, {{equipo}}",
@@ -723,9 +724,9 @@
     "descripcionAccionPlaceholder": "E.g. vials moved to another fridge",
     "descripcionAccionAyuda": "Describe what was done in response to the alert. It will appear in the history.",
     "etiquetaDecision": "Decision made",
-    "decisionPlaceholder": "E.g. hold the batch until assessed",
+    "decisionPlaceholder": "E.g. hold the batch",
     "etiquetaJustificacion": "Justification",
-    "justificacionPlaceholder": "E.g. above 8 °C for 40 min",
+    "justificacionPlaceholder": "E.g. 40 min above 8 °C",
     "etiquetaAccion": "Action taken",
     "incidentesOperativos": "Device incidents",
     "incidentesOperativosDetalle": "Device problems, not temperature: no data, faulty sensor or paused monitoring.",
@@ -901,7 +902,8 @@
     "nuevaDecision": "Corrected decision",
     "nuevaJustificacion": "Corrected justification",
     "reconocidaConAccion": "Acknowledged when the action was recorded",
-    "enlaceNoEncontrado": "We couldn't find that alert. Look for it in Reports."
+    "enlaceNoEncontrado": "We couldn't find that alert. Look for it in Reports.",
+    "incidenteDesde": "since {{hace}}"
   },
   "trazabilidad": {
     "titulo": "Record integrity",
@@ -1121,7 +1123,7 @@
   "reportes": {
     "titulo": "Monitoring reports",
     "descripcion": "Download readings, alerts and actions for a period.",
-    "rango": "Report period",
+    "rango": "Period",
     "desde": "From",
     "hasta": "To",
     "dispositivo": "Device (optional)",
