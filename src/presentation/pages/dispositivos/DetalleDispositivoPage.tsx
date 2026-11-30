@@ -1,11 +1,11 @@
-import { useReloj } from '@/presentation/hooks/useReloj'
+import { useReloj, useVencido } from '@/presentation/hooks/useReloj'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
-import { estadoCalibracion, type Dispositivo } from '@/domain/entities/Dispositivo'
+import { estadoCalibracion, umbralSilencioSegundos, type Dispositivo } from '@/domain/entities/Dispositivo'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
 import { fechaCorta, fechaHora } from '@/lib/formato'
 import { cn } from '@/lib/utils'
@@ -39,6 +39,10 @@ export function DetalleDispositivoPage() {
   const ultima = useEstadoVivoStore((s) => s.ultimas[deviceId])
   const dispositivo = dispositivos.find((d) => d.id === deviceId)
   const ahora = useReloj(10_000)
+  // Al recargar la ficha aún no llega lectura por SSE: el último reporte del
+  // equipo decide si sus datos siguen vigentes, para no mostrar «En rango»
+  // con una lectura vieja.
+  const vencida = useVencido(ultima?.timestamp ?? dispositivo?.ultimo_reporte_en, dispositivo ? umbralSilencioSegundos(dispositivo) : 0)
   const tabParam = parametros.get('tab')
   const tab: PestanaEquipo = esPestanaEquipo(tabParam) ? tabParam : 'monitoreo'
   const previa = useRef(tab)
@@ -101,7 +105,8 @@ export function DetalleDispositivoPage() {
     )
   }
 
-  const estado = estadoVisualEquipo(dispositivo, ultima, ahora)
+  const estadoBase = estadoVisualEquipo(dispositivo, ultima, ahora)
+  const estado: EstadoVisual = estadoBase === 'normal' && vencida ? 'sin_datos' : estadoBase
   const calibracion = estadoCalibracion(dispositivo)
   const accion = accionFila(dispositivo, calibracion)
   const seguridadPendiente = Boolean(dispositivo.broker_pendiente || dispositivo.posesion_pendiente || dispositivo.rotacion_por_compromiso)

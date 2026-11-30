@@ -219,6 +219,28 @@ describe('Detalle de dispositivo (pestañas)', () => {
     expect(screen.getByRole('tab', { name: 'Ubicación' })).toHaveAttribute('aria-selected', 'true')
   })
 
+  it('sin lectura en vivo, un último reporte vencido no se muestra «En rango»', () => {
+    const viejo = new Date(Date.now() - 10 * 60_000).toISOString()
+    montar(
+      [dispositivo({ estado_operativo: 'OPERATIVO', umbral_sin_datos_segundos: 30, ultimo_reporte_en: viejo })],
+      {},
+      '/dispositivos/FARM-01-CDL',
+    )
+    const encabezado = screen.getByRole('heading', { level: 1 }).closest('header')!
+    expect(encabezado).toHaveTextContent(i18n.t('dispositivos.estadoEquipo.sin_datos'))
+    expect(encabezado).not.toHaveTextContent(i18n.t('dispositivos.estadoEquipo.normal'))
+  })
+
+  it('con un último reporte reciente el encabezado dice «En rango»', () => {
+    montar(
+      [dispositivo({ estado_operativo: 'OPERATIVO', umbral_sin_datos_segundos: 600, ultimo_reporte_en: new Date().toISOString() })],
+      {},
+      '/dispositivos/FARM-01-CDL',
+    )
+    const encabezado = screen.getByRole('heading', { level: 1 }).closest('header')!
+    expect(encabezado).toHaveTextContent(i18n.t('dispositivos.estadoEquipo.normal'))
+  })
+
   it('equipo inexistente muestra no encontrado con regreso', () => {
     montar([dispositivo()], {}, '/dispositivos/NO-EXISTE')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('No encontramos el equipo NO-EXISTE')
