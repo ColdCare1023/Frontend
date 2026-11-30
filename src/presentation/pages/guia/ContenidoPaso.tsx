@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Bell, CircleCheck, History, Hourglass, Monitor, OctagonAlert, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CircleCheck, Hourglass, OctagonAlert, TriangleAlert } from 'lucide-react'
 
 import { useClasificacionPreventiva } from '@/application/hooks/useClasificacionPreventiva'
 import { tienePermiso, type Rol } from '@/domain/value-objects/Rol'
@@ -11,19 +11,28 @@ import { Regla } from '../../components/ui/regla'
 import { EnlaceGuia, type NavegacionGuia } from './EnlaceGuia'
 import { CONCEPTOS, GRUPOS, SECCIONES, type PasoId } from './contenidoGuia'
 
+/** Número de paso: el orden se lee sin íconos. */
+function NumeroPaso({ n }: { n: number }) {
+  return (
+    <span aria-hidden className="nums flex size-7 shrink-0 items-center justify-center rounded-full border border-border-strong text-meta font-semibold text-muted">
+      {n}
+    </span>
+  )
+}
+
 function Rutina({ navegacion, farmacia }: { navegacion?: NavegacionGuia; farmacia: boolean }) {
   const { t } = useTranslation()
   const pasos = [
-    ['monitoreo', Monitor, '/dashboard', 'guia.pantallas.monitoreo.titulo'],
-    ['alerta', Bell, navegacion ? '/dashboard#alertas-monitoreo' : '/alertas', 'guia.pantallas.alertas.titulo'],
-    ['historial', History, '/historial', 'guia.pantallas.historial.titulo'],
+    ['monitoreo', '/dashboard', 'guia.pantallas.monitoreo.titulo'],
+    ['alerta', navegacion ? '/dashboard#alertas-monitoreo' : '/alertas', 'guia.pantallas.alertas.titulo'],
+    ['historial', '/historial', 'guia.pantallas.historial.titulo'],
   ] as const
   return (
     <ol className="divide-y divide-border">
-      {pasos.map(([paso, Icono, ruta, pantalla]) => (
+      {pasos.map(([paso, ruta, pantalla], i) => (
         <li key={paso}>
           <EnlaceGuia ruta={ruta} navegacion={navegacion} className="group flex min-h-14 w-full text-left items-center gap-3 rounded-(--radius-field) px-2 py-2.5 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-ring">
-            <Icono aria-hidden className="size-4 shrink-0 text-muted" />
+            <NumeroPaso n={i + 1} />
             <span className="min-w-0 flex-1">
               <span className="block text-body font-semibold text-foreground group-hover:underline">{t(`${farmacia ? 'guia.farmacia.pasos' : 'guia.pasos'}.${paso}.titulo`)}</span>{' '}
               <span className="block text-meta text-muted">{t(`${farmacia ? 'guia.farmacia.pasos' : 'guia.pasos'}.${paso}.descripcion`)}</span>
@@ -52,11 +61,12 @@ function Estados() {
   const { t } = useTranslation()
   const preventiva = useClasificacionPreventiva()
   const conocida = preventiva.clasificacion !== null
+  // Títulos: las mismas etiquetas que muestran Monitoreo y Alertas.
   const estados = [
-    ['normal', CircleCheck, 'text-success-700'],
-    ['preventivo', TriangleAlert, 'text-warning-700'],
-    ['critico', OctagonAlert, 'text-critical'],
-    ['sinDatos', Hourglass, 'text-nodata-700'],
+    ['normal', CircleCheck, 'text-success-700', 'riesgo.normal'],
+    ['preventivo', TriangleAlert, 'text-warning-700', 'riesgo.riesgo_preventivo'],
+    ['critico', OctagonAlert, 'text-critical', 'riesgo.excursion_critica'],
+    ['sinDatos', Hourglass, 'text-nodata-700', 'guia.estados.sinDatos.titulo'],
   ] as const
   return (
     <>
@@ -72,12 +82,12 @@ function Estados() {
         ))}
       </div>
       <ul className="mt-4 divide-y divide-border">
-        {estados.map(([clave, Icono, color]) => (
+        {estados.map(([clave, Icono, color, titulo]) => (
           <li key={clave} className="flex gap-3 py-3">
             <Icono aria-hidden className={cn('mt-0.5 size-4 shrink-0', color)} />
             <div className="min-w-0">
               <h3 className="flex items-center gap-2 text-body font-semibold text-foreground">
-                {t(`guia.estados.${clave}.titulo`)}
+                {t(titulo)}
                 {clave === 'sinDatos' && <span aria-hidden className="trama-sin-datos size-3 rounded-sm" />}
                 {clave === 'preventivo' && conocida && !preventiva.operativa && (
                   <Badge variant="outline">{t('guia.estados.preventivo.insignia')}</Badge>
@@ -90,7 +100,6 @@ function Estados() {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-meta text-faint">{t('guia.rangoNota')}</p>
     </>
   )
 }
@@ -102,9 +111,7 @@ function Alertas({ farmacia }: { farmacia: boolean }) {
       <ol className="grid gap-4 sm:grid-cols-3">
         {(['revisar', 'actuar', 'registrar'] as const).map((paso, i) => (
           <li key={paso} className="flex gap-3 sm:flex-col sm:gap-2">
-            <span className="nums flex size-7 shrink-0 items-center justify-center rounded-full border border-border-strong text-meta font-semibold text-muted">
-              {String(i + 1).padStart(2, '0')}
-            </span>
+            <NumeroPaso n={i + 1} />
             <div className="min-w-0">
               <h3 className="text-body font-semibold text-foreground">{t(`guia.alertaPasos.${paso}.titulo`)}</h3>
               <p className="text-meta text-muted">{t(farmacia && paso !== 'actuar' ? `guia.farmacia.alertas.${paso}` : `guia.alertaPasos.${paso}.descripcion`)}</p>
@@ -121,10 +128,7 @@ function Alertas({ farmacia }: { farmacia: boolean }) {
         </div>
         <p className="mt-2 text-meta text-muted">{t('guia.ejemplo')}</p>
       </div>
-      <p className="mt-3 flex gap-2 text-meta text-muted">
-        <ShieldCheck aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        {t('guia.alertaPermisos')}
-      </p>
+      <p className="mt-3 text-meta text-muted">{t('guia.alertaPermisos')}</p>
     </>
   )
 }
@@ -141,27 +145,23 @@ function Pantallas({ rol, navegacion }: { rol: Rol | undefined; navegacion?: Nav
         <div key={grupo}>
           <h3 className="eyebrow">{t(`guia.grupos.${grupo}`)}</h3>
           <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-            {secciones.map((s) => {
-              const Icono = s.icono
-              return (
-                <li key={s.ruta} className="min-w-0">
-                  <EnlaceGuia
-                    ruta={s.ruta} navegacion={navegacion}
-                    className="group flex min-h-14 w-full text-left items-start gap-3 rounded-(--radius-field) p-3 transition-colors duration-(--duration-micro) ease-(--ease-hover) hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <Icono aria-hidden className="mt-0.5 size-[18px] shrink-0 text-faint" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-body font-medium text-foreground underline-offset-4 group-hover:underline">{t(s.tituloKey)}</span>{' '}
-                      <span className="block text-meta text-muted">{t(s.descripcionKey)}</span>
-                    </span>
-                    <ArrowRight
-                      aria-hidden
-                      className="mt-0.5 size-4 shrink-0 text-faint transition-transform duration-(--duration-micro) group-hover:translate-x-0.5"
-                    />
-                  </EnlaceGuia>
-                </li>
-              )
-            })}
+            {secciones.map((s) => (
+              <li key={s.ruta} className="min-w-0">
+                <EnlaceGuia
+                  ruta={s.ruta} navegacion={navegacion}
+                  className="group flex min-h-14 w-full text-left items-start gap-3 rounded-(--radius-field) p-3 transition-colors duration-(--duration-micro) ease-(--ease-hover) hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-medium text-foreground underline-offset-4 group-hover:underline">{t(s.tituloKey)}</span>{' '}
+                    <span className="block text-meta text-muted">{t(s.descripcionKey)}</span>
+                  </span>
+                  <ArrowRight
+                    aria-hidden
+                    className="mt-0.5 size-4 shrink-0 text-faint transition-transform duration-(--duration-micro) group-hover:translate-x-0.5"
+                  />
+                </EnlaceGuia>
+              </li>
+            ))}
           </ul>
         </div>
       ))}

@@ -2292,20 +2292,20 @@
       "pasos": {
         "monitoreo": {
           "titulo": "Revisa el equipo",
-          "descripcion": "Comprueba su temperatura y la hora de la última lectura en Monitoreo."
+          "descripcion": "Mira su temperatura y la hora de la última lectura."
         },
         "alerta": {
           "titulo": "Atiende una alerta",
-          "descripcion": "En Alertas pendientes, selecciona Atender junto al equipo."
+          "descripcion": "En Alertas pendientes, pulsa Atender."
         },
         "historial": {
           "titulo": "Consulta las lecturas anteriores",
-          "descripcion": "En Consultas, elige Historial y filtra por equipo y fecha."
+          "descripcion": "En Consultas, abre Historial y filtra por equipo."
         }
       },
       "alertas": {
-        "revisar": "Selecciona Atender en la bandeja de Monitoreo para ver la temperatura y cuándo ocurrió la alerta.",
-        "registrar": "Puedes reconocer la alerta antes de actuar. Al terminar, registra la decisión, lo que hiciste y la justificación."
+        "revisar": "Pulsa Atender para ver la temperatura y la hora.",
+        "registrar": "Reconoce la alerta y anota qué hiciste y por qué."
       }
     },
     "eyebrow": "Ayuda de ColdCare",
@@ -2326,15 +2326,15 @@
     "pasos": {
       "monitoreo": {
         "titulo": "Revisa Monitoreo",
-        "descripcion": "Consulta la lectura más reciente y el estado del equipo."
+        "descripcion": "Mira la última lectura y el estado del equipo."
       },
       "alerta": {
         "titulo": "Si aparece un aviso",
-        "descripcion": "Abre Alertas para revisar el nivel indicado y cuándo ocurrió."
+        "descripcion": "Abre Alertas y revisa el nivel y la hora."
       },
       "historial": {
         "titulo": "Consulta qué ocurrió",
-        "descripcion": "Usa Historial para revisar lecturas de otro momento o fecha."
+        "descripcion": "Usa Historial para ver lecturas de otro día."
       }
     },
     "estadosTitulo": "Lee la temperatura y su estado",
@@ -2342,22 +2342,22 @@
     "estados": {
       "normal": {
         "titulo": "Dentro del rango",
-        "descripcion": "La lectura está dentro del rango que muestra el equipo."
+        "descripcion": "La lectura está dentro del rango."
       },
       "preventivo": {
         "titulo": "Riesgo preventivo",
-        "descripcion": "La lectura se acerca a uno de los límites; revisa antes de que salga del rango.",
-        "fueraDeOperacion": "Fuera de operación en este sistema: no hay un modelo preventivo aprobado y activo. El estado se decide con la regla de 2⁠–⁠8 °C y no se generan alertas preventivas.",
-        "condicional": "Solo aparece cuando el sistema tiene activo un modelo preventivo aprobado; si no, el estado se decide con la regla de 2⁠–⁠8 °C.",
+        "descripcion": "La lectura se acerca a uno de los límites. Vigila el equipo.",
+        "fueraDeOperacion": "Fuera de operación en este sistema; no se generan alertas preventivas.",
+        "condicional": "Solo aparece cuando el sistema tiene activo un modelo preventivo aprobado.",
         "insignia": "Fuera de operación"
       },
       "critico": {
         "titulo": "Excursión crítica",
-        "descripcion": "La lectura salió del rango permitido. Revisa el refrigerador y sigue el procedimiento de tu farmacia."
+        "descripcion": "La lectura salió del rango permitido. Revisa el refrigerador."
       },
       "sinDatos": {
         "titulo": "Sin datos",
-        "descripcion": "El equipo no envió lecturas a tiempo. No es una excursión: revisa su conexión."
+        "descripcion": "El equipo no envió lecturas. No es una excursión: revisa la conexión."
       }
     },
     "rangoNota": "Consulta en Monitoreo el rango permitido para el equipo y compara la lectura con su fecha y hora.",
@@ -2367,22 +2367,22 @@
     "alertaPasos": {
       "revisar": {
         "titulo": "Revisa la lectura",
-        "descripcion": "Abre la alerta y comprueba temperatura, fecha y hora."
+        "descripcion": "Abre la alerta: temperatura, fecha y hora."
       },
       "actuar": {
         "titulo": "Revisa el refrigerador",
-        "descripcion": "Sigue el procedimiento de conservación de tu farmacia."
+        "descripcion": "Sigue el procedimiento de tu farmacia."
       },
       "registrar": {
         "titulo": "Registra la respuesta",
-        "descripcion": "Si tu rol lo permite, marca la alerta como reconocida y anota la acción realizada."
+        "descripcion": "Reconoce la alerta y anota la acción."
       }
     },
-    "alertaPermisos": "El personal farmacéutico reconoce la alerta y registra la acción correctiva; el personal técnico consulta la alerta y su cronología. Auditoría es de solo lectura.",
-    "ejemploTitulo": "Ejemplo ilustrativo · rango de 2⁠–⁠8 °C",
-    "ejemplo": "4,3 °C está dentro del rango. Una lectura de 8,4 °C está fuera: revisa la alerta, aplica el procedimiento de tu farmacia y registra la respuesta.",
+    "alertaPermisos": "Registra el químico farmacéutico. Técnico y auditor solo consultan.",
+    "ejemploTitulo": "Ejemplo ilustrativo · rango 2⁠–⁠8 °C",
+    "ejemplo": "8,4 °C está fuera del rango: revisa, actúa y registra.",
     "pantallasTitulo": "Encuentra una pantalla",
-    "pantallasDescripcion": "Los enlaces disponibles se adaptan a tu rol.",
+    "pantallasDescripcion": "Solo ves las pantallas de tu rol.",
     "grupos": {
       "vigilar": "Revisar condiciones",
       "consultar": "Consultar registros y resultados",
@@ -2391,43 +2391,43 @@
     "pantallas": {
       "monitoreo": {
         "titulo": "Monitoreo",
-        "descripcion": "Consulta la temperatura más reciente, el estado del equipo y las lecturas recientes."
+        "descripcion": "Temperatura actual y estado del equipo."
       },
       "alertas": {
         "titulo": "Alertas",
-        "descripcion": "Revisa avisos, su nivel de riesgo y el momento en que ocurrieron."
+        "descripcion": "Avisos, su nivel y cuándo ocurrieron."
       },
       "historial": {
         "titulo": "Historial",
-        "descripcion": "Busca lecturas por equipo, nivel de riesgo y periodo."
+        "descripcion": "Lecturas por equipo y fecha."
       },
       "integridad": {
         "titulo": "Integridad de registros",
-        "descripcion": "Revisa si hay diferencias en registros relacionados; no sustituye documentos oficiales."
+        "descripcion": "Comprueba que los registros no cambiaron."
       },
       "reportes": {
         "titulo": "Reportes de monitoreo",
-        "descripcion": "Consulta o descarga un resumen de lecturas, alertas y acciones del periodo."
+        "descripcion": "Resumen del periodo para ver o descargar."
       },
       "metricas": {
         "titulo": "Cómo se comporta el clasificador",
-        "descripcion": "Consulta la evaluación del modelo; no muestra las temperaturas actuales."
+        "descripcion": "Evaluación del modelo. No muestra temperaturas."
       },
       "auditoria": {
         "titulo": "Bitácora de auditoría",
-        "descripcion": "Consulta qué acciones quedaron registradas y quién las realizó."
+        "descripcion": "Quién hizo qué y cuándo."
       },
       "usuarios": {
         "titulo": "Usuarios y roles",
-        "descripcion": "Administra el acceso del personal y los permisos de cada rol."
+        "descripcion": "Acceso y rol de cada persona."
       },
       "dispositivos": {
         "titulo": "Equipos de medición",
-        "descripcion": "Consulta conexión, ubicación y fechas de calibración de los equipos."
+        "descripcion": "Conexión, ubicación y calibración."
       },
       "estadoServicio": {
         "titulo": "Estado del servicio",
-        "descripcion": "Comprueba la base de datos, MQTT, el arranque, el proxy, los respaldos y el modelo de IA."
+        "descripcion": "Base de datos, mensajería, respaldos y modelo."
       }
     },
     "conceptosTitulo": "Palabras útiles",
@@ -2435,38 +2435,38 @@
     "conceptos": {
       "rango": {
         "titulo": "Rango permitido",
-        "descripcion": "Límites de temperatura configurados para revisar la conservación en un equipo."
+        "descripcion": "Límites de temperatura del equipo (referencia 2⁠–⁠8 °C)."
       },
       "preventivo": {
-        "titulo": "Riesgo preventivo",
-        "descripcion": "Aviso de que la lectura se acerca a un límite, aunque todavía esté dentro del rango."
+        "titulo": "A punto de salir del rango",
+        "descripcion": "Riesgo preventivo: la lectura se acerca a un límite."
       },
       "excursion": {
-        "titulo": "Excursión crítica",
-        "descripcion": "Periodo en que la temperatura estuvo fuera del rango permitido."
+        "titulo": "Fuera de rango",
+        "descripcion": "Excursión crítica: la temperatura salió del rango."
       },
       "integridad": {
         "titulo": "Integridad de registros",
-        "descripcion": "Revisión que puede señalar diferencias posteriores en lecturas y acciones relacionadas."
+        "descripcion": "Revisión que señala registros modificados."
       },
       "bpa": {
         "titulo": "BPA",
-        "descripcion": "Buenas Prácticas de Almacenamiento. La lista de ColdCare apoya controles internos, pero no certifica su cumplimiento."
+        "descripcion": "Buenas Prácticas de Almacenamiento. ColdCare ayuda, no certifica."
       }
     },
     "preguntasTitulo": "Dudas frecuentes",
     "preguntas": {
       "alerta": {
         "titulo": "¿Una alerta confirma que un medicamento se dañó?",
-        "respuesta": "No. ColdCare muestra lecturas y estados del refrigerador; no determina por sí solo la condición de un medicamento. Sigue el procedimiento de tu farmacia."
+        "respuesta": "No. Muestra la temperatura del refrigerador, no el estado del medicamento."
       },
       "integridad": {
         "titulo": "¿La revisión de integridad reemplaza documentos oficiales?",
-        "respuesta": "No. Puede ayudar a detectar diferencias en los registros, pero no reemplaza la revisión profesional ni los documentos oficiales."
+        "respuesta": "No. Ayuda a detectar cambios, pero no reemplaza documentos oficiales."
       },
       "metricas": {
         "titulo": "¿Las métricas muestran la temperatura actual?",
-        "respuesta": "No. Resumen cómo se evaluó el clasificador con casos de prueba; no muestran la temperatura ni las alertas actuales."
+        "respuesta": "No. Resumen una evaluación con casos de prueba."
       }
     },
     "nota": "Las pantallas disponibles dependen de tu rol. Las acciones de escritura también respetan los permisos del sistema.",
