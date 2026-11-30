@@ -65,6 +65,28 @@ describe('apiClient', () => {
     expect(avisar).not.toHaveBeenCalled()
   })
 
+  it('HU-40 esc. 4 (CS-06): el 401 de una petición hecha con un token anterior no cierra la sesión vigente', async () => {
+    // La petición sale con el token A y, antes de que llegue la respuesta, la
+    // pestaña ya usa el token B: el cambio de contraseña instala uno nuevo
+    // (el backend invalida el anterior) o el usuario cerró sesión y volvió a
+    // entrar. El 401 solo dice que A ya no vale; descartar B expulsaría al
+    // usuario de una sesión válida recién abierta.
+    const TOKEN_NUEVO = tokenDe('farmaceutico')
+    adaptador = instalarAdaptadorFalso(() => {
+      setAccessToken(TOKEN_NUEVO)
+      return { status: 401, data: {} }
+    })
+    setAccessToken(TOKEN)
+    const avisar = vi.fn()
+    setOnSesionExpirada(avisar)
+
+    await expect(apiClient.get('/api/alertas')).rejects.toThrow()
+
+    expect(adaptador.ultima().headers.Authorization).toBe(`Bearer ${TOKEN}`)
+    expect(getAccessToken()).toBe(TOKEN_NUEVO)
+    expect(avisar).not.toHaveBeenCalled()
+  })
+
   it('un 401 sin sesión previa no dispara el aviso', async () => {
     // Es el caso del login con credenciales incorrectas: el usuario nunca llegó
     // a tener sesión, así que no procede decirle que la suya expiró.
