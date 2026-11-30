@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthStore } from '@/application/stores/authStore'
 import type { AccionCorrectiva, AlertaTermica } from '@/domain/entities/AlertaTermica'
 import type { Rol } from '@/domain/value-objects/Rol'
+import { fechaHora } from '@/lib/formato'
 
 const useAlertas = vi.hoisted(() => vi.fn())
 const useIncidentesOperativos = vi.hoisted(() => vi.fn())
@@ -305,5 +306,101 @@ describe('HU-23: acción sobre una PENDIENTE (reconocimiento implícito) y RBAC'
     await userEvent.setup().click(screen.getByRole('button', { name: /cronología de atención/i }))
     const dialogo = await screen.findByRole('dialog')
     expect(within(dialogo).queryByRole('tab', { name: 'Acción correctiva' })).not.toBeInTheDocument()
+  })
+})
+
+/**
+ * HU-23 esc. 4: el detalle muestra cronológicamente los eventos de atención
+ * (reconocimiento, decisión, acción, justificación, responsable y timestamp)
+ * sin permitir su modificación silenciosa. Se afirma cada campo dentro de su
+ * entrada y la hora como `<time dateTime>` con el texto que ve el usuario.
+ */
+describe('HU-23 esc. 4: cronología del detalle con decisión, justificación y hora', () => {
+  beforeEach(() => {
+    useAlertas.mockReset()
+    useIncidentesOperativos.mockReturnValue({ incidentes: [], cargando: false, errorCarga: false, consultar: vi.fn() })
+    useAtendidasRecientes.mockReturnValue({ alertas: [], estado: 'listo', limite: 50, recargar: vi.fn() })
+    sesionCon('auditor')
+  })
+
+  const atendida = alerta({
+    estado: 'atendida',
+    revisada: true,
+    revisada_por: 'u-3',
+    revisada_por_nombre: 'QF Rosa Díaz',
+    created_at: '2026-07-25T12:00:00Z',
+    reconocida_en: '2026-07-25T12:05:00Z',
+    atendida_en: '2026-07-25T12:20:00Z',
+  })
+  const original: AccionCorrectiva = {
+    id: 'ac-1',
+    alert_id: 'al-1',
+    usuario_id: 'u-3',
+    usuario_nombre: 'QF Rosa Díaz',
+    decision: 'Inmovilizar el lote',
+    descripcion: 'Se trasladaron los viales al refrigerador de respaldo',
+    justificacion: 'La sonda marcó 9,1 °C durante 12 min',
+    created_at: '2026-07-25T12:20:00Z',
+    corrige_accion_id: null,
+    vigente: false,
+  }
+  const rectificacion: AccionCorrectiva = {
+    id: 'ac-2',
+    alert_id: 'al-1',
+    usuario_id: 'u-3',
+    usuario_nombre: 'QF Rosa Díaz',
+    decision: 'Inmovilizar el lote',
+    descripcion: 'Se trasladaron los viales al refrigerador de respaldo',
+    justificacion: 'La sonda marcó 9,1 °C durante 14 min (registro corregido)',
+    motivo_rectificacion: 'Duración mal transcrita',
+    created_at: '2026-07-25T12:45:00Z',
+    corrige_accion_id: 'ac-1',
+    vigente: true,
+  }
+
+  async function abrirCronologia(ciclo: AccionCorrectiva[]) {
+    montar([atendida], { filtro: 'atendida', obtenerCicloAtencion: vi.fn().mockResolvedValue(ciclo) })
+    await userEvent.setup().click(screen.getByRole('button', { name: /cronología de atención/i }))
+    const dialogo = await screen.findByRole('dialog')
+    const lista = within(dialogo).getByRole('list', { name: 'Cronología de atención' })
+    await within(lista).findByText('Acción correctiva registrada')
+    return { dialogo, lista, entradas: within(lista).getAllByRole('listitem') }
+  }
+
+  const horaDe = (entrada: HTMLElement) => entrada.querySelector('time')
+
+  it('la entrada de la acción muestra decisión, acción, justificación, responsable y hora', async () => {
+    const { entradas } = await abrirCronologia([{ ...original, vigente: true }])
+    const accion = entradas.at(-1) as HTMLElement
+
+    expect(accion).toHaveTextContent('Decisión adoptada: Inmovilizar el lote')
+    expect(accion).toHaveTextContent('Se trasladaron los viales al refrigerador de respaldo')
+    expect(accion).toHaveTextContent('Justificación: La sonda marcó 9,1 °C durante 12 min')
+    expect(accion).toHaveTextContent('Responsable: QF Rosa Díaz')
+    const hora = horaDe(accion)
+    expect(hora).toHaveAttribute('dateTime', '2026-07-25T12:20:00Z')
+    expect(hora?.textContent).toBe(fechaHora('2026-07-25T12:20:00Z'))
+  })
+
+  it('los eventos van en orden cronológico, cada uno con su hora (alerta, reconocimiento, acción, rectificación)', async () => {
+    const { entradas } = await abrirCronologia([original, rectificacion])
+
+    const titulos = entradas.map((e) => e.querySelector('p')?.textContent?.replace('Rectificada', '').trim())
+    expect(titulos).toEqual(['Alerta generada', 'Alerta reconocida', 'Acción correctiva registrada', 'Justificación rectificada'])
+    const horas = entradas.map((e) => horaDe(e)?.getAttribute('dateTime'))
+    expect(horas).toEqual(['2026-07-25T12:00:00Z', '2026-07-25T12:05:00Z', '2026-07-25T12:20:00Z', '2026-07-25T12:45:00Z'])
+    expect(entradas[1]).toHaveTextContent('Responsable: QF Rosa Díaz')
+  })
+
+  it('sin modificación silenciosa: la rectificación es un evento nuevo y la acción original sigue visible, marcada', async () => {
+    const { dialogo, entradas } = await abrirCronologia([original, rectificacion])
+
+    const [, , anterior, nueva] = entradas
+    expect(anterior).toHaveTextContent('Justificación: La sonda marcó 9,1 °C durante 12 min')
+    expect(within(anterior).getByText('Rectificada')).toBeInTheDocument()
+    expect(nueva).toHaveTextContent('Justificación: La sonda marcó 9,1 °C durante 14 min (registro corregido)')
+    expect(nueva).toHaveTextContent('Motivo: Duración mal transcrita')
+    // El detalle es de solo lectura: ningún campo editable sobre los eventos.
+    expect(within(dialogo).queryAllByRole('textbox')).toHaveLength(0)
   })
 })
