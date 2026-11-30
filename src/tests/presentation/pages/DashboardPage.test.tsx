@@ -268,7 +268,10 @@ describe('DashboardPage — HU-34: riesgo efectivo vs. clasificación IA', () =>
     )
 
     expect(screen.queryByText(/temperatura salió del rango/i)).not.toBeInTheDocument()
-    expect(screen.getAllByText(/análisis automático sugiere revisar/i).length).toBeGreaterThan(0)
+    const aviso = screen.getByTestId('ia-divergente')
+    expect(aviso).toHaveTextContent(/análisis automático sugiere revisar/i)
+    // Visible sin acción extra: no queda dentro de un plegable cerrado.
+    expect(aviso.closest('details')).toBeNull()
   })
 })
 

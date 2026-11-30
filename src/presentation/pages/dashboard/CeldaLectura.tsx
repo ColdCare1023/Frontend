@@ -224,9 +224,6 @@ export const CeldaLectura = memo(function CeldaLectura({
             <span>{t('dashboard.iaModoSombraDetalle')}</span>
           </p>
         )}
-        {!ultima.excursion_confirmada && ultima.nivel_riesgo === 'excursion_critica' && riesgo !== 'excursion_critica' && (
-          <p className="mt-2 text-meta text-muted">{t('dashboard.clasificacionIaDivergente')}</p>
-        )}
         {ultima.ia_experimental && !ultima.excursion_confirmada && (
           // HU-20 / B-1: la clase la produjo el modelo legado (datos sintéticos).
           // Plegado junto al rango: no compite con la temperatura.
@@ -236,6 +233,13 @@ export const CeldaLectura = memo(function CeldaLectura({
           </p>
         )}
       </details>
+      {/* HU-34 criterio 4: la IA ve excursión pero la temperatura sigue en rango.
+          Visible sin abrir nada, en tono de aviso y sin alarmar. */}
+      {!ultima.excursion_confirmada && ultima.nivel_riesgo === 'excursion_critica' && riesgo !== 'excursion_critica' && (
+        <p data-testid="ia-divergente" className="mt-2 text-meta font-medium text-warning-700">
+          {t('dashboard.clasificacionIaDivergente')}
+        </p>
+      )}
       {fueraDeEscala && lectura != null && (
         <p role="note" className="mt-2 text-meta font-medium text-danger-700">
           {lectura > EJE_REGLA.maximo
