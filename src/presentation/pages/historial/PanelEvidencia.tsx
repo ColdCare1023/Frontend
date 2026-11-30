@@ -169,13 +169,14 @@ export function PanelEvidencia({
                     <Dato etiqueta={t('historial.fechaInferencia')} className="nums">
                       {evidencia.inference_at ? fechaHora(evidencia.inference_at) : '—'}
                     </Dato>
-                    {/* HU-18 esc. 4: el legado que clasificó sin versión registrada
-                        no tiene H; se dice, en vez de un guion ambiguo. */}
+                    {/* HU-18 esc. 4: el legado que clasificó (con o sin versión
+                        registrada) no tiene H; se dice, en vez de un guion ambiguo.
+                        El guion queda solo cuando no hubo inferencia. */}
                     <Dato etiqueta={t('historial.horizonteModelo')} className="nums">
                       <span data-testid="horizonte-modelo">
                         {evidencia.horizon_min != null
                           ? `${evidencia.horizon_min} min`
-                          : evidencia.model_version
+                          : evidencia.model_version || evidencia.model_class || evidencia.inference_status === 'completada'
                             ? t('historial.sinHorizonte')
                             : '—'}
                       </span>

@@ -226,6 +226,16 @@ describe('PanelEvidencia: predicción preventiva (HU-18/HU-47)', () => {
     expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte registrado')
   })
 
+  it('el legado que clasificó sin versión registrada también dice «Sin horizonte» (HU-18 esc. 4)', () => {
+    montar(aEvidencia(api({ modelo_version: null, horizonte_min: null, clasificacion_final: 'normal' })))
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte registrado')
+  })
+
+  it('una inferencia completada sin versión ni clase tampoco deja el horizonte en guion', () => {
+    montar(aEvidencia(api({ modelo_version: null, horizonte_min: null, clasificacion_final: null, estado_inferencia: 'completada' })))
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte registrado')
+  })
+
   it('sin inferencia del modelo el horizonte queda en guion', () => {
     montar(aEvidencia(api({ modelo_version: null, estado_inferencia: 'omitida', clasificacion_final: null })))
     expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('—')
