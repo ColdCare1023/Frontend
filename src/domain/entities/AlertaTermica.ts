@@ -31,6 +31,10 @@ export interface AlertaTermica {
   // `notificacion_intentos` cuenta los intentos, fallidos incluidos.
   notificada_en?: string | null
   notificacion_intentos?: number
+  // HU-38 esc. 3 (aditivo, solo en el reporte BPA): hora de CAPTURA de la
+  // lectura inicial, la que ancla la alerta en el periodo del reporte. Puede
+  // ser muy anterior a `created_at` si la lectura llegó diferida del buffer.
+  capturada_en?: string | null
 }
 
 /** Intentos tras los cuales el backend deja de reintentar el correo

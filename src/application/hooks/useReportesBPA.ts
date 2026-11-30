@@ -110,6 +110,15 @@ const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
  * cada entrada por dispositivo (`{ device_id, ubicacion }`) de una lista del
  * reporte. Sin ninguno (backend anterior) el mapa queda vacío.
  */
+/**
+ * HU-38 esc. 3: alertas del reporte en orden de hora de captura de su lectura
+ * inicial (`capturada_en`); sin ella (backend anterior), por la de registro.
+ */
+export function alertasPorCaptura(reporte: ReporteBPA): AlertaTermica[] {
+  const instante = (alerta: AlertaTermica) => Date.parse(alerta.capturada_en ?? alerta.created_at ?? '') || 0
+  return [...reporte.alertas].sort((a, b) => instante(a) - instante(b))
+}
+
 export function ubicacionesDelReporte(reporte: ReporteBPA): Map<string, UbicacionReporte> {
   const mapa = new Map<string, UbicacionReporte>()
   const crudo = reporte as unknown as Record<string, unknown>
@@ -300,8 +309,33 @@ export function useReportesBPA() {
         ...(conUbicacion ? [textoCsv(ubicacionEnInstante(ubicaciones.get(l.device_id), l.timestamp))] : []),
       ].join(';'),
     )
+    // HU-38 esc. 3: con alertas, una segunda sección (tras una línea vacía)
+    // con la hora de CAPTURA de cada una y, aparte, la de registro. Sin
+    // `capturada_en` (backend anterior) la celda de captura queda vacía: el
+    // registro no se presenta como captura.
+    const alertas = alertasPorCaptura(reporte)
+    const seccionAlertas = alertas.length === 0 ? [] : [
+      '',
+      textoCsv(t('reportes.alertasPeriodo.titulo')),
+      [
+        t('reportes.alertasPeriodo.horaCaptura'),
+        t('reportes.alertasPeriodo.horaRegistro'),
+        t('historial.dispositivo'),
+        t('reportes.alertasPeriodo.nivel'),
+        t('reportes.alertasPeriodo.estado'),
+      ].map(textoCsv).join(';'),
+      ...alertas.map((a) =>
+        [
+          textoCsv(a.capturada_en ? fechaHora(a.capturada_en) : ''),
+          textoCsv(a.created_at ? fechaHora(a.created_at) : ''),
+          textoCsv(a.device_id),
+          textoCsv(t(`riesgo.${a.nivel_riesgo}`)),
+          textoCsv(t(`alertas.estadoAlerta.${a.estado}`)),
+        ].join(';'),
+      ),
+    ]
     // BOM UTF-8 + separador ';' para que Excel en español lo abra directo.
-    const csv = '\uFEFF' + [cabecera.map(textoCsv).join(';'), ...filas].join('\r\n')
+    const csv = '\uFEFF' + [cabecera.map(textoCsv).join(';'), ...filas, ...seccionAlertas].join('\r\n')
     descargarBlob(csv, 'text/csv;charset=utf-8', nombreArchivoReporte(reporte, 'csv'))
   }, [reporte])
 

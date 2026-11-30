@@ -259,3 +259,63 @@ describe('PanelEvidencia: predicción preventiva (HU-18/HU-47)', () => {
     expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('—')
   })
 })
+
+/**
+ * HU-47 esc. 1: «excursion_critica se muestra, cuando corresponda, como
+ * resultado independiente de la regla determinista y no como probabilidad del
+ * modelo». Lectura a 9.4 °C: la regla confirma la excursión y el riesgo
+ * efectivo es crítico, mientras el modelo (binario) conserva su propia clase y
+ * sus dos probabilidades.
+ */
+describe('PanelEvidencia: excursión confirmada por la regla (HU-47 esc. 1)', () => {
+  const excursion = () =>
+    aEvidencia(
+      api({
+        modelo_version: 'p-1.0.0',
+        ia_experimental: false,
+        vector_features: { temperatura_interna: 9.4, temperatura_ambiental: 24.1 },
+        probabilidades_por_clase: { normal: 0.35, riesgo_preventivo: 0.65 },
+        clasificacion_final: 'riesgo_preventivo',
+        confianza: 0.65,
+        excursion_confirmada: true,
+        riesgo_efectivo: 'excursion_critica',
+        estado_riesgo: 'excursion_critica',
+      }),
+    )
+  const lecturaExcursion = { ...LECTURA, temperatura_interna: 9.4, riesgo_efectivo: 'excursion_critica', excursion_confirmada: true } as LecturaTermica
+
+  it('la regla independiente dice que la temperatura salió de 2–8 °C y el riesgo efectivo es la excursión crítica', () => {
+    montar(excursion(), lecturaExcursion)
+    expect(screen.getByText(/Regla independiente de temperatura/)).toHaveTextContent(
+      'Regla independiente de temperatura: La temperatura salió del rango esperado de 2⁠–⁠8 °C.',
+    )
+    expect(screen.queryByText(/Sin excursión confirmada/)).not.toBeInTheDocument()
+    expect(estadoRotulado()).toBe('excursion_critica')
+  })
+
+  it('la excursión no aparece como clase ni como probabilidad del modelo', () => {
+    montar(excursion(), lecturaExcursion)
+    // Clase del modelo: la suya (riesgo preventivo), no la excursión de la regla.
+    const clase = screen.getByText('Nivel propuesto por el modelo').parentElement as HTMLElement
+    expect(within(clase).getByText('Riesgo preventivo')).toBeInTheDocument()
+    expect(within(clase).queryByText('Excursión crítica')).not.toBeInTheDocument()
+    // Probabilidades: solo las dos clases del modelo, con sus valores.
+    const probabilidades = screen.getByRole('heading', { name: 'Probabilidades del modelo' }).parentElement as HTMLElement
+    expect(within(probabilidades).getByText('Normal')).toBeInTheDocument()
+    expect(within(probabilidades).getByText('Riesgo preventivo')).toBeInTheDocument()
+    expect(within(probabilidades).getByText('35.0 %')).toBeInTheDocument()
+    expect(within(probabilidades).getByText('65.0 %')).toBeInTheDocument()
+    expect(within(probabilidades).queryByText('Excursión crítica')).not.toBeInTheDocument()
+    expect(within(probabilidades).getAllByText(/%$/)).toHaveLength(2)
+  })
+
+  it('conserva versión, vector de entrada y hora de la inferencia', () => {
+    montar(excursion(), lecturaExcursion)
+    expect(screen.getAllByText('p-1.0.0').length).toBeGreaterThan(0)
+    const entrada = screen.getByRole('heading', { name: 'Datos de entrada del modelo' }).parentElement as HTMLElement
+    expect(within(entrada).getByText('9.4')).toBeInTheDocument()
+    expect(within(entrada).getByText('24.1')).toBeInTheDocument()
+    const fecha = screen.getByText('Fecha de clasificación').parentElement as HTMLElement
+    expect(fecha).not.toHaveTextContent('—')
+  })
+})

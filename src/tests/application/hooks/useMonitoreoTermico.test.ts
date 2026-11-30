@@ -584,3 +584,68 @@ describe('useMonitoreoTermico: cambio de puerta en vivo (HU-35)', () => {
     expect(result.current.puertaEnVivo).toEqual({ device_id: 'FARM-01-CDL', abierta: false, desde: '2026-11-14T12:04:00Z' })
   })
 })
+
+/**
+ * HU-31 esc. 4: con un periodo elegido en el panel de filtros (HU-36), la
+ * curva del monitoreo muestra ese periodo. La lectura en vivo sigue
+ * actualizando «la última», pero no entra en una curva que terminó antes.
+ */
+describe('useMonitoreoTermico: periodo del panel de filtros (HU-31 esc. 4)', () => {
+  let adaptador: ReturnType<typeof instalarAdaptadorFalso>
+  let emitir: (lectura: LecturaTermica) => void
+  const periodo = { desde: '2026-11-10T08:00:00.000Z', hasta: '2026-11-10T20:00:00.000Z' }
+  const enPeriodo = lectura(0, { id: 'p-1', timestamp: '2026-11-10T12:00:00.000Z' })
+
+  beforeEach(() => {
+    adaptador = instalarAdaptadorFalso((config) => (config.url === '/api/lecturas' ? { data: [enPeriodo], headers: { 'x-total-count': '1' } } : { data: [] }))
+    suscribirseLecturas.mockReset()
+    suscribirseLecturas.mockImplementation((onLectura) => {
+      emitir = onLectura
+      return vi.fn()
+    })
+  })
+  afterEach(() => adaptador.restaurar())
+
+  it('pide el historial con «desde» y «hasta» del periodo', async () => {
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL', periodo))
+    await act(async () => {})
+    const historial = adaptador.peticiones.find((p) => p.url === '/api/lecturas')
+    expect(historial?.params).toMatchObject({ device_id: 'FARM-01-CDL', ...periodo })
+    expect(result.current.serie.map((l) => l.id)).toEqual(['p-1'])
+  })
+
+  it('una lectura en vivo posterior al periodo actualiza la última, pero no entra en la curva', async () => {
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL', periodo))
+    await act(async () => {})
+    const viva = lectura(1, { id: 'viva', timestamp: new Date().toISOString() })
+    await act(async () => emitir(viva))
+    expect(result.current.ultima?.id).toBe('viva')
+    expect(result.current.serie.map((l) => l.id)).toEqual(['p-1'])
+  })
+
+  /**
+   * Revisión adversarial: con solo «Desde» el periodo queda abierto. La curva
+   * no puede congelarse en el instante de aplicar el filtro: la lectura en
+   * vivo posterior entra en ella y el historial se pide sin «hasta».
+   */
+  it('con un periodo abierto (solo «Desde») la lectura en vivo sigue entrando en la curva', async () => {
+    const abierto = { desde: '2026-11-10T08:00:00.000Z', hasta: null }
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL', abierto))
+    await act(async () => {})
+    const historial = adaptador.peticiones.find((p) => p.url === '/api/lecturas')
+    expect(historial?.params).toMatchObject({ device_id: 'FARM-01-CDL', desde: abierto.desde })
+    expect(historial?.params.hasta).toBeUndefined()
+    const viva = lectura(1, { id: 'viva', timestamp: new Date().toISOString() })
+    await act(async () => emitir(viva))
+    expect(result.current.serie.map((l) => l.id)).toEqual(['p-1', 'viva'])
+  })
+
+  it('sin periodo sigue pidiendo las últimas N horas, sin «hasta»', async () => {
+    renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL', null))
+    await act(async () => {})
+    const historial = adaptador.peticiones.find((p) => p.url === '/api/lecturas')
+    expect(historial?.params.hasta).toBeUndefined()
+    expect(Date.now() - Date.parse(String(historial?.params.desde))).toBeGreaterThanOrEqual(24 * 3_600_000 - 5_000)
+  })
+})
+

@@ -8,7 +8,6 @@ import { useIncidentesOperativos } from '@/application/hooks/useIncidentesOperat
 import { useAuthStore } from '@/application/stores/authStore'
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import type { AccionCorrectiva, AlertaTermica } from '@/domain/entities/AlertaTermica'
-import { tienePermiso } from '@/domain/value-objects/Rol'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
 import { construirCinta24h } from '@/lib/cinta24h'
 import { hora } from '@/lib/formato'
@@ -41,6 +40,7 @@ import { FilasCargando } from './alertas/FilasCargando'
 import { useAhora } from './alertas/useAhora'
 import { puedeRectificarAccion, type BorradorAccion, type PestanaPanel } from './alertas/tipos'
 import { VacioAlertas } from './alertas/VacioAlertas'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
 // HU-23: los filtros siguen la máquina de estados, no un booleano.
 const FILTROS: FiltroEstado[] = ['pendiente', 'reconocida', 'atendida', 'todas']
@@ -90,8 +90,8 @@ export function AlertasPage({ integrada = false }: { integrada?: boolean } = {})
   // `require_roles(FARMACEUTICO)` en el backend (H16: el técnico recibe 403);
   // el administrador entra por `tienePermiso`. Técnico y auditor consultan la
   // Cronología.
-  const puedeReconocer = usuario !== null && tienePermiso(usuario.rol, ['farmaceutico'])
-  const puedeRegistrarAccion = usuario !== null && tienePermiso(usuario.rol, ['farmaceutico'])
+  const puedeReconocer = puedeAccion(usuario?.rol, 'reconocerAlerta')
+  const puedeRegistrarAccion = puedeAccion(usuario?.rol, 'registrarAccionCorrectiva')
   // HU-28: rectifica el autor técnico de una acción anterior a H16 o un
   // farmacéutico (el backend no cambió); nunca el auditor; solo la vigente.
   const puedeRectificar = useCallback(

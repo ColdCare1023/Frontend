@@ -5,6 +5,7 @@ import { OctagonAlert, TriangleAlert } from 'lucide-react'
 import type { CoberturaHistorial } from '@/application/hooks/useMonitoreoTermico'
 import { estadoRiesgoDe, lecturaSinHora, serieGraficable, type LecturaTermica } from '@/domain/entities/LecturaTermica'
 import { resumenCombinado, type ResumenCurva, type SerieTermica } from '@/domain/entities/SerieTermica'
+import type { PeriodoCurva } from '@/domain/value-objects/PeriodoCurva'
 import { anotarCalibracionVencida } from '@/infrastructure/charts/calibracionCurva'
 import { construirOpcionCurvaAgregada, puntosCurvaAgregada, type PuntoCurva } from '@/infrastructure/charts/curvaAgregada'
 import { construirOpcionCurvaTermica } from '@/infrastructure/charts/curvaTermica'
@@ -22,11 +23,14 @@ import { Segmentado } from '../../components/ui/segmentado'
 import { useReloj } from '../../hooks/useReloj'
 import { etiquetaIntervalo, resumenVentana } from './utilidades'
 
-// HU-31 criterio 4: opciones de rango para la curva térmica del dashboard.
-// 24 h es el valor por defecto exigido por el criterio; las demás son la
-// forma de "ampliar o modificar el rango" que pide el mismo criterio sin
-// duplicar el panel de filtros completo de HU-36 (ese vive en Historial).
+// HU-31 criterio 4: atajos de rango para la curva térmica del dashboard.
+// 24 h es el valor por defecto exigido por el criterio. Además de estos
+// atajos, las fechas del panel de filtros (HU-36) fijan un periodo propio
+// (`periodo`); un atajo vuelve a la ventana móvil.
 export const OPCIONES_VENTANA_HORAS = [1, 24, 24 * 7] as const
+
+/** Valor del selector de atajos cuando la curva muestra el periodo del filtro (ninguno marcado). */
+const SIN_ATAJO = -1
 
 const FILAS_LISTA = 5
 
@@ -120,6 +124,7 @@ export const CeldaCurva = memo(function CeldaCurva({
   cobertura = null,
   calibracionVencidaDesde = null,
   vencimientoCalibracion = null,
+  periodo = null,
 }: {
   serie: LecturaTermica[]
   ultimaPresente: boolean
@@ -137,6 +142,8 @@ export const CeldaCurva = memo(function CeldaCurva({
   /** HU-30 esc. 3: desde cuándo (ms) el sensor en pantalla tiene la calibración vencida. */
   calibracionVencidaDesde?: number | null
   vencimientoCalibracion?: string | null
+  /** HU-31 esc. 4: periodo fijado con las fechas del panel de filtros (null: ventana móvil). */
+  periodo?: PeriodoCurva | null
 }) {
   const { t } = useTranslation()
   // Cuarto de minuto en curso: la ventana termina en «ahora» y avanza cada 15 s.
@@ -155,8 +162,9 @@ export const CeldaCurva = memo(function CeldaCurva({
 
   const opcion = useMemo(() => {
     const ultimoMs = puntos ? (puntos.at(-1)?.x ?? 0) : Date.parse(graficable.at(-1)?.timestamp ?? '') || 0
-    const hasta = Math.max(marcaVentana * 15_000, ultimoMs)
-    const rango = { desde: hasta - horasVentana * 60 * 60 * 1000, hasta }
+    // Periodo abierto (solo «Desde»): llega hasta ahora, como la ventana móvil.
+    const hasta = periodo?.hasta ? Date.parse(periodo.hasta) : Math.max(marcaVentana * 15_000, ultimoMs)
+    const rango = { desde: periodo ? Date.parse(periodo.desde) : hasta - horasVentana * 60 * 60 * 1000, hasta }
     const etiquetas = {
       interna: t('dashboard.tempInterna'),
       ambiental: t('dashboard.tempAmbiental'),
@@ -225,11 +233,11 @@ export const CeldaCurva = memo(function CeldaCurva({
     if (calibracionVencidaDesde === null) return conTooltip
     return anotarCalibracionVencida(
       conTooltip,
-      [{ desde: Math.max(calibracionVencidaDesde, hasta - horasVentana * 60 * 60 * 1000), hasta, etiqueta: t('dashboard.graficaCalibracionVencida') }],
+      [{ desde: Math.max(calibracionVencidaDesde, rango.desde), hasta, etiqueta: t('dashboard.graficaCalibracionVencida') }],
       tema,
     )
     // Con el tema cambian los colores del canvas (tokens CSS): se reconstruye.
-  }, [serie, graficable, puntos, agregada, intervalo, t, horasVentana, marcaVentana, tema, calibracionVencidaDesde])
+  }, [serie, graficable, puntos, agregada, intervalo, t, horasVentana, marcaVentana, tema, calibracionVencidaDesde, periodo])
 
   // HU-31: lo crudo no cubre la ventana si el total supera lo recibido.
   const recorte =
@@ -271,7 +279,7 @@ export const CeldaCurva = memo(function CeldaCurva({
       </div>
     )
   } else if (vista === 'lista') {
-    cuerpo = <TablaLecturasVentana key={horasVentana} serie={serie} titulo={titulo} />
+    cuerpo = <TablaLecturasVentana key={periodo ? `${periodo.desde}|${periodo.hasta}` : horasVentana} serie={serie} titulo={titulo} />
   } else {
     cuerpo = (
       <div className="h-full animate-(--animate-fade)">
@@ -302,7 +310,7 @@ export const CeldaCurva = memo(function CeldaCurva({
         {/* HU-31 criterio 4: ventana de 24 h por defecto, con opción de ampliar o acotar sin salir del monitoreo. */}
         <Segmentado
           etiqueta={t('dashboard.rangoVentana')}
-          valor={horasVentana}
+          valor={periodo ? SIN_ATAJO : horasVentana}
           onCambiar={onCambiarVentana}
           opciones={OPCIONES_VENTANA_HORAS.map((horas) => ({
             valor: horas,
@@ -319,6 +327,14 @@ export const CeldaCurva = memo(function CeldaCurva({
           ]}
         />
       </div>
+      {/* HU-31 esc. 4: la curva muestra el periodo elegido en el panel de filtros. */}
+      {periodo && (
+        <p data-testid="periodo-curva" className="nums mt-2 text-meta text-muted">
+          {periodo.hasta
+            ? t('dashboard.periodoCurva', { desde: fechaHora(periodo.desde), hasta: fechaHora(periodo.hasta) })
+            : t('dashboard.periodoCurvaAbierto', { desde: fechaHora(periodo.desde) })}
+        </p>
+      )}
       {calibracionVencidaDesde !== null && (
         <p role="note" className="mt-2 text-meta font-medium text-warning-700">
           {t('dashboard.curvaCalibracionVencida', { fecha: fechaDia(vencimientoCalibracion) })}

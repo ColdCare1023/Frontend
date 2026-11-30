@@ -215,3 +215,62 @@ describe('ReportesPage: ubicación del sensor en el periodo (HU-51 esc. 4)', () 
     expect(screen.queryByRole('region', { name: 'Ubicación del sensor en el periodo' })).not.toBeInTheDocument()
   })
 })
+
+/**
+ * HU-38 esc. 3: la pantalla del reporte lista las alertas del periodo con la
+ * hora de CAPTURA de su lectura inicial (`capturada_en`), la misma que ancla
+ * la alerta en el periodo del PDF, y la de registro aparte.
+ */
+describe('ReportesPage — alertas del periodo con su hora de captura (HU-38 esc. 3)', () => {
+  beforeEach(() => useReportesBPA.mockReset())
+
+  const alerta = (over: Record<string, unknown>) => ({
+    reading_id: 'l-1',
+    device_id: 'FARM-01-CDL',
+    mensaje: 'Temperatura fuera del rango 2-8 °C',
+    revisada: false,
+    revisada_por: null,
+    reconocida_en: null,
+    atendida_en: null,
+    nivel_riesgo: 'excursion_critica',
+    estado: 'pendiente',
+    ...over,
+  })
+
+  it('muestra cada alerta con su hora de captura, en orden de captura', () => {
+    montar({
+      reporte: {
+        ...REPORTE,
+        alertas: [
+          alerta({ id: 'b', device_id: 'FARM-02', nivel_riesgo: 'riesgo_preventivo', estado: 'atendida', created_at: '2026-07-10T05:00:05Z', capturada_en: '2026-07-10T05:00:00Z' }),
+          alerta({ id: 'a', created_at: '2026-07-10T09:00:00Z', capturada_en: '2026-07-10T03:10:00Z' }),
+        ],
+      },
+    })
+
+    const seccion = screen.getByRole('region', { name: 'Alertas del periodo' })
+    const filas = within(seccion).getAllByRole('row').slice(1)
+    expect(filas).toHaveLength(2)
+    const [primera, segunda] = filas
+    expect(primera.querySelector('time[data-hora="captura"]')).toHaveAttribute('dateTime', '2026-07-10T03:10:00Z')
+    expect(primera.querySelector('time[data-hora="registro"]')).toHaveAttribute('dateTime', '2026-07-10T09:00:00Z')
+    expect(primera).toHaveTextContent('FARM-01-CDL')
+    expect(primera).toHaveTextContent('Excursión crítica')
+    expect(segunda.querySelector('time[data-hora="captura"]')).toHaveAttribute('dateTime', '2026-07-10T05:00:00Z')
+    expect(within(seccion).getByRole('columnheader', { name: 'Hora de captura' })).toBeInTheDocument()
+  })
+
+  it('sin `capturada_en` (backend anterior) no presenta la hora de registro como captura', () => {
+    montar({ reporte: { ...REPORTE, alertas: [alerta({ id: 'x', created_at: '2026-07-10T07:00:00Z' })] } })
+    const fila = within(screen.getByRole('region', { name: 'Alertas del periodo' })).getAllByRole('row')[1]
+    expect(fila.querySelector('time[data-hora="captura"]')).toBeNull()
+    expect(fila).toHaveTextContent('Sin hora de captura')
+    expect(fila.querySelector('time[data-hora="registro"]')).toHaveAttribute('dateTime', '2026-07-10T07:00:00Z')
+  })
+
+  it('sin alertas no muestra la sección', () => {
+    montar({ reporte: REPORTE })
+    expect(screen.queryByRole('region', { name: 'Alertas del periodo' })).not.toBeInTheDocument()
+  })
+})
+

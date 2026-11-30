@@ -55,6 +55,44 @@ Notas:
 Ver [`.env.example`](.env.example). Ninguna variable `VITE_*` puede contener
 secretos: quedan dentro del JavaScript publicado.
 
+## Decisiones provisionales
+
+Decisiones tomadas para que el código cumpla el texto del criterio. Son
+**decisión provisional, pendiente de ratificar con el asesor**.
+
+- **HU-31 esc. 4 (rango de la curva desde el panel de filtros).** La curva del
+  monitoreo abre con las últimas 24 h y conserva los atajos 1 h / 24 h / 7 d.
+  Además, en el panel «Consultas de la farmacia» (Historial, HU-36), las
+  fechas «Desde» y «Hasta» aplicadas mueven también la curva del tablero a ese
+  periodo (`useMonitoreoTermico` y `useSerieTermica` reciben el periodo). La
+  curva lo indica con «Periodo del filtro: …». Con solo «Desde» el periodo
+  queda abierto («desde … hasta ahora»): la curva sigue recibiendo lecturas en
+  vivo y la serie agregada se sigue refrescando; solo un periodo con «Hasta»
+  en el pasado queda fijo. Un atajo o quitar las fechas
+  devuelve la curva a la ventana móvil. Para revertirlo basta con no pasar
+  `onCambiarPeriodo` en `DashboardPage` (el panel vuelve a cambiar solo los
+  atajos).
+- **HU-36 esc. 1 (total de la tabla frente a la curva).** La tabla y su
+  `X-Total-Count` filtran por hora de llegada y cuentan todos los orígenes; la
+  curva (`/api/lecturas/serie`) filtra por hora de captura y su
+  `total_lecturas` cuenta solo lecturas del nodo con hora. Sin lecturas
+  reancladas que crucen un extremo, `X-Total-Count = total_lecturas +
+  lecturas_sin_hora + lecturas_manuales`, y el Historial explica la diferencia
+  bajo la curva. Una lectura reanclada que llega después de «Hasta» la cuenta
+  la curva y no la tabla: alinear el criterio de la tabla queda pendiente en
+  el backend (`contar`/`listar` de `lectura_repository.py`). Fijado en
+  `src/tests/application/hooks/historialTotalSerie.test.ts`.
+- **HU-32 esc. 2 (indicador «en amarillo»).** El aviso «Reconectando al flujo
+  de lecturas…» usa el token `warning` (ámbar: `#b45f06` con texto `#8a4b06`
+  en tema claro; `#e4a23a`/`#f5b94f` en oscuro) y se toma como el «amarillo»
+  del criterio. Un amarillo puro (`#ffff00`) sobre fondo blanco no alcanza el
+  contraste mínimo de WCAG 1.4.3 para texto. Los tiempos del indicador (cambio
+  inmediato al cortar, reintentos a 1 s, 2 s, 4 s… con tope de 30 s y vuelta a
+  «En vivo» al reabrir) están fijados en
+  `src/tests/presentation/pages/dashboard/IndicadorConexionSse.test.tsx`.
+  Para cambiar el tono basta con ajustar `--color-warning-600/700` en
+  `src/index.css`.
+
 ## Calidad
 
 ```bash

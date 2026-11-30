@@ -16,6 +16,7 @@ import { ComoSeEvaluo, FichaModelo, ImportanciaVariables, ResultadosPorClase } f
 import { porcentaje } from './metricas/porcentaje'
 import { EstadoEvaluacion, ResultadoEvaluacion, type EstadoClasificador } from './metricas/ResultadoEvaluacion'
 import { VersionesModelo } from './metricas/VersionesModelo'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
 // Umbral declarado en el RNF-04. Se presenta como criterio de evaluación del
 // prototipo, no como garantía de seguridad ni de cumplimiento operativo.
@@ -53,7 +54,7 @@ export function MetricasIAPage({ integrada = false }: { integrada?: boolean } = 
   const gobernado = preventiva.clasificacion
   const versiones = verVersiones ? (
     <VersionesModelo
-      puedeGestionar={rol !== undefined && tienePermiso(rol, [])}
+      puedeGestionar={puedeAccion(rol, 'gestionarModeloIA')}
       artefacto={gobernado ? { modelo: gobernado.artefactoGobernado, version: gobernado.artefactoGobernado === 'preventivo' ? gobernado.version : null } : null}
       onCambio={() => {
         // Activar o desactivar una versión cambia el estado preventivo y el del

@@ -261,6 +261,9 @@
     "ventana1h": "1 h",
     "ventana24h": "24 h",
     "ventana7d": "7 d",
+    "ventanaPeriodoCorta": "periodo",
+    "periodoCurva": "Periodo del filtro: {{desde}} – {{hasta}}",
+    "periodoCurvaAbierto": "Periodo del filtro: desde {{desde}} hasta ahora",
     "variacionVsAnterior": "Frente a la lectura anterior",
     "errorHistorial": "No pudimos cargar las lecturas recientes.",
     "estadoIoTTitulo": "Equipos",
@@ -325,7 +328,9 @@
     "ventanaFrase": {
       "1": "la última hora",
       "24": "las últimas 24 h",
-      "168": "los últimos 7 días"
+      "168": "los últimos 7 días",
+      "periodo": "el periodo del {{desde}} al {{hasta}}",
+      "periodoAbierto": "el periodo desde el {{desde}} hasta ahora"
     },
     "condicionesTitulo": "Condiciones",
     "ambienteCorto": "Ambiente",
@@ -347,7 +352,7 @@
     "calibracionVigente": "Vigente",
     "calibracionHasta": "hasta {{fecha}}",
     "calibracionVencidaCorta": "Vencida el {{fecha}}",
-    "calibracionPorVencerCorta": "Vence el {{fecha}}",
+    "calibracionPorVencerCorta": "Calibración por vencer · {{fecha}}",
     "calibracionSinRegistro": "Sin registrar",
     "ultimoReporteCorto": "Último reporte {{hora}}",
     "vistaCurva": "Vista de la curva",
@@ -574,6 +579,7 @@
       "chipConexion": "Conexión: {{valor}}",
       "rangoCurva": "Rango de la curva del monitoreo",
       "rangoCurvaAyuda": "Cambia el rango de la curva térmica del tablero; por defecto muestra las últimas 24 h.",
+      "rangoCurvaPeriodo": "Fechas del filtro",
       "rangoCurvaOpciones": {
         "1": "Última hora",
         "24": "Últimas 24 h",
@@ -1213,6 +1219,15 @@
     "descargas": "Descargas",
     "curvaLeyenda": "Equipos en la curva",
     "ubicacionPeriodo": "Ubicación del sensor en el periodo",
+    "alertasPeriodo": {
+      "titulo": "Alertas del periodo",
+      "horaCaptura": "Hora de captura",
+      "horaRegistro": "Hora de registro",
+      "nivel": "Nivel de riesgo",
+      "estado": "Estado",
+      "sinCaptura": "Sin hora de captura",
+      "nota": "Ordenadas por la hora de captura de su lectura inicial, la que las ubica en el periodo del reporte."
+    },
     "ubicacionSinDato": "Sin ubicación registrada",
     "ubicacionCambio": "{{anterior}} → {{nuevo}} desde {{fecha}}",
     "ubicacionInstalador": "Instalado por {{nombre}}",
