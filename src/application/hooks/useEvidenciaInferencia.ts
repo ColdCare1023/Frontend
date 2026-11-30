@@ -3,6 +3,34 @@ import { apiClient } from '@/infrastructure/api/apiClient'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
 import { rutaApi } from '@/lib/rutaApi'
 
+/**
+ * HU-18 esc. 4 / HU-47 esc. 1: predicción del modelo preventivo registrada
+ * para la lectura (`prediccion_preventiva` de `GET /api/ia/inferencia/{id}`).
+ * En modo sombra es solo evidencia: no cambia el riesgo efectivo ni la clase.
+ */
+export interface PrediccionPreventivaEvidencia {
+  modo: string
+  /** «ok» si el modelo clasificó; si no, el motivo codificado (sin clase). */
+  estado: string
+  clase: 'normal' | 'riesgo_preventivo' | null
+  /** Probabilidad de riesgo_preventivo (predict_proba); null sin clase. */
+  puntuacion: number | null
+  puntuacion_calibrada: boolean
+  umbral: number | null
+  horizonte_min: number | null
+  modelo_version: string | null
+  modelo_sha256: string | null
+  /** Versión del esquema de características con que corrió. */
+  conjunto_features: string | null
+  inferido_en: string | null
+  probabilidades: Record<string, number> | null
+  motivo: string | null
+  /** Estado de la versión en el registro de gobierno al inferir. */
+  estado_registro: string | null
+  /** aprobada / no_aprobada / sin_aprobacion_registrada (vigente al inferir). */
+  politica_operativa: string | null
+}
+
 export interface EvidenciaInferencia {
   reading_id: string
   model_version: string | null
@@ -37,6 +65,8 @@ export interface EvidenciaInferencia {
   version_activa_y_aprobada?: boolean | null
   /** Versión registrada que estaba activa al clasificar (null si ninguna). */
   version_activa_en_ese_momento?: string | null
+  /** HU-18 esc. 4: null si no hay predicción preventiva o el backend no la informa. */
+  prediccion_preventiva?: PrediccionPreventivaEvidencia | null
 }
 
 /** B-13: respuesta real de `GET /api/ia/inferencia/{lectura_id}` (HU-47). */
@@ -63,6 +93,30 @@ export interface InferenciaLecturaApi {
   horizonte_min?: number | null
   feature_schema_version?: string | null
   politica_operativa?: string | null
+  /** HU-18 esc. 4 (B5): ausente en backends anteriores. */
+  prediccion_preventiva?: Partial<PrediccionPreventivaEvidencia> | null
+}
+
+/** Normaliza el bloque preventivo; un backend anterior no lo envía (null). */
+function aPrediccionPreventiva(api: InferenciaLecturaApi['prediccion_preventiva']): PrediccionPreventivaEvidencia | null {
+  if (!api || typeof api !== 'object' || typeof api.modo !== 'string' || typeof api.estado !== 'string') return null
+  return {
+    modo: api.modo,
+    estado: api.estado,
+    clase: api.clase === 'normal' || api.clase === 'riesgo_preventivo' ? api.clase : null,
+    puntuacion: typeof api.puntuacion === 'number' ? api.puntuacion : null,
+    puntuacion_calibrada: api.puntuacion_calibrada === true,
+    umbral: typeof api.umbral === 'number' ? api.umbral : null,
+    horizonte_min: typeof api.horizonte_min === 'number' ? api.horizonte_min : null,
+    modelo_version: api.modelo_version ?? null,
+    modelo_sha256: api.modelo_sha256 ?? null,
+    conjunto_features: api.conjunto_features ?? null,
+    inferido_en: api.inferido_en ?? null,
+    probabilidades: api.probabilidades ?? null,
+    motivo: api.motivo ?? null,
+    estado_registro: api.estado_registro ?? null,
+    politica_operativa: api.politica_operativa ?? null,
+  }
 }
 
 export function aEvidencia(api: InferenciaLecturaApi): EvidenciaInferencia {
@@ -89,6 +143,7 @@ export function aEvidencia(api: InferenciaLecturaApi): EvidenciaInferencia {
     horizon_min: api.horizonte_min ?? null,
     feature_schema_version: api.feature_schema_version ?? null,
     operating_policy: api.politica_operativa ?? null,
+    prediccion_preventiva: aPrediccionPreventiva(api.prediccion_preventiva),
   }
 }
 

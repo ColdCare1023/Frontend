@@ -6,7 +6,8 @@ import { apiClient } from '@/infrastructure/api/apiClient'
 
 // HU-50 criterio 1: el panel de seguridad debe poder filtrar por periodo,
 // usuario, tipo y resultado — el backend expone estos filtros en
-// `GET /api/auditoria` (`desde`, `hasta`, `usuario_id`, `accion`, `resultado`).
+// `GET /api/auditoria` (`desde`, `hasta`, `usuario_id`, `accion`, `resultado`
+// e `ip_origen`).
 export interface FiltrosAuditoria {
   desde?: string
   hasta?: string
@@ -14,6 +15,8 @@ export interface FiltrosAuditoria {
   accion?: string
   /** HU-42 esc. 1 / HU-50: resultado real del evento (filtro del servidor). */
   resultado?: ResultadoAuditoria
+  /** HU-50 esc. 3: IP de origen (IPv4 o IPv6), filtrada en el servidor. */
+  ip_origen?: string
 }
 
 /** Tope de la lista en pantalla; la exportación del servidor llega a 10 000 filas. */
@@ -32,6 +35,7 @@ function parametros(filtros: FiltrosAuditoria): Record<string, string> {
   if (filtros.usuario_id) params.usuario_id = filtros.usuario_id
   if (filtros.accion) params.accion = filtros.accion
   if (filtros.resultado) params.resultado = filtros.resultado
+  if (filtros.ip_origen) params.ip_origen = filtros.ip_origen
   return params
 }
 

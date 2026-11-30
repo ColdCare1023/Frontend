@@ -24,7 +24,7 @@ import { TooltipProvider } from '../components/ui/tooltip'
 import { BandejaAlertasOperativa } from './dashboard/BandejaAlertasOperativa'
 import { ConsultasFarmacia } from './dashboard/ConsultasFarmacia'
 import { CeldaCondiciones } from './dashboard/CeldaCondiciones'
-import { CeldaCurva } from './dashboard/CeldaCurva'
+import { CeldaCurva, OPCIONES_VENTANA_HORAS } from './dashboard/CeldaCurva'
 import { CeldaEquipo } from './dashboard/CeldaEquipo'
 import { CeldaEstadoEquipos, type TemperaturaEquipo } from './dashboard/CeldaEstadoEquipos'
 import { CeldaLectura } from './dashboard/CeldaLectura'
@@ -178,7 +178,11 @@ export function DashboardPage() {
         eyebrow={t('nav.seccionOperacion')}
         titulo={t('dashboard.titulo')}
       >
-        <ConsultasFarmacia equipoId={deviceId} />
+        {/* HU-31 esc. 4: el panel de filtros (HU-36) también cambia el rango de la curva. */}
+        <ConsultasFarmacia
+          equipoId={deviceId}
+          rangoCurva={{ horas: horasVentana, opciones: OPCIONES_VENTANA_HORAS, onCambiar: setHorasVentana }}
+        />
         {puedeSimular && (
           <Button
             variant="secondary"

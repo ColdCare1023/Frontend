@@ -6,6 +6,7 @@
  * - HU-51: la pestaña Ubicación muestra quién registró la instalación.
  */
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -168,5 +169,63 @@ describe('nombreInstalador', () => {
     expect(nombreInstalador(ADMIN, [cambio({ actor_nombre: null }), cambio({ actor_nombre: 'Ana Admin' })])).toBe('Ana Admin')
     expect(nombreInstalador(null, [cambio({})])).toBeNull()
     expect(nombreInstalador(ADMIN, [])).toBeNull()
+  })
+})
+
+/** HU-51 esc. 2 (contrato compartido): responsable físico de la instalación, opcional. */
+describe('TabUbicacion: responsable de la instalación (HU-51 esc. 2)', () => {
+  beforeEach(() => {
+    flota.obtenerHistorialConfiguracion.mockReset().mockResolvedValue([])
+    flota.actualizarInstalacion.mockReset().mockResolvedValue('ok')
+  })
+
+  it('lo muestra en la ficha cuando el backend lo informa', async () => {
+    render(<TabUbicacion dispositivo={dispositivo({ responsable_instalacion: 'Téc. Luis Rojas' })} />)
+    const dato = (await screen.findByText('Responsable de la instalación')).parentElement as HTMLElement
+    expect(dato).toHaveTextContent('Téc. Luis Rojas')
+  })
+
+  it('sin el campo (backend anterior) la ficha no lo muestra y sigue mostrando quién la registró', async () => {
+    render(<TabUbicacion dispositivo={dispositivo()} />)
+    expect(await screen.findByText('Instalado por')).toBeInTheDocument()
+    expect(screen.queryByText('Responsable de la instalación')).not.toBeInTheDocument()
+  })
+
+  it('el formulario lo pide como opcional (máx. 120) y lo envía al guardar', async () => {
+    const user = userEvent.setup()
+    render(<TabUbicacion dispositivo={dispositivo({ responsable_instalacion: null })} />)
+    await user.click(screen.getByRole('button', { name: 'Editar ubicación de FARM-01-CDL' }))
+    const campo = screen.getByLabelText(/^Responsable de la instalación/)
+    expect(campo).toHaveAttribute('maxLength', '120')
+    expect(campo).not.toBeRequired()
+    await user.type(campo, 'Téc. Luis Rojas')
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(flota.actualizarInstalacion).toHaveBeenCalledWith('FARM-01-CDL', 'Estante 2', '2026-11-01', '', 'Téc. Luis Rojas')
+  })
+
+  it('sin escribirlo, guarda como antes (sin el campo)', async () => {
+    const user = userEvent.setup()
+    render(<TabUbicacion dispositivo={dispositivo({ responsable_instalacion: null })} />)
+    await user.click(screen.getByRole('button', { name: 'Editar ubicación de FARM-01-CDL' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(flota.actualizarInstalacion).toHaveBeenCalledWith('FARM-01-CDL', 'Estante 2', '2026-11-01', '')
+  })
+
+  it('al vaciar uno registrado lo borra (null)', async () => {
+    const user = userEvent.setup()
+    render(<TabUbicacion dispositivo={dispositivo({ responsable_instalacion: 'Téc. Luis Rojas' })} />)
+    await user.click(screen.getByRole('button', { name: 'Editar ubicación de FARM-01-CDL' }))
+    await user.clear(screen.getByLabelText(/^Responsable de la instalación/))
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(flota.actualizarInstalacion).toHaveBeenCalledWith('FARM-01-CDL', 'Estante 2', '2026-11-01', '', null)
+  })
+
+  it('si el backend no informa el campo, el formulario no lo ofrece (evita el 422 de un backend anterior)', async () => {
+    const user = userEvent.setup()
+    render(<TabUbicacion dispositivo={dispositivo()} />)
+    await user.click(screen.getByRole('button', { name: 'Editar ubicación de FARM-01-CDL' }))
+    expect(screen.queryByLabelText(/^Responsable de la instalación/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(flota.actualizarInstalacion).toHaveBeenCalledWith('FARM-01-CDL', 'Estante 2', '2026-11-01', '')
   })
 })

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { aEvidencia, type EvidenciaInferencia, type InferenciaLecturaApi } from '@/application/hooks/useEvidenciaInferencia'
@@ -161,5 +161,73 @@ describe('PanelEvidencia: probabilidades sin calibrar (HU-18/HU-47)', () => {
   it('con probabilidades declaradas calibradas tampoco la añade', () => {
     montar(aEvidencia(api({ probabilidades_calibradas: true })))
     expect(screen.queryByTestId('probabilidades-sin-calibrar')).not.toBeInTheDocument()
+  })
+})
+
+/**
+ * HU-18 esc. 4 / HU-47 esc. 1: el backend (B5) incluye en la evidencia la
+ * predicción del modelo preventivo de esa lectura. En sombra es solo evidencia:
+ * se rotula como tal y no reemplaza el riesgo efectivo.
+ */
+describe('PanelEvidencia: predicción preventiva (HU-18/HU-47)', () => {
+  const prediccion = {
+    modo: 'sombra',
+    estado: 'ok',
+    clase: 'riesgo_preventivo' as const,
+    puntuacion: 0.72,
+    puntuacion_calibrada: false,
+    umbral: 0.5,
+    horizonte_min: 30,
+    modelo_version: 'p-1.2.0',
+    modelo_sha256: 'a'.repeat(64),
+    conjunto_features: 'ds18b20+sht31',
+    inferido_en: '2026-10-26T12:00:02Z',
+    probabilidades: { normal: 0.28, riesgo_preventivo: 0.72 },
+    motivo: null,
+    estado_registro: 'EXPERIMENTAL',
+    politica_operativa: 'no_aprobada',
+  }
+
+  it('muestra versión, H, esquema, clase, probabilidad, política y estado, rotulada como modo sombra', () => {
+    montar(aEvidencia(api({ prediccion_preventiva: prediccion })))
+    const bloque = within(screen.getByRole('region', { name: 'Predicción preventiva' }))
+    expect(bloque.getByText('Modo sombra — no decide el riesgo')).toBeInTheDocument()
+    expect(bloque.getByText('p-1.2.0')).toBeInTheDocument()
+    expect(bloque.getByText('30 min')).toBeInTheDocument()
+    expect(bloque.getByText('ds18b20+sht31')).toBeInTheDocument()
+    expect(bloque.getByText('Riesgo preventivo')).toBeInTheDocument()
+    expect(bloque.getByText('72.0 %')).toBeInTheDocument()
+    expect(bloque.getByText('Versión no aprobada')).toBeInTheDocument()
+    expect(bloque.getByText('Experimental')).toBeInTheDocument()
+    expect(bloque.getByText('Clasificó la lectura')).toBeInTheDocument()
+    // No sustituye el riesgo efectivo de la lectura (sigue Normal).
+    expect(estadoRotulado()).toBe('normal')
+  })
+
+  it('una predicción sin clase no inventa probabilidad y dice por qué', () => {
+    montar(aEvidencia(api({
+      prediccion_preventiva: { ...prediccion, estado: 'historial_insuficiente', clase: null, puntuacion: null, probabilidades: null, motivo: 'Faltan lecturas en la ventana' },
+    })))
+    const bloque = within(screen.getByRole('region', { name: 'Predicción preventiva' }))
+    expect(bloque.getByText('historial insuficiente')).toBeInTheDocument()
+    expect(bloque.getByText('Faltan lecturas en la ventana')).toBeInTheDocument()
+    expect(bloque.queryByText(/%$/)).not.toBeInTheDocument()
+  })
+
+  it('sin el bloque (backend anterior o lectura sin predicción) no muestra la sección', () => {
+    const evidencia = aEvidencia(api())
+    expect(evidencia.prediccion_preventiva).toBeNull()
+    montar(evidencia)
+    expect(screen.queryByRole('region', { name: 'Predicción preventiva' })).not.toBeInTheDocument()
+  })
+
+  it('el modelo legado que clasificó sin horizonte registrado dice «Sin horizonte», no un guion', () => {
+    montar(aEvidencia(api({ horizonte_min: null, feature_schema_version: null })))
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte registrado')
+  })
+
+  it('sin inferencia del modelo el horizonte queda en guion', () => {
+    montar(aEvidencia(api({ modelo_version: null, estado_inferencia: 'omitida', clasificacion_final: null })))
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('—')
   })
 })

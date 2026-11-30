@@ -35,6 +35,25 @@ describe('useAuditoria — HU-42/HU-50: filtros del servidor', () => {
     expect(valores).toEqual(['exitoso', 'fallido', 'denegado', 'bloqueado'])
   })
 
+  it('HU-50 esc. 3: la IP de origen se filtra en el servidor, en la lista y en la exportación', async () => {
+    adaptador = instalarAdaptadorFalso(() => ({ data: [] }))
+    const { result } = renderHook(() => useAuditoria())
+    await waitFor(() => expect(result.current.cargando).toBe(false))
+
+    await act(async () => {
+      await result.current.consultar({ ip_origen: '203.0.113.7', resultado: 'fallido' })
+      await result.current.exportar({ ip_origen: '2001:db8::1' })
+    })
+    const lista = adaptador.peticiones.filter((p) => p.url === '/api/auditoria').at(-1)!
+    expect(lista.params).toMatchObject({ ip_origen: '203.0.113.7', resultado: 'fallido', limite: '200' })
+    const exportacion = adaptador.peticiones.find((p) => p.url === '/api/auditoria/exportar')!
+    expect(exportacion.params).toMatchObject({ ip_origen: '2001:db8::1' })
+    for (const ruta of ['/api/auditoria', '/api/auditoria/exportar']) {
+      const aceptados = parametrosDe(ruta).map((p) => p.name)
+      expect(aceptados).toContain('ip_origen')
+    }
+  })
+
   /** Adaptador que deja cada petición en curso hasta que la prueba la responde. */
   function adaptadorManual() {
     const enCurso: Array<{ params: Record<string, string>; responder: (data: unknown) => void }> = []

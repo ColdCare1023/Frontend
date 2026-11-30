@@ -466,7 +466,32 @@
     "politica": {
       "experimental": "Experimental",
       "aprobada": "Approved version",
-      "sin_aprobacion_registrada": "No approval on record"
+      "sin_aprobacion_registrada": "No approval on record",
+      "no_aprobada": "Version not approved"
+    },
+    "sinHorizonte": "No horizon on record",
+    "preventiva": {
+      "titulo": "Preventive prediction",
+      "modos": {
+        "sombra": "Shadow mode — does not decide the risk",
+        "activo": "Active mode: may flag preventive risk",
+        "desactivado": "Disabled mode"
+      },
+      "estado": "Prediction status",
+      "estados": {
+        "ok": "Classified the reading"
+      },
+      "sinClase": "No class (not classified)",
+      "probabilidad": "Preventive risk probability",
+      "estadoRegistro": "Registry status at inference",
+      "estadosRegistro": {
+        "EXPERIMENTAL": "Experimental",
+        "VALIDATED_OFFLINE": "Validated offline",
+        "APPROVED_FOR_DEPLOYMENT": "Approved for deployment",
+        "REJECTED_INSUFFICIENT_EVIDENCE": "Rejected: insufficient evidence"
+      },
+      "sinRegistro": "Not in the registry",
+      "motivo": "Reason"
     },
     "verEvidencia": "Show risk origin",
     "evidenciaTitulo": "How this risk was assigned",
@@ -535,7 +560,14 @@
       "resultadosPeriodo_other": "{{count}} readings in the period",
       "conexion": "Connection",
       "todasConexiones": "All",
-      "chipConexion": "Connection: {{valor}}"
+      "chipConexion": "Connection: {{valor}}",
+      "rangoCurva": "Monitoring curve range",
+      "rangoCurvaAyuda": "Changes the range of the dashboard temperature curve; it shows the last 24 h by default.",
+      "rangoCurvaOpciones": {
+        "1": "Last hour",
+        "24": "Last 24 h",
+        "168": "Last 7 days"
+      }
     },
     "curva": {
       "titulo": "Period curve",
@@ -1152,7 +1184,8 @@
     "usar30": "Use 30 days",
     "generadoAnuncio": "Report generated: {{lecturas}} readings, {{alertas}} alerts and {{registros}} traceability records.",
     "descargas": "Downloads",
-    "curvaLeyenda": "Devices in the curve"
+    "curvaLeyenda": "Devices in the curve",
+    "ubicacionPeriodo": "Sensor location in the period"
   },
   "auditoria": {
     "titulo": "Audit log",
@@ -1279,12 +1312,19 @@
       "todas": "All",
       "ayuda": "Queries the server for actions with that result only."
     },
+    "filtroIp": {
+      "etiqueta": "Source IP",
+      "placeholder": "E.g. 203.0.113.7",
+      "ayuda": "Queries the server for actions recorded from that IP, not only the loaded rows.",
+      "invalida": "Enter a complete IPv4 or IPv6 address, without a mask (e.g. 203.0.113.7 or 2001:db8::1)."
+    },
     "chip": {
       "accion": "Action: {{valor}}",
       "usuario": "User: {{valor}}",
       "periodo": "Period: {{valor}}",
       "resultado": "Result: {{valor}}",
-      "categoria": "Category: {{valor}}"
+      "categoria": "Category: {{valor}}",
+      "ip": "IP: {{valor}}"
     },
     "filtro": {
       "etiqueta": "Filter the log",
@@ -1332,7 +1372,8 @@
       "origenes": "Most frequent origins",
       "origenValor_one": "{{count}} action",
       "origenValor_other": "{{count}} actions",
-      "alcance": "Scope"
+      "alcance": "Scope",
+      "filtrarIp": "Filter by IP {{ip}} on the server"
     },
     "categorias": {
       "acceso": "Access and credentials",
@@ -1807,7 +1848,10 @@
       "cambios": "Location and contact changes",
       "sinResponsable": "No contact registered: critical excursion notices will have no recipient.",
       "instaladoPor": "Installed by",
-      "instaladorSinNombre": "User {{id}}…"
+      "instaladorSinNombre": "User {{id}}…",
+      "responsableInstalacion": "Installation lead",
+      "opcional": "(optional)",
+      "responsableInstalacionAyuda": "Who did the physical installation (e.g. the technician). If left blank, the person recording the change is the one on record."
     },
     "configuracionTab": {
       "nodo": "Node",

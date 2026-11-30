@@ -466,7 +466,32 @@
     "politica": {
       "experimental": "Experimental",
       "aprobada": "Versión aprobada",
-      "sin_aprobacion_registrada": "Sin aprobación registrada"
+      "sin_aprobacion_registrada": "Sin aprobación registrada",
+      "no_aprobada": "Versión no aprobada"
+    },
+    "sinHorizonte": "Sin horizonte registrado",
+    "preventiva": {
+      "titulo": "Predicción preventiva",
+      "modos": {
+        "sombra": "Modo sombra — no decide el riesgo",
+        "activo": "Modo activo: puede marcar riesgo preventivo",
+        "desactivado": "Modo desactivado"
+      },
+      "estado": "Estado de la predicción",
+      "estados": {
+        "ok": "Clasificó la lectura"
+      },
+      "sinClase": "Sin clase (no clasificó)",
+      "probabilidad": "Probabilidad de riesgo preventivo",
+      "estadoRegistro": "Estado en el registro al inferir",
+      "estadosRegistro": {
+        "EXPERIMENTAL": "Experimental",
+        "VALIDATED_OFFLINE": "Validado offline",
+        "APPROVED_FOR_DEPLOYMENT": "Aprobado para despliegue",
+        "REJECTED_INSUFFICIENT_EVIDENCE": "Rechazado por evidencia insuficiente"
+      },
+      "sinRegistro": "No consta en el registro",
+      "motivo": "Motivo"
     },
     "verEvidencia": "Ver origen del riesgo",
     "evidenciaTitulo": "Cómo se obtuvo este riesgo",
@@ -535,7 +560,14 @@
       "resultadosPeriodo_other": "{{count}} lecturas en el periodo",
       "conexion": "Conexión",
       "todasConexiones": "Todas",
-      "chipConexion": "Conexión: {{valor}}"
+      "chipConexion": "Conexión: {{valor}}",
+      "rangoCurva": "Rango de la curva del monitoreo",
+      "rangoCurvaAyuda": "Cambia el rango de la curva térmica del tablero; por defecto muestra las últimas 24 h.",
+      "rangoCurvaOpciones": {
+        "1": "Última hora",
+        "24": "Últimas 24 h",
+        "168": "Últimos 7 días"
+      }
     },
     "curva": {
       "titulo": "Curva del periodo",
@@ -1152,7 +1184,8 @@
     "usar30": "Usar 30 días",
     "generadoAnuncio": "Reporte generado: {{lecturas}} lecturas, {{alertas}} alertas y {{registros}} registros de trazabilidad.",
     "descargas": "Descargas",
-    "curvaLeyenda": "Equipos en la curva"
+    "curvaLeyenda": "Equipos en la curva",
+    "ubicacionPeriodo": "Ubicación del sensor en el periodo"
   },
   "auditoria": {
     "titulo": "Bitácora de auditoría",
@@ -1279,12 +1312,19 @@
       "todas": "Todos",
       "ayuda": "Consulta en el servidor solo las acciones con ese resultado."
     },
+    "filtroIp": {
+      "etiqueta": "IP de origen",
+      "placeholder": "Ej.: 203.0.113.7",
+      "ayuda": "Consulta en el servidor las acciones registradas desde esa IP, no solo las filas cargadas.",
+      "invalida": "Escribe una dirección IPv4 o IPv6 completa, sin máscara (p. ej. 203.0.113.7 o 2001:db8::1)."
+    },
     "chip": {
       "accion": "Acción: {{valor}}",
       "usuario": "Usuario: {{valor}}",
       "periodo": "Periodo: {{valor}}",
       "resultado": "Resultado: {{valor}}",
-      "categoria": "Categoría: {{valor}}"
+      "categoria": "Categoría: {{valor}}",
+      "ip": "IP: {{valor}}"
     },
     "filtro": {
       "etiqueta": "Filtrar la bitácora",
@@ -1332,7 +1372,8 @@
       "origenes": "Orígenes más frecuentes",
       "origenValor_one": "{{count}} acción",
       "origenValor_other": "{{count}} acciones",
-      "alcance": "Alcance"
+      "alcance": "Alcance",
+      "filtrarIp": "Filtrar por la IP {{ip}} en el servidor"
     },
     "categorias": {
       "acceso": "Acceso y credenciales",
@@ -1807,7 +1848,10 @@
       "cambios": "Cambios de ubicación y responsable",
       "sinResponsable": "Sin responsable registrado: los avisos de excursión crítica no tendrán destinatario.",
       "instaladoPor": "Instalado por",
-      "instaladorSinNombre": "Usuario {{id}}…"
+      "instaladorSinNombre": "Usuario {{id}}…",
+      "responsableInstalacion": "Responsable de la instalación",
+      "opcional": "(opcional)",
+      "responsableInstalacionAyuda": "Quien hizo la instalación física (p. ej. el técnico). Si lo dejas vacío, queda como responsable quien registra el cambio."
     },
     "configuracionTab": {
       "nodo": "Nodo",

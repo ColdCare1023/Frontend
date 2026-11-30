@@ -53,4 +53,43 @@ describe('useDispositivos — instalación', () => {
 
     expect(cuerpoDelPatch()).toEqual({ ubicacion: 'Estante 1', fecha_instalacion: '2026-08-01', observaciones: null })
   })
+  /**
+   * HU-51 esc. 2 (contrato compartido): `responsable_instalacion` es opcional.
+   * Solo se envía si se escribió (o para borrar uno registrado): un backend
+   * anterior rechaza con 422 cualquier campo que no conoce.
+   */
+  it('envía el responsable de la instalación escrito, sin espacios', async () => {
+    const { result } = await montar()
+
+    await act(async () => {
+      await result.current.actualizarInstalacion('FARM-01', 'Estante 1', '2026-08-01', undefined, '  Téc. Luis Rojas ')
+    })
+
+    expect(cuerpoDelPatch()).toEqual({
+      ubicacion: 'Estante 1',
+      fecha_instalacion: '2026-08-01',
+      observaciones: null,
+      responsable_instalacion: 'Téc. Luis Rojas',
+    })
+  })
+
+  it('con null borra el responsable registrado', async () => {
+    const { result } = await montar()
+
+    await act(async () => {
+      await result.current.actualizarInstalacion('FARM-01', 'Estante 1', '', '', null)
+    })
+
+    expect(cuerpoDelPatch()).toMatchObject({ responsable_instalacion: null })
+  })
+
+  it('sin responsable (o en blanco) no envía el campo', async () => {
+    const { result } = await montar()
+
+    await act(async () => {
+      await result.current.actualizarInstalacion('FARM-01', 'Estante 1', '', '', '   ')
+    })
+
+    expect(cuerpoDelPatch()).not.toHaveProperty('responsable_instalacion')
+  })
 })

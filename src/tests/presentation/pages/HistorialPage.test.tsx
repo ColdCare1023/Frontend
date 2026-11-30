@@ -437,3 +437,25 @@ describe('HistorialPage — HU-30 esc. 3: calibración vencida', () => {
     expect(grafica.opcion?.series?.some((s) => s.name === '__calibracion')).toBe(false)
   })
 })
+
+/** HU-31 esc. 4: integrado en el tablero, el panel de filtros también cambia el rango de la curva del monitoreo. */
+describe('HistorialPage integrada — rango de la curva del tablero (HU-31 esc. 4)', () => {
+  beforeEach(() => useHistorial.mockReset())
+
+  it('ofrece el rango de la curva con el valor del tablero y lo cambia', async () => {
+    const onCambiar = vi.fn()
+    useHistorial.mockReturnValue(estadoHook([lectura()]))
+    render(<HistorialPage integrada equipoId="FARM-01-CDL" rangoCurva={{ horas: 24, opciones: [1, 24, 168], onCambiar }} />)
+
+    const selector = screen.getByLabelText('Rango de la curva del monitoreo') as HTMLSelectElement
+    expect(selector.value).toBe('24')
+    expect([...selector.options].map((o) => o.textContent)).toEqual(['Última hora', 'Últimas 24 h', 'Últimos 7 días'])
+    await userEvent.setup().selectOptions(selector, '168')
+    expect(onCambiar).toHaveBeenCalledWith(168)
+  })
+
+  it('fuera del tablero (página Historial) no aparece', () => {
+    montar([lectura()])
+    expect(screen.queryByLabelText('Rango de la curva del monitoreo')).not.toBeInTheDocument()
+  })
+})
