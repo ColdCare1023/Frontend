@@ -1646,7 +1646,7 @@
     "sesionBrokerCerrada": "Se cerró la sesión anterior del equipo.",
     "sesionBrokerNoCerrada": "No se confirmó el cierre de la sesión anterior. Revísalo en la consola.",
     "sesionBrokerSinApi": "La sesión anterior se cerrará cuando el equipo se reconecte.",
-    "codigoInvalido": "Código no válido: usa solo letras, números, guion o guion bajo (máx. 50).",
+    "codigoInvalido": "Código no válido: letras, números, guion o guion bajo (máx. 50).",
     "mesesVigencia": "Vigencia del certificado (meses)",
     "mesesVigenciaAyuda": "Entre 1 y 60 meses.",
     "brokerPendiente": {
@@ -2773,7 +2773,7 @@
     },
     "vacio": {
       "titulo": "Sin estado del servicio",
-      "detalle": "El servidor respondió sin datos de estado. Vuelve a consultar en unos segundos."
+      "detalle": "El servidor respondió sin datos. Vuelve a consultar en unos segundos."
     },
     "general": {
       "etiqueta": "Estado general",
@@ -2798,7 +2798,7 @@
       "alDia": "Al día",
       "pendientes": "Pendientes",
       "migracionesPendientes": "Migraciones pendientes",
-      "pendientesAyuda": "La base no está en la última migración del código desplegado: el pre-deploy «alembic upgrade head» no se aplicó.",
+      "pendientesAyuda": "La base no está al día: el pre-deploy «alembic upgrade head» no se aplicó.",
       "sinDatoAyuda": "El servidor no informó la revisión aplicada ni la del código.",
       "revisionAplicada": "Revisión aplicada",
       "revisionCodigo": "Última del código desplegado"
@@ -2820,7 +2820,7 @@
         "sin_configurar": "Sin configurar",
         "error": "Con error"
       },
-      "brokerApiErrorAyuda": "La verificación de la API del broker al arrancar falló: degrada el estado del servicio."
+      "brokerApiErrorAyuda": "La verificación de la API del broker al arrancar falló. Degrada el servicio."
     },
     "arranque": {
       "titulo": "Arranque",
@@ -2833,7 +2833,7 @@
       "variosConsumidores": "Varios consumidores",
       "ok": "Arrancó con {{lanzador}} y 1 worker: un solo consumidor MQTT.",
       "ayudaSinBloque": "El servidor no informa con qué comando arrancó.",
-      "ayudaSinLanzador": "El proceso no arrancó con {{lanzador}}: el comando de arranque configurado en la plataforma puede ser otro.",
+      "ayudaSinLanzador": "El proceso no arrancó con {{lanzador}}. Revisa el comando de arranque.",
       "ayudaOtroLanzador": "El proceso arrancó con «{{actual}}», no con {{lanzador}}.",
       "ayudaWorkers": "Con {{n}} workers habría {{n}} consumidores MQTT procesando la misma telemetría.",
       "ayudaSinWorkers": "El servidor no informó cuántos procesos (workers) tiene."

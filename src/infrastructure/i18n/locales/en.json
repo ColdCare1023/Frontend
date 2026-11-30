@@ -1646,7 +1646,7 @@
     "sesionBrokerCerrada": "The device's previous session was closed.",
     "sesionBrokerNoCerrada": "Closing the previous session was not confirmed. Check it in the console.",
     "sesionBrokerSinApi": "The previous session will close when the device reconnects.",
-    "codigoInvalido": "Invalid code: use only letters, numbers, hyphen or underscore (max. 50).",
+    "codigoInvalido": "Invalid code: letters, numbers, hyphen or underscore (max. 50).",
     "mesesVigencia": "Certificate validity (months)",
     "mesesVigenciaAyuda": "Between 1 and 60 months.",
     "brokerPendiente": {
@@ -2773,7 +2773,7 @@
     },
     "vacio": {
       "titulo": "No service status",
-      "detalle": "The server answered without status data. Check again in a few seconds."
+      "detalle": "The server replied without data. Try again in a few seconds."
     },
     "general": {
       "etiqueta": "Overall status",
@@ -2798,7 +2798,7 @@
       "alDia": "Up to date",
       "pendientes": "Pending",
       "migracionesPendientes": "Pending migrations",
-      "pendientesAyuda": "The database is not on the latest migration of the deployed code: the «alembic upgrade head» pre-deploy step did not run.",
+      "pendientesAyuda": "The database is behind: the pre-deploy «alembic upgrade head» did not run.",
       "sinDatoAyuda": "The server did not report the applied or code revision.",
       "revisionAplicada": "Applied revision",
       "revisionCodigo": "Latest in deployed code"
@@ -2820,7 +2820,7 @@
         "sin_configurar": "Not configured",
         "error": "Error"
       },
-      "brokerApiErrorAyuda": "The broker API check at startup failed: it degrades the service status."
+      "brokerApiErrorAyuda": "The broker API check at startup failed. It degrades the service."
     },
     "arranque": {
       "titulo": "Startup",
@@ -2833,7 +2833,7 @@
       "variosConsumidores": "Several consumers",
       "ok": "Started with {{lanzador}} and 1 worker: a single MQTT consumer.",
       "ayudaSinBloque": "The server does not report the command it started with.",
-      "ayudaSinLanzador": "The process did not start with {{lanzador}}: the start command configured on the platform may be a different one.",
+      "ayudaSinLanzador": "The process did not start with {{lanzador}}. Check the start command.",
       "ayudaOtroLanzador": "The process started with «{{actual}}», not with {{lanzador}}.",
       "ayudaWorkers": "With {{n}} workers there would be {{n}} MQTT consumers processing the same telemetry.",
       "ayudaSinWorkers": "The server did not report how many processes (workers) it has."
