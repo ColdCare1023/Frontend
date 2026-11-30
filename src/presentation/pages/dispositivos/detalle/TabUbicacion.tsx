@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useTranslation } from 'react-i18next'
 
 import type { Dispositivo } from '@/domain/entities/Dispositivo'
@@ -154,9 +155,9 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
         )}
       />
 
-      <Tarjeta id="ubicacion-cambios" titulo={t('dispositivos.ubicacionTab.cambios')} className="col-span-12">
+      <SeccionDetalle titulo={t('dispositivos.ubicacionTab.cambios')} className="col-span-12">
         <LineaTiempoCambios cambios={cambios} cargando={cargando} campos={CAMPOS_CAMBIOS} className="max-h-70 overflow-y-auto" />
-      </Tarjeta>
+      </SeccionDetalle>
     </div>
   )
 }

@@ -132,9 +132,9 @@ export function DetalleDispositivoPage() {
               <IconoEquipo estado={estado} className="size-4" />
               {estado === 'baja' ? guia(dispositivo, estado, t) : t(`dispositivos.estadoEquipo.${estado}`)}
             </p>
-            {estado !== 'normal' && estado !== 'baja' && (
+            {!['normal', 'baja', 'esperando', 'sin_datos'].includes(estado) || (estado === 'sin_datos' && dispositivo.ultimo_reporte_en) ? (
               <p className="mt-1 max-w-[68ch] text-body text-subtle">{guia(dispositivo, estado, t)}</p>
-            )}
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {MODO_DEMO && (

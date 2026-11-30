@@ -74,6 +74,8 @@ export const FilaDispositivo = memo(function FilaDispositivo({
   const textoEstado =
     vencida && ['normal', 'preventivo', 'critico'].includes(estado)
       ? t('dashboard.sinDatosRecientes')
+    : estado === 'baja' && dispositivo.dado_de_baja_en
+      ? t('dispositivos.lista.dadoDeBajaEl', { fecha: fechaCorta(dispositivo.dado_de_baja_en) })
     : estado === 'sin_datos' && dispositivo.ultimo_reporte_en
       ? t('dispositivos.estadoEquipo.sin_datos_desde', { hora: fechaHora(dispositivo.ultimo_reporte_en) })
       : t(`dispositivos.estadoEquipo.${estado}`)
@@ -122,7 +124,7 @@ export const FilaDispositivo = memo(function FilaDispositivo({
                 <Badge variant="critical">{t(`dispositivos.estadoOperativo.${dispositivo.estado_operativo}`)}</Badge>
               )}
               {/* Una sola insignia de seguridad, la más urgente; el resto vive en la pestaña Seguridad. */}
-              {dispositivo.rotacion_por_compromiso && estado !== 'retenida' ? (
+              {estado === 'retenida' ? null : dispositivo.rotacion_por_compromiso ? (
                 <Badge variant="critical" title={t('dispositivos.lecturasEnEsperaAyuda')}>{t('dispositivos.telemetriaRetenida')}</Badge>
               ) : dispositivo.posesion_pendiente ? (
                 <Badge variant="warn" title={t('dispositivos.posesionPendienteAyuda')}>{t('dispositivos.posesionPendiente')}</Badge>
@@ -146,10 +148,9 @@ export const FilaDispositivo = memo(function FilaDispositivo({
               </Badge>}
             </>
           ) : (
-            <span className="text-faint">
-              {dispositivo.dado_de_baja_en ? t('dispositivos.lista.dadoDeBajaEl', { fecha: fechaCorta(dispositivo.dado_de_baja_en) }) : null}
-              {dispositivo.motivo_baja && ` · ${t(`dispositivos.motivos.${dispositivo.motivo_baja}`, { defaultValue: dispositivo.motivo_baja })}`}
-            </span>
+            dispositivo.motivo_baja && (
+              <span className="text-faint">{t(`dispositivos.motivos.${dispositivo.motivo_baja}`, { defaultValue: dispositivo.motivo_baja })}</span>
+            )
           )}
         </div>
       </div>
@@ -157,7 +158,7 @@ export const FilaDispositivo = memo(function FilaDispositivo({
       {/* Lectura actual: valor, tendencia corta y Regla M */}
       <div className="min-w-0">
         {!dispositivo.activo ? (
-          <p className="text-meta text-faint">{t('dispositivos.lista.fueraDeServicio')}</p>
+          <p aria-hidden className="text-meta text-faint">—</p>
         ) : ultima && ultima.temperatura !== null ? (
           ampliada && !historica ? <LecturaFila ultima={ultima} temperatura={ultima.temperatura} estado={estado} tendencia={tendencia} /> : (
             <>

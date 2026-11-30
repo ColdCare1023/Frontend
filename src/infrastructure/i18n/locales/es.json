@@ -1710,7 +1710,6 @@
       "lecturaDe": "Lectura de las {{hora}}",
       "dadoDeBajaEl": "Dado de baja el {{fecha}}",
       "reemplazaA": "Reemplazo: {{id}}",
-      "fueraDeServicio": "Fuera de servicio",
       "filtro": {
         "todos": "Todos",
         "atencion": "Con atención",
@@ -1786,14 +1785,13 @@
       "noEncontradoTitulo": "No encontramos el equipo {{id}}",
       "noEncontradoDetalle": "Revisa el código o vuelve a la lista de equipos.",
       "volverLista": "Volver a equipos",
-      "fueraDeServicio": "Equipo fuera de servicio: se muestra su último dato.",
       "guia": {
         "normal": "Temperatura dentro de 2⁠–⁠8 °C · reporta cada {{s}} s",
-        "sin_datos": "Sin datos desde {{hora}} · {{n}} lecturas guardadas en el equipo",
-        "sin_conexion": "Sin conexión desde {{hora}}",
-        "retenida": "Lecturas en espera: confirma en la consola y espera al equipo.",
+        "sin_datos": "Desde {{hora}} · {{n}} lecturas guardadas en el equipo",
+        "sin_conexion": "Desde {{hora}}",
+        "retenida": "Confirma en la consola y espera al equipo.",
         "falla_sensor": "Revisa el sensor {{sensor}}.",
-        "critico": "Fuera de 2⁠–⁠8 °C. Revisa la alerta.",
+        "critico": "Revisa la alerta pendiente.",
         "preventivo": "Cerca del límite de 2⁠–⁠8 °C.",
         "esperando": "Esperando la primera lectura.",
         "baja": "Dado de baja el {{fecha}}."
@@ -1901,7 +1899,8 @@
       "bajaFila": "Dar de baja el equipo",
       "bajaFilaDetalle": "Las lecturas pasadas se conservan.",
       "bajaBoton": "Dar de baja…",
-      "yaDadoDeBaja": "Dado de baja el {{fecha}} · {{motivo}}"
+      "yaDadoDeBaja": "Dado de baja el {{fecha}} · {{motivo}}",
+      "revocarFilaDetalle": "El equipo deja de enviar lecturas."
     },
     "registro": {
       "paso": "Paso {{n}} de 2",

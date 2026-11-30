@@ -23,7 +23,7 @@ import { ActividadReciente } from '../ActividadReciente'
 import { eventosRecientes } from '../actividad'
 import { Dato, Tarjeta } from '../compartido'
 import { useActividad } from '../contextoFlota'
-import { TEXTO_EQUIPO, tonoDeEstado, type EstadoVisual, type LecturaBreve } from '../estadoEquipo'
+import { tonoDeEstado, type EstadoVisual, type LecturaBreve } from '../estadoEquipo'
 import { AnilloBuffer } from '../lista/RailContexto'
 
 const DIA_MS = 86_400_000
@@ -89,15 +89,10 @@ export function TabMonitoreo({ dispositivo, estado, ultima }: { dispositivo: Dis
   return (
     <div className="grid grid-cols-12 gap-3 xl:gap-4">
       <section aria-labelledby="monitoreo-foco" className="superficie col-span-12 flex flex-col p-4 xl:p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="monitoreo-foco" className="text-title text-foreground">
-            {t(historica ? 'lectura.ultimaTemperatura' : 'dispositivos.monitoreo.temperaturaInterna')}
-          </h2>
-          {vencida && estado === 'normal'
-            ? <span className="text-meta font-medium text-muted">{t('dashboard.sinDatosRecientes')}</span>
-            : <span className={cn('text-meta font-medium', TEXTO_EQUIPO[estado])}>{t(`dispositivos.estadoEquipo.${estado}`)}</span>}
-        </div>
-        {!dispositivo.activo && <p className="mt-2 text-meta text-muted">{t('dispositivos.detalle.fueraDeServicio')}</p>}
+        {/* El estado ya va en el encabezado del equipo: aquí solo la temperatura. */}
+        <h2 id="monitoreo-foco" className="text-title text-foreground">
+          {t(historica ? 'lectura.ultimaTemperatura' : 'dispositivos.monitoreo.temperaturaInterna')}
+        </h2>
         {actual === null ? (
           <p className="mt-3 text-body text-muted">{t('dispositivos.estadoEquipo.esperando')}</p>
         ) : (

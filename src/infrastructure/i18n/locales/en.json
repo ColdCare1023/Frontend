@@ -1710,7 +1710,6 @@
       "lecturaDe": "Reading at {{hora}}",
       "dadoDeBajaEl": "Decommissioned on {{fecha}}",
       "reemplazaA": "Replacement: {{id}}",
-      "fueraDeServicio": "Out of service",
       "filtro": {
         "todos": "All",
         "atencion": "Need attention",
@@ -1786,14 +1785,13 @@
       "noEncontradoTitulo": "We couldn't find device {{id}}",
       "noEncontradoDetalle": "Check the code or go back to the device list.",
       "volverLista": "Back to devices",
-      "fueraDeServicio": "Device out of service: showing its last data.",
       "guia": {
         "normal": "Temperature within 2⁠–⁠8 °C · reports every {{s}} s",
-        "sin_datos": "No data since {{hora}} · {{n}} readings stored on the device",
-        "sin_conexion": "Offline since {{hora}}",
-        "retenida": "Readings on hold: confirm in the console and wait for the device.",
+        "sin_datos": "Since {{hora}} · {{n}} readings stored on the device",
+        "sin_conexion": "Since {{hora}}",
+        "retenida": "Confirm in the console and wait for the device.",
         "falla_sensor": "Check the {{sensor}} sensor.",
-        "critico": "Outside 2⁠–⁠8 °C. Check the alert.",
+        "critico": "Check the pending alert.",
         "preventivo": "Close to the 2⁠–⁠8 °C limit.",
         "esperando": "Waiting for the first reading.",
         "baja": "Decommissioned on {{fecha}}."
@@ -1901,7 +1899,8 @@
       "bajaFila": "Decommission the device",
       "bajaFilaDetalle": "Past readings are kept.",
       "bajaBoton": "Decommission…",
-      "yaDadoDeBaja": "Decommissioned on {{fecha}} · {{motivo}}"
+      "yaDadoDeBaja": "Decommissioned on {{fecha}} · {{motivo}}",
+      "revocarFilaDetalle": "The device stops sending readings."
     },
     "registro": {
       "paso": "Step {{n}} of 2",

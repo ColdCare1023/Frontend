@@ -36,10 +36,11 @@ export function TabSeguridad({ dispositivo }: { dispositivo: Dispositivo }) {
           </p>
         )}
         <div className="space-y-2">
-          {dispositivo.rotacion_por_compromiso && (
+          {dispositivo.posesion_pendiente ? (
+            <AvisoPosesion dispositivo={dispositivo} enEspera={Boolean(dispositivo.rotacion_por_compromiso)} />
+          ) : dispositivo.rotacion_por_compromiso ? (
             <Aviso tono="critical" ayuda={t('dispositivos.lecturasEnEsperaAyuda')}>{t('dispositivos.telemetriaRetenida')}</Aviso>
-          )}
-          {dispositivo.posesion_pendiente && <AvisoPosesion dispositivo={dispositivo} />}
+          ) : null}
         </div>
         <RotarCredencial dispositivo={dispositivo} />
       </Tarjeta>
@@ -51,7 +52,8 @@ export function TabSeguridad({ dispositivo }: { dispositivo: Dispositivo }) {
   )
 }
 
-function AvisoPosesion({ dispositivo }: { dispositivo: Dispositivo }) {
+/** Con las lecturas en espera, un solo aviso: qué pasa y qué falta, con su acción. */
+function AvisoPosesion({ dispositivo, enEspera }: { dispositivo: Dispositivo; enEspera: boolean }) {
   const { t } = useTranslation()
   const { reenviarDesafio } = useFlota()
   const [enviando, setEnviando] = useState(false)
@@ -68,10 +70,10 @@ function AvisoPosesion({ dispositivo }: { dispositivo: Dispositivo }) {
 
   return (
     <Aviso
-      tono="warn"
+      tono={enEspera ? 'critical' : 'warn'}
       ayuda={
         <>
-          <p>{t('dispositivos.posesionPendienteAyuda')}</p>
+          <p>{enEspera ? t('dispositivos.posesionPendiente') : t('dispositivos.posesionPendienteAyuda')}</p>
           <Button
             variant="secondary"
             size="sm"
@@ -86,7 +88,7 @@ function AvisoPosesion({ dispositivo }: { dispositivo: Dispositivo }) {
         </>
       }
     >
-      {t('dispositivos.posesionPendiente')}
+      {enEspera ? t('dispositivos.telemetriaRetenida') : t('dispositivos.posesionPendiente')}
     </Aviso>
   )
 }
@@ -222,7 +224,7 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
           >
             {t(`dispositivos.brokerPendiente.${dispositivo.broker_pendiente}`, { defaultValue: t('dispositivos.brokerPendienteOtra', { operacion: dispositivo.broker_pendiente }) })}
             {/* HU-44 esc. 3: el motivo distingue la operación manual de un fallo de la API del broker. */}
-            {dispositivo.broker_pendiente_motivo && (
+            {dispositivo.broker_pendiente_motivo && dispositivo.broker_pendiente_motivo !== 'modo_manual' && (
               <span className="block text-meta text-muted">
                 {t(`dispositivos.brokerPendienteMotivo.${dispositivo.broker_pendiente_motivo}`, { defaultValue: dispositivo.broker_pendiente_motivo })}
               </span>
