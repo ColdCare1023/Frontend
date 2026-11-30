@@ -19,7 +19,9 @@ export function leerPreferenciaSidebar(): boolean | null {
 
 /**
  * Colapsado al arrancar: solo si la persona lo eligió. Por defecto el riel
- * va expandido en todo escritorio: los íconos solos no se entienden.
+ * va expandido en todo escritorio (antes compacto en 1024–1279, DIRECTION §7):
+ * los íconos solos no se entienden. A 1024 px quedan ~784 px de contenido;
+ * verificado sin scroll horizontal en todas las rutas (e2e full-role-matrix).
  */
 export function leerColapsado(): boolean {
   return leerPreferenciaSidebar() ?? false
