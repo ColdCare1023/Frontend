@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, CircleCheck, Hourglass, KeyRound, Link2, ShieldAlert, Thermometer, type LucideIcon } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import type { IncidenteOperativo } from '@/domain/entities/Dispositivo'
@@ -12,16 +12,6 @@ import { Detalles } from '../../components/ui/detalles'
 import { Esqueleto } from '../../components/ui/esqueleto'
 import { formatearCifra } from '../../components/ui/formato-cifra'
 import { ordenarIncidentes } from './logica'
-
-type Tipo = IncidenteOperativo['tipo']
-
-const ICONO_TIPO: Record<Tipo, LucideIcon> = {
-  sin_datos: Hourglass,
-  monitoreo_suspendido: KeyRound,
-  excursion_no_verificada: ShieldAlert,
-  sensor_fault: Thermometer,
-  colision_clave: Link2,
-}
 
 const VISIBLES = 5
 
@@ -103,8 +93,7 @@ export function IncidentesOperativos({
           </Button>
         </div>
       ) : ordenados.length === 0 ? (
-        <p className="flex items-center gap-2 px-4 py-3 text-body text-muted">
-          <CircleCheck aria-hidden className="size-4 shrink-0 text-success-600" />
+        <p className="px-4 py-3 text-body text-muted">
           {t('alertas.rail.incidentesVacio')}
         </p>
       ) : (
@@ -112,18 +101,17 @@ export function IncidentesOperativos({
           <ul className="divide-y divide-border">
             {visibles.map((incidente, indice) => {
               const tipo = incidente.tipo ?? 'sin_datos'
-              const Icono = ICONO_TIPO[tipo] ?? Hourglass
               const activo = incidente.estado === 'activo'
+              const nombre = equipos.find((equipo) => equipo.id === incidente.device_id)?.nombre
               return (
                 <li key={incidente.id} {...propsFilaNueva(incidente.id, nuevos, indice)}>
                   <details className="group">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-2.5 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                      <Icono aria-hidden className="size-4 shrink-0 text-muted" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-body font-medium text-foreground">{t(`alertas.incidenteTipo.${tipo}`)}</span>
                         <span className="block text-meta text-muted">
-                          {equipos.find((equipo) => equipo.id === incidente.device_id)?.nombre || incidente.device_id}
-                          {activo && <> · {t('alertas.incidenteActivoDesde', { hace: haceCuanto(incidente.detectado_en, ahora) })}</>}
+                          {nombre || incidente.device_id}
+                          {activo && <> · {t('alertas.incidenteDesde', { hace: haceCuanto(incidente.detectado_en, ahora) })}</>}
                           {tipo === 'excursion_no_verificada' && incidente.detalle?.temperatura_interna != null && (
                             <> · {t('alertas.incidenteTemperatura', { temperatura: formatearCifra(incidente.detalle.temperatura_interna) })}</>
                           )}
@@ -132,8 +120,9 @@ export function IncidentesOperativos({
                       <InsigniaIncidente incidente={incidente} />
                       <ChevronDown aria-hidden className="size-4 shrink-0 text-muted group-open:rotate-180" />
                     </summary>
-                    <div className="space-y-1 border-t border-border bg-surface-sunken px-4 py-3 text-meta text-muted sm:pl-11">
-                      <p className="codigo">{incidente.device_id}</p>
+                    <div className="space-y-1 border-t border-border bg-surface-sunken px-4 py-3 text-meta text-muted">
+                      {/* El código solo si el resumen mostró el nombre: no se repite. */}
+                      {nombre && <p className="codigo">{incidente.device_id}</p>}
                       <p>{tipo === 'sin_datos'
                         ? t('alertas.incidenteDetectado', { fecha: fechaHora(incidente.detectado_en), segundos: incidente.umbral_silencio_segundos })
                         : t('alertas.incidenteAbierto', { fecha: fechaHora(incidente.detectado_en) })}</p>

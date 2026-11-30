@@ -68,7 +68,7 @@ function montar({
   return incidentes
 }
 
-const tarjeta = () => screen.getByRole('region', { name: 'Incidentes operativos' })
+const tarjeta = () => screen.getByRole('region', { name: 'Incidentes de equipos' })
 
 describe('Rail de Alertas (HU-54, cinta 24 h, atendidas recientes)', () => {
   beforeEach(() => {
@@ -78,7 +78,7 @@ describe('Rail de Alertas (HU-54, cinta 24 h, atendidas recientes)', () => {
     })
   })
 
-  it('incidentes: activos primero, con icono y texto por tipo', () => {
+  it('incidentes: activos primero, con el texto de cada tipo', () => {
     montar({
       incidentes: {
         incidentes: [
@@ -94,7 +94,7 @@ describe('Rail de Alertas (HU-54, cinta 24 h, atendidas recientes)', () => {
     const items = within(tarjeta()).getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('FARM-02-CDL')
     expect(items[0]).toHaveTextContent('Sin datos')
-    expect(items[1]).toHaveTextContent('Monitoreo suspendido por rotación')
+    expect(items[1]).toHaveTextContent('Monitoreo pausado (cambio de clave)')
     expect(within(tarjeta()).getByText('1 activo')).toBeInTheDocument()
   })
 
@@ -109,14 +109,14 @@ describe('Rail de Alertas (HU-54, cinta 24 h, atendidas recientes)', () => {
   it('error de incidentes ofrece reintentar', async () => {
     const consulta = montar({ incidentes: { incidentes: [], cargando: false, errorCarga: true, consultar: vi.fn() } })
 
-    expect(within(tarjeta()).getByText(/no pudimos cargar los incidentes/i)).toBeInTheDocument()
+    expect(within(tarjeta()).getByText(/no se pudieron cargar los incidentes/i)).toBeInTheDocument()
     await userEvent.setup().click(within(tarjeta()).getByRole('button', { name: 'Volver a intentar' }))
     expect(consulta.consultar).toHaveBeenCalled()
   })
 
   it('la tarjeta de incidentes se muestra vacía con su texto', () => {
     montar()
-    expect(within(tarjeta()).getByText('Sin incidentes operativos recientes.')).toBeInTheDocument()
+    expect(within(tarjeta()).getByText('Sin incidentes recientes.')).toBeInTheDocument()
   })
 
   it('atendidas recientemente aparece con pocas filas y desaparece con 5 o más', () => {

@@ -156,7 +156,7 @@ describe('AlertasPage — HU-28: rectificación trazable', () => {
     await usuario.type(within(dialogo).getByLabelText(/motivo de la rectificación/i), 'Motivo suficientemente largo.')
     const guardar = within(dialogo).getByRole('button', { name: /guardar rectificación/i })
     expect(guardar).toHaveAttribute('aria-disabled', 'true')
-    expect(guardar).toHaveAccessibleDescription(/rectificación sin cambios no se registra/i)
+    expect(guardar).toHaveAccessibleDescription(/cambia algún campo para rectificar/i)
     await usuario.click(guardar)
     expect(rectificar).not.toHaveBeenCalled()
   })

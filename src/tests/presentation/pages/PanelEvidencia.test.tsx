@@ -50,7 +50,7 @@ function estadoRotulado(): string | null {
 describe('PanelEvidencia (HU-47)', () => {
   it('con datos reales de un modelo experimental lo rotula como no aprobado, sin «Ejemplo simulado»', () => {
     montar(aEvidencia(api()))
-    expect(screen.getByText('Modelo experimental (no aprobado).')).toBeInTheDocument()
+    expect(screen.getByText('Modelo en prueba (no aprobado).')).toBeInTheDocument()
     expect(screen.queryByText(/Ejemplo simulado/)).not.toBeInTheDocument()
     expect(screen.queryByText('Probabilidades ilustrativas')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Probabilidades del modelo' })).toBeInTheDocument()
@@ -67,7 +67,7 @@ describe('PanelEvidencia (HU-47)', () => {
   it('con una versión aprobada responde «Sí» y no rotula experimental', () => {
     montar(aEvidencia(api({ ia_experimental: false, version_era_activa_y_aprobada_en_ese_momento: true, version_activa_en_ese_momento: '4.0.0-binario' })))
     expect(screen.getByTestId('version-aprobada-al-clasificar')).toHaveTextContent('Sí')
-    expect(screen.queryByText('Modelo experimental (no aprobado).')).not.toBeInTheDocument()
+    expect(screen.queryByText('Modelo en prueba (no aprobado).')).not.toBeInTheDocument()
   })
 
   it('inferencia del preventivo activo y aprobado (backend con registro): «Sí» y política «Versión aprobada»', () => {
@@ -88,7 +88,7 @@ describe('PanelEvidencia (HU-47)', () => {
     expect(screen.getByTestId('version-aprobada-al-clasificar')).toHaveTextContent(/^Sí$/)
     expect(screen.getByText('Versión aprobada')).toBeInTheDocument()
     expect(screen.getByText('30 min')).toBeInTheDocument()
-    expect(screen.queryByText('Modelo experimental (no aprobado).')).not.toBeInTheDocument()
+    expect(screen.queryByText('Modelo en prueba (no aprobado).')).not.toBeInTheDocument()
   })
 
   it('sin inferencia del modelo no afirma ni niega la aprobación', () => {
@@ -100,7 +100,7 @@ describe('PanelEvidencia (HU-47)', () => {
     montar({ ...aEvidencia(api()), datos_simulados: true })
     expect(screen.getByText(/Ejemplo simulado/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Probabilidades ilustrativas' })).toBeInTheDocument()
-    expect(screen.queryByText('Modelo experimental (no aprobado).')).not.toBeInTheDocument()
+    expect(screen.queryByText('Modelo en prueba (no aprobado).')).not.toBeInTheDocument()
   })
 })
 

@@ -230,7 +230,7 @@ describe('HistorialPage — rediseño P6 (registros)', () => {
     expect(cabeceras[0]).toHaveTextContent(/mín 4[.,]5 · máx 6[.,]1/)
   })
 
-  it('el detalle de fila muestra ambiente, humedad, conexión y calidad de hora', async () => {
+  it('el detalle de fila muestra ambiente, humedad y conexión, con la calidad de hora en los datos técnicos', async () => {
     montar([lectura({ time_quality: 'backfilled' })])
     const boton = screen.getByRole('button', { name: /ver detalle de la lectura/i })
     expect(boton).toHaveAttribute('aria-expanded', 'false')
@@ -240,8 +240,13 @@ describe('HistorialPage — rediseño P6 (registros)', () => {
     expect(detalle).toHaveTextContent(/temp\. ambiente/i)
     expect(detalle).toHaveTextContent(/humedad/i)
     expect(detalle).toHaveTextContent(/conexión/i)
-    expect(detalle).toHaveTextContent(/recuperada del buffer/i)
-    expect(screen.getByRole('button', { name: /ver origen del riesgo/i })).toBeEnabled()
+    // Lo técnico queda plegado, a un clic, sin desaparecer.
+    const tecnicos = within(detalle).getByRole('button', { name: 'Datos técnicos' })
+    expect(tecnicos).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(tecnicos)
+    expect(tecnicos).toHaveAttribute('aria-expanded', 'true')
+    expect(detalle).toHaveTextContent(/enviada con retraso/i)
+    expect(screen.getByRole('button', { name: /por qué este riesgo/i })).toBeEnabled()
   })
 
   it('solo una fila expandida a la vez y Escape la cierra', async () => {
@@ -264,7 +269,7 @@ describe('HistorialPage — rediseño P6 (registros)', () => {
     const tira = within(detalle).getByRole('region')
     expect(tira).toHaveTextContent(/lecturas\s*2/i)
     expect(tira).toHaveTextContent(/en rango/i)
-    expect(tira).toHaveTextContent(/excursiones\s*0/i)
+    expect(tira).toHaveTextContent(/fuera de rango\s*0/i)
   })
 
   it('oculta la columna Equipo cuando hay un solo equipo', () => {
@@ -295,7 +300,7 @@ describe('HistorialPage — rediseño P6 (registros)', () => {
 
   it('el estado vacío dice qué periodo se consultó', () => {
     montar([])
-    expect(screen.getByText(/periodo consultado: últimas 24 h/i)).toBeInTheDocument()
+    expect(screen.getByText(/periodo: últimas 24 h/i)).toBeInTheDocument()
   })
 })
 
@@ -350,7 +355,7 @@ describe('HistorialPage — HU-36: periodo completo, tabla paginada en el servid
 
   it('declara las lecturas que cuenta pero no dibuja (sin hora o manuales)', () => {
     montar([lectura()], vi.fn(), { series: serieDe([lectura()], { lecturas_sin_hora: 2, lecturas_manuales: 1 }) })
-    expect(screen.getByText(/2 lecturas sin hora de captura/i)).toBeInTheDocument()
+    expect(screen.getByText(/2 lecturas sin hora no aparecen en la curva/i)).toBeInTheDocument()
     expect(screen.getByText(/1 lectura manual/i)).toBeInTheDocument()
   })
 
@@ -377,18 +382,18 @@ describe('HistorialPage — HU-47/HU-18: evidencia de la inferencia según el ro
     await userEvent.click(screen.getByRole('button', { name: /ver detalle de la lectura/i }))
   }
 
-  it.each(['farmaceutico', 'auditor', 'administrador'] as const)('%s ve «Ver origen del riesgo»', async (rol) => {
+  it.each(['farmaceutico', 'auditor', 'administrador'] as const)('%s ve «¿Por qué este riesgo?»', async (rol) => {
     sesion(rol)
     montar([lectura()])
     await abrirDetalle()
-    expect(screen.getByRole('button', { name: /ver origen del riesgo/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /por qué este riesgo/i })).toBeEnabled()
   })
 
   it('el técnico no recibe el botón (el backend le respondería 403)', async () => {
     sesion('tecnico')
     montar([lectura()])
     await abrirDetalle()
-    expect(screen.queryByRole('button', { name: /ver origen del riesgo/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /por qué este riesgo/i })).not.toBeInTheDocument()
     // El resto del detalle sigue disponible.
     expect(screen.getByText('Hora del equipo')).toBeInTheDocument()
   })
@@ -410,7 +415,7 @@ describe('HistorialPage — HU-30 esc. 3: calibración vencida', () => {
     ])
 
     const aviso = screen.getByRole('note', { name: 'Calibración vencida' })
-    expect(aviso).toHaveTextContent(/FARM-01-CDL: la calibración del sensor venció el 20\/7\/2026/)
+    expect(aviso).toHaveTextContent(/FARM-01-CDL: calibración vencida desde el 20\/7\/2026/)
     // Solo la lectura capturada después del vencimiento lleva la marca.
     expect(screen.getAllByRole('img', { name: 'Capturada con la calibración vencida' })).toHaveLength(1)
 

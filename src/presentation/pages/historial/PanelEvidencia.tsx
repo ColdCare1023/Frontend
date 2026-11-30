@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { FlaskConical, Thermometer } from 'lucide-react'
 
 import type { EvidenciaInferencia, PrediccionPreventivaEvidencia } from '@/application/hooks/useEvidenciaInferencia'
 import { estadoRiesgoDe, type LecturaTermica } from '@/domain/entities/LecturaTermica'
@@ -9,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { BotonCopiar, Dato } from '../../components/registros/piezas'
 import { RiskBadge } from '../../components/RiskBadge'
 import { Button } from '../../components/ui/button'
+import { Detalles } from '../../components/ui/detalles'
 import {
   SidePanel,
   SidePanelBody,
@@ -26,8 +26,10 @@ const COLOR_CLASE: Record<string, string> = {
 }
 
 /**
- * «Cómo se obtuvo este riesgo» (HU-47): panel lateral de 480 px con todos
- * los campos de la evidencia. Abrirlo es la acción de la fila.
+ * «Por qué este riesgo» (HU-47): panel lateral de 480 px. Arriba, en
+ * palabras simples, el riesgo mostrado, la sugerencia del modelo y la regla
+ * de 2–8 °C; todos los campos técnicos de la evidencia siguen a un clic, en
+ * «Detalles del modelo» (para el auditor y el químico farmacéutico).
  */
 export function PanelEvidencia({
   lectura,
@@ -51,13 +53,6 @@ export function PanelEvidencia({
           <SidePanelDescription className="codigo">
             {lectura ? `${lectura.device_id} · ${fechaHora(lectura.timestamp)}` : ''}
           </SidePanelDescription>
-          {lectura?.id && (
-            <p className="mt-2 flex items-center gap-1 text-meta text-muted">
-              <span>{t('historial.idLectura')}:</span>
-              <span className="codigo min-w-0 truncate text-subtle">{lectura.id}</span>
-              <BotonCopiar valor={lectura.id} campo={t('historial.idLectura')} />
-            </p>
-          )}
         </SidePanelHeader>
         <SidePanelBody>
           {cargando ? (
@@ -97,8 +92,7 @@ export function PanelEvidencia({
                       )}
                     </Dato>
                   </dl>
-                  <p className="mt-3 flex items-center gap-1.5 text-meta text-muted">
-                    <Thermometer aria-hidden className="size-3.5 shrink-0" />
+                  <p className="mt-3 text-meta text-muted">
                     {t('historial.reglaDeterminista')}:{' '}
                     {evidencia.excursion_confirmada ? t('dashboard.excursionConfirmada') : t('historial.sinExcursion')}
                   </p>
@@ -111,107 +105,114 @@ export function PanelEvidencia({
                   </p>
                 ) : (
                   evidencia.ia_experimental && (
-                    <p className="flex items-start gap-2 rounded-(--radius-field) bg-warning-100 px-3 py-2 text-meta text-warning-700">
-                      <FlaskConical aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                      <span>
-                        <strong className="font-semibold">{t('historial.modeloExperimental')}</strong> {t('historial.modeloExperimentalAyuda')}
-                      </span>
+                    <p className="rounded-(--radius-field) bg-warning-100 px-3 py-2 text-meta text-warning-700">
+                      <strong className="font-semibold">{t('historial.modeloExperimental')}</strong> {t('historial.modeloExperimentalAyuda')}
                     </p>
                   )
                 )}
-                {evidencia.probabilities && (
-                  <section>
-                    <h3 className="mb-2 text-body font-semibold text-foreground">
-                      {t(evidencia.datos_simulados ? 'historial.probabilidadesEjemplo' : 'historial.probabilidadesModelo')}
-                    </h3>
-                    {/* HU-18 esc. 1 / HU-47 esc. 1: se muestran las dos clases y,
-                        si el modelo no las declara calibradas, se dice. */}
-                    {evidencia.probabilities_calibrated === false && (
-                      <p data-testid="probabilidades-sin-calibrar" className="mb-2 text-meta text-muted">
-                        {t('historial.probabilidadesSinCalibrar')}
+                <Detalles titulo={t('historial.detalle.tecnicosModelo')}>
+                  <div className="space-y-5">
+                    {lectura?.id && (
+                      <p className="flex items-center gap-1 text-meta text-muted">
+                        <span>{t('historial.idLectura')}:</span>
+                        <span className="codigo min-w-0 truncate text-subtle">{lectura.id}</span>
+                        <BotonCopiar valor={lectura.id} campo={t('historial.idLectura')} />
                       </p>
                     )}
-                    <div className="space-y-2.5">
-                      {Object.entries(evidencia.probabilities).map(([clase, probabilidad]) => (
-                        <div key={clase} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-meta">
-                          <span className="text-subtle">{t(`riesgo.${clase}`)}</span>
-                          <span className="nums font-semibold text-foreground">{(probabilidad * 100).toFixed(1)} %</span>
-                          <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
-                            <div
-                              className={cn('h-full w-full origin-left rounded-full', COLOR_CLASE[clase] ?? 'bg-primary')}
-                              style={{ transform: `scaleX(${Math.min(1, Math.max(0, probabilidad))})` }}
-                            />
-                          </div>
+                    {evidencia.probabilities && (
+                      <section>
+                        <h3 className="mb-2 text-body font-semibold text-foreground">
+                          {t(evidencia.datos_simulados ? 'historial.probabilidadesEjemplo' : 'historial.probabilidadesModelo')}
+                        </h3>
+                        {/* HU-18 esc. 1 / HU-47 esc. 1: se muestran las dos clases y,
+                            si el modelo no las declara calibradas, se dice. */}
+                        {evidencia.probabilities_calibrated === false && (
+                          <p data-testid="probabilidades-sin-calibrar" className="mb-2 text-meta text-muted">
+                            {t('historial.probabilidadesSinCalibrar')}
+                          </p>
+                        )}
+                        <div className="space-y-2.5">
+                          {Object.entries(evidencia.probabilities).map(([clase, probabilidad]) => (
+                            <div key={clase} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-meta">
+                              <span className="text-subtle">{t(`riesgo.${clase}`)}</span>
+                              <span className="nums font-semibold text-foreground">{(probabilidad * 100).toFixed(1)} %</span>
+                              <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
+                                <div
+                                  className={cn('h-full w-full origin-left rounded-full', COLOR_CLASE[clase] ?? 'bg-primary')}
+                                  style={{ transform: `scaleX(${Math.min(1, Math.max(0, probabilidad))})` }}
+                                />
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
-                <section>
-                  <h3 className="mb-2 text-body font-semibold text-foreground">
-                    {t(evidencia.datos_simulados ? 'historial.variablesEntrada' : 'historial.variablesEntradaModelo')}
-                  </h3>
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-                    {Object.entries(evidencia.feature_vector).map(([nombre, valor]) => (
-                      <Dato key={nombre} etiqueta={t(`metricasIA.variables.${nombre}`, { defaultValue: nombre.replaceAll('_', ' ') })} className="nums text-meta font-medium">
-                        {valor == null ? '—' : typeof valor === 'boolean' ? (valor ? t('comunes.si') : t('comunes.no')) : valor}
-                      </Dato>
-                    ))}
-                  </dl>
-                </section>
-                <section>
-                  <h3 className="mb-2 text-body font-semibold text-foreground">{t('historial.versionModelo')}</h3>
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-                    <Dato etiqueta={t('historial.versionModelo')} className="nums">{evidencia.model_version ?? '—'}</Dato>
-                    <Dato etiqueta={t('historial.estadoInferencia')}>
-                      {evidencia.inference_status ? t(`historial.inferencia.${evidencia.inference_status}`) : '—'}
-                    </Dato>
-                    <Dato etiqueta={t('historial.fechaInferencia')} className="nums">
-                      {evidencia.inference_at ? fechaHora(evidencia.inference_at) : '—'}
-                    </Dato>
-                    {/* HU-18 esc. 4: el legado que clasificó (con o sin versión
-                        registrada) no tiene H; se dice, en vez de un guion ambiguo.
-                        El guion queda solo cuando no hubo inferencia. Clase y
-                        versión no la prueban: el backend llena la clase con la
-                        regla y guarda la versión cargada aunque el modelo no se
-                        ejecute. Solo sin `estado_inferencia` (legado anterior al
-                        campo) se toman como indicio. */}
-                    <Dato etiqueta={t('historial.horizonteModelo')} className="nums">
-                      <span data-testid="horizonte-modelo">
-                        {evidencia.horizon_min != null
-                          ? `${evidencia.horizon_min} min`
-                          : evidencia.inference_status === 'completada' ||
-                              (evidencia.inference_status == null && (evidencia.model_version || evidencia.model_class))
-                            ? t('historial.sinHorizonte')
-                            : '—'}
-                      </span>
-                    </Dato>
-                    <Dato etiqueta={t('historial.esquemaCaracteristicas')} className="nums">
-                      {evidencia.feature_schema_version ?? '—'}
-                    </Dato>
-                    <Dato etiqueta={t('historial.politicaOperativa')}>
-                      {evidencia.operating_policy ? t(`historial.politica.${evidencia.operating_policy}`) : '—'}
-                    </Dato>
-                    {/* HU-47 esc. 2: cruce con el versionado operativo (HU-46). */}
-                    <Dato etiqueta={t('historial.versionAprobadaAlClasificar')}>
-                      <span data-testid="version-aprobada-al-clasificar" className={cn(evidencia.version_activa_y_aprobada === false && 'font-medium text-warning-700')}>
-                        {evidencia.version_activa_y_aprobada == null
-                          ? t('historial.versionAprobadaSinDato')
-                          : evidencia.version_activa_y_aprobada
-                            ? t('comunes.si')
-                            : t('comunes.no')}
-                      </span>
-                      {evidencia.version_activa_y_aprobada === false && (
-                        <span className="block text-meta text-muted">
-                          {evidencia.version_activa_en_ese_momento
-                            ? t('historial.versionActivaEraOtra', { version: evidencia.version_activa_en_ese_momento })
-                            : t('historial.sinVersionActivaRegistrada')}
-                        </span>
-                      )}
-                    </Dato>
-                  </dl>
-                </section>
-                {evidencia.prediccion_preventiva && <BloquePrediccionPreventiva prediccion={evidencia.prediccion_preventiva} />}
+                      </section>
+                    )}
+                    <section>
+                      <h3 className="mb-2 text-body font-semibold text-foreground">
+                        {t(evidencia.datos_simulados ? 'historial.variablesEntrada' : 'historial.variablesEntradaModelo')}
+                      </h3>
+                      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+                        {Object.entries(evidencia.feature_vector).map(([nombre, valor]) => (
+                          <Dato key={nombre} etiqueta={t(`metricasIA.variables.${nombre}`, { defaultValue: nombre.replaceAll('_', ' ') })} className="nums text-meta font-medium">
+                            {valor == null ? '—' : typeof valor === 'boolean' ? (valor ? t('comunes.si') : t('comunes.no')) : valor}
+                          </Dato>
+                        ))}
+                      </dl>
+                    </section>
+                    <section>
+                      <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+                        <Dato etiqueta={t('historial.versionModelo')} className="nums">{evidencia.model_version ?? '—'}</Dato>
+                        <Dato etiqueta={t('historial.estadoInferencia')}>
+                          {evidencia.inference_status ? t(`historial.inferencia.${evidencia.inference_status}`) : '—'}
+                        </Dato>
+                        <Dato etiqueta={t('historial.fechaInferencia')} className="nums">
+                          {evidencia.inference_at ? fechaHora(evidencia.inference_at) : '—'}
+                        </Dato>
+                        {/* HU-18 esc. 4: el legado que clasificó (con o sin versión
+                            registrada) no tiene H; se dice, en vez de un guion ambiguo.
+                            El guion queda solo cuando no hubo inferencia. Clase y
+                            versión no la prueban: el backend llena la clase con la
+                            regla y guarda la versión cargada aunque el modelo no se
+                            ejecute. Solo sin `estado_inferencia` (legado anterior al
+                            campo) se toman como indicio. */}
+                        <Dato etiqueta={t('historial.horizonteModelo')} className="nums">
+                          <span data-testid="horizonte-modelo">
+                            {evidencia.horizon_min != null
+                              ? `${evidencia.horizon_min} min`
+                              : evidencia.inference_status === 'completada' ||
+                                  (evidencia.inference_status == null && (evidencia.model_version || evidencia.model_class))
+                                ? t('historial.sinHorizonte')
+                                : '—'}
+                          </span>
+                        </Dato>
+                        <Dato etiqueta={t('historial.esquemaCaracteristicas')} className="nums">
+                          {evidencia.feature_schema_version ?? '—'}
+                        </Dato>
+                        <Dato etiqueta={t('historial.politicaOperativa')}>
+                          {evidencia.operating_policy ? t(`historial.politica.${evidencia.operating_policy}`) : '—'}
+                        </Dato>
+                        {/* HU-47 esc. 2: cruce con el versionado operativo (HU-46). */}
+                        <Dato etiqueta={t('historial.versionAprobadaAlClasificar')}>
+                          <span data-testid="version-aprobada-al-clasificar" className={cn(evidencia.version_activa_y_aprobada === false && 'font-medium text-warning-700')}>
+                            {evidencia.version_activa_y_aprobada == null
+                              ? t('historial.versionAprobadaSinDato')
+                              : evidencia.version_activa_y_aprobada
+                                ? t('comunes.si')
+                                : t('comunes.no')}
+                          </span>
+                          {evidencia.version_activa_y_aprobada === false && (
+                            <span className="block text-meta text-muted">
+                              {evidencia.version_activa_en_ese_momento
+                                ? t('historial.versionActivaEraOtra', { version: evidencia.version_activa_en_ese_momento })
+                                : t('historial.sinVersionActivaRegistrada')}
+                            </span>
+                          )}
+                        </Dato>
+                      </dl>
+                    </section>
+                    {evidencia.prediccion_preventiva && <BloquePrediccionPreventiva prediccion={evidencia.prediccion_preventiva} />}
+                  </div>
+                </Detalles>
               </div>
             )
           )}

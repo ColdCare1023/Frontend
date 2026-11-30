@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { PencilLine, ShieldCheck } from 'lucide-react'
 
 import type { CambiosRectificacion, ResultadoRectificacion } from '@/application/hooks/useAlertas'
 import { useCambiosRemotosAlerta } from '@/application/hooks/useCambiosRemotosAlerta'
@@ -292,7 +291,6 @@ export function CronologiaAtencion({
                 )}
                 {puedeRectificar(accion) && aRectificar?.id !== accion.id && (
                   <Button size="sm" variant="ghost" className="mt-1 -ml-2" onClick={() => abrirRectificacion(accion)}>
-                    <PencilLine aria-hidden />
                     {t('alertas.rectificar')}
                   </Button>
                 )}
@@ -388,9 +386,8 @@ export function CronologiaAtencion({
         <Link
           to={enlaceVerificarCadena(alerta.device_id)}
           onClick={onSalir}
-          className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-(--radius-field) text-body font-medium text-primary-text underline decoration-primary/40 underline-offset-4 transition-colors duration-(--duration-micro) hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9"
+          className="mt-1 inline-flex min-h-11 items-center rounded-(--radius-field) text-body font-medium text-primary-text underline decoration-primary/40 underline-offset-4 transition-colors duration-(--duration-micro) hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9"
         >
-          <ShieldCheck aria-hidden className="size-4 shrink-0" />
           {t('alertas.verificarCadenaEquipo')}
         </Link>
       )}

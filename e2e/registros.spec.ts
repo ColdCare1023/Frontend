@@ -17,8 +17,8 @@ test('historial agrupa por día, expande una lectura y abre el origen del riesgo
   const boton = page.locator(`[id="${id}"]`)
   await boton.click()
   await expect(boton).toHaveAttribute('aria-expanded', 'true')
-  await page.getByRole('button', { name: 'Ver origen del riesgo' }).click()
-  await expect(page.getByRole('dialog', { name: 'Cómo se obtuvo este riesgo' })).toBeVisible()
+  await page.getByRole('button', { name: '¿Por qué este riesgo?' }).click()
+  await expect(page.getByRole('dialog', { name: 'Por qué este riesgo' })).toBeVisible()
 })
 
 test('auditoría: el auditor filtra por resultado en el servidor y expande una fila con IP y recurso', async ({ page }) => {

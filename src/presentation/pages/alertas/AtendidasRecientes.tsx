@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { CircleCheck, History } from 'lucide-react'
+import { History } from 'lucide-react'
 
 import type { AlertaTermica } from '@/domain/entities/AlertaTermica'
 import { fechaHora, fechaHoraCompacta, haceCuanto } from '@/lib/formato'
@@ -49,7 +49,6 @@ export function AtendidasRecientes({
           return (
             <li key={alerta.id} className="flex items-center justify-between gap-3 py-1.5 pr-2 pl-4">
               <p className="flex min-w-0 items-center gap-2 text-body">
-                <CircleCheck aria-hidden className="size-4 shrink-0 text-success-600" />
                 <span className="codigo truncate text-foreground">{alerta.device_id}</span>
                 <time className="nums text-meta text-faint" dateTime={alerta.created_at ?? undefined} title={fechaHora(alerta.created_at)}>
                   {fecha}

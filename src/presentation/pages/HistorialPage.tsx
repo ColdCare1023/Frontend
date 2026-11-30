@@ -2,7 +2,7 @@ import { useEtiquetasEquipo } from '../components/registros/useEtiquetasEquipo'
 import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarX2, CircleCheck, DoorClosed, DoorOpen, Droplets, FilterX, Hourglass, Info, OctagonAlert, Search, ThermometerSun, Timer, Wifi, WifiOff, Hash, Inbox, Brain } from 'lucide-react'
+import { CalendarX2, CircleCheck, Hourglass, OctagonAlert } from 'lucide-react'
 
 import { useCalibracionEquipos } from '@/application/hooks/useCalibracion'
 import { useHistorial, type FiltrosHistorial } from '@/application/hooks/useHistorial'
@@ -28,6 +28,7 @@ import { PageHeader } from '../components/PageHeader'
 import { Paginacion } from '../components/Paginacion'
 import { RiskBadge } from '../components/RiskBadge'
 import { BotonCopiar, BotonMasFiltros, ChipsFiltro, Dato, type Chip } from '../components/registros/piezas'
+import { Detalles } from '../components/ui/detalles'
 import { CeldaRegistro, EncabezadoRegistro, TablaRegistros } from '../components/registros/TablaRegistros'
 import { Button } from '../components/ui/button'
 import { DECIMALES_HUMEDAD, formatearCifra } from '../components/ui/formato-cifra'
@@ -275,9 +276,8 @@ export function HistorialPage({
         <div className="min-w-0">
           <Label htmlFor="f-device" className="text-meta text-muted">{t('historial.filtro.equipo')}</Label>
           <div className="flex gap-2">
-            <div className="relative min-w-0 flex-1">
-              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
-              <Input id="f-device" list="historial-equipos" className="h-9 pl-9 max-sm:h-11 pointer-coarse:h-11" value={filtros.device_id ?? ''} onChange={(e) => actualizarFiltro('device_id', e.target.value)} placeholder={t('historial.codigoEquipoEjemplo')} />
+            <div className="min-w-0 flex-1">
+              <Input id="f-device" list="historial-equipos" className="h-9 max-sm:h-11 pointer-coarse:h-11" value={filtros.device_id ?? ''} onChange={(e) => actualizarFiltro('device_id', e.target.value)} />
               <datalist id="historial-equipos">{equiposVistos.map((equipo) => <option key={equipo} value={equipo} label={nombresEquipo.get(equipo)} />)}</datalist>
             </div>
             <BotonMasFiltros
@@ -338,7 +338,6 @@ export function HistorialPage({
           <Button type="submit" size="sm">{t('historial.aplicar')}</Button>
           {hayFiltros && (
             <Button type="button" variant="ghost" size="sm" className="text-muted" onClick={limpiar}>
-              <FilterX aria-hidden />
               {t('historial.limpiar')}
             </Button>
           )}
@@ -409,8 +408,7 @@ export function HistorialPage({
             <>
               {t('historial.dia.resumen', { n: dia.n, min: cifra(dia.min), max: cifra(dia.max) })}
               {dia.excursiones > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 text-critical">
-                  <OctagonAlert aria-hidden className="size-3.5" />
+                <span className="ml-2 font-medium text-critical">
                   {t('historial.dia.excursiones', { count: dia.excursiones })}
                 </span>
               )}
@@ -421,7 +419,7 @@ export function HistorialPage({
           <>
             <EncabezadoRegistro className="w-[128px] whitespace-nowrap">{t('historial.columnas.hora')}</EncabezadoRegistro>
             {variosEquipos && <EncabezadoRegistro className="w-[136px]">{t('historial.dispositivo')}</EncabezadoRegistro>}
-            <EncabezadoRegistro className="w-[144px] text-right">{t('historial.tempInterna')}</EncabezadoRegistro>
+            <EncabezadoRegistro className="w-[144px] text-right">{t('historial.columnas.temperatura')}</EncabezadoRegistro>
             <EncabezadoRegistro className="w-[144px]">{t('historial.riesgo')}</EncabezadoRegistro>
           </>
         }
@@ -450,9 +448,8 @@ export function HistorialPage({
                 </span>
               )}
               {lectura.apertura_refrigerador && (
-                <span className="mt-1 flex items-center gap-1 text-meta text-warning-700">
-                  <DoorOpen aria-hidden className="size-3.5 shrink-0" />
-                  {lectura.duracion_apertura_segundos ? t('historial.detalle.puertaAbiertaDuracion', { duracion: duracionBreve(lectura.duracion_apertura_segundos) }) : t('dashboard.puertaAbierta')}
+                <span className="mt-1 block text-meta text-warning-700">
+                  {lectura.duracion_apertura_segundos ? t('historial.detalle.puertaAbiertaDuracion', { duracion: duracionBreve(lectura.duracion_apertura_segundos) }) : t('historial.detalle.puertaAbierta')}
                 </span>
               )}
             </CeldaRegistro>
@@ -482,8 +479,7 @@ export function HistorialPage({
         <section aria-label={t('historial.resumen.etiqueta')} className="border-l-2 border-border-strong pl-3 text-body font-medium text-subtle">{guia}</section>
       )}
       {conDatos && calibracionVencida.size > 0 && (
-        <div role="note" aria-label={t('historial.calibracionVencidaTitulo')} className="flex items-start gap-2 rounded-(--radius-field) bg-warning-100 px-3 py-2 text-meta text-warning-700">
-          <CalendarX2 aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <div role="note" aria-label={t('historial.calibracionVencidaTitulo')} className="rounded-(--radius-field) bg-warning-100 px-3 py-2 text-meta text-warning-700">
           <ul className="space-y-0.5">
             {[...calibracionVencida].map(([equipo, { fecha }]) => (
               <li key={equipo}>{t('historial.calibracionVencidaAviso', { equipo, fecha: fechaDia(fecha) })}</li>
@@ -492,8 +488,7 @@ export function HistorialPage({
         </div>
       )}
       {(noDibujadas.sinHora > 0 || noDibujadas.manuales > 0 || series.some((s) => s.brechas_truncadas)) && (
-        <p role="status" className="flex items-start gap-1.5 text-meta text-faint">
-          <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        <p role="status" className="text-meta text-faint">
           <span>
             {[
               noDibujadas.sinHora > 0 ? t('historial.curva.sinHora', { count: noDibujadas.sinHora }) : null,
@@ -536,8 +531,7 @@ export function HistorialPage({
           </SeccionDetalle>
         </div>
       ) : errorSerie && !cargandoSerie && (total > 0 || errorSerie === 'no_encontrado') ? (
-        <p role="status" className="superficie flex items-start gap-2 p-4 text-body text-muted">
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <p role="status" className="superficie p-4 text-body text-muted">
           {errorSerie === 'no_encontrado' ? t('historial.curva.equipoNoEncontrado', { equipo: aplicados.device_id }) : t('historial.curva.error')}
         </p>
       ) : null}
@@ -555,7 +549,10 @@ export function HistorialPage({
   )
 }
 
-/** Detalle de una lectura: los campos técnicos que no caben en la fila. */
+/**
+ * Detalle de una lectura: primero lo cotidiano (ambiente, humedad, puerta,
+ * conexión); los campos técnicos quedan plegados en «Datos técnicos».
+ */
 function DetalleLectura({
   lectura,
   calibracionVencida,
@@ -573,44 +570,22 @@ function DetalleLectura({
       : null
   return (
     <>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-5">
         <Dato etiqueta={t('historial.dispositivo')} className="codigo">{lectura.device_id}</Dato>
-        <Dato etiqueta={t('historial.tempAmbiental')} icono={ThermometerSun} className="nums">{cifra(lectura.temperatura_ambiental)} °C</Dato>
-        <Dato etiqueta={t('historial.humedad')} icono={Droplets} className="nums">{cifra(lectura.humedad_ambiental, DECIMALES_HUMEDAD)} %</Dato>
-        <Dato etiqueta={t('historial.puerta')} icono={lectura.apertura_refrigerador ? DoorOpen : DoorClosed}>
+        <Dato etiqueta={t('historial.detalle.tempAmbiente')} className="nums">{cifra(lectura.temperatura_ambiental)} °C</Dato>
+        <Dato etiqueta={t('historial.detalle.humedad')} className="nums">{cifra(lectura.humedad_ambiental, DECIMALES_HUMEDAD)} %</Dato>
+        <Dato etiqueta={t('historial.puerta')}>
           {lectura.apertura_refrigerador === null
             ? t('dashboard.puertaSinSensor')
             : lectura.apertura_refrigerador
               ? `${t('dashboard.puertaAbierta')}${lectura.duracion_apertura_segundos ? ` · ${duracionBreve(lectura.duracion_apertura_segundos)}` : ''}${lectura.apertura_continua_segundos ? ` (${duracionBreve(lectura.apertura_continua_segundos)})` : ''}`
               : t('dashboard.puertaCerrada')}
         </Dato>
-        <Dato etiqueta={t('historial.detalle.conexion')} icono={lectura.estado_conectividad === 'online' ? Wifi : WifiOff}>
+        <Dato etiqueta={t('historial.detalle.conexion')}>
           {t(`conectividad.${lectura.estado_conectividad}`, { defaultValue: lectura.estado_conectividad || '—' })}
         </Dato>
-        <Dato etiqueta={t('historial.detalle.calidadHora')} icono={Timer}>
-          {lectura.time_quality ? t(`historial.detalle.calidad.${lectura.time_quality}`) : '—'}
-        </Dato>
-        <Dato etiqueta={t('historial.detalle.recibida')} icono={Inbox} className="nums">
-          {lectura.received_at ? (
-            <>
-              {fechaHora(lectura.received_at)}
-              {retraso != null && retraso > 0 && <span className="block text-meta text-muted">{t('historial.detalle.retraso', { s: retraso })}</span>}
-            </>
-          ) : '—'}
-        </Dato>
-        <Dato etiqueta={t('historial.detalle.secuencia')} icono={Hash} className="codigo">
-          {lectura.seq_no != null || lectura.boot_id ? `${lectura.seq_no ?? '—'} · ${lectura.boot_id ?? '—'}` : '—'}
-        </Dato>
-        <Dato etiqueta={t('historial.detalle.origen')} icono={Brain}>
-          {lectura.origen_clasificacion ? t(`historial.detalle.origenes.${lectura.origen_clasificacion}`) : '—'}
-        </Dato>
-        <Dato etiqueta={t('historial.idLectura')} className="flex min-w-0 items-center gap-1">
-          <span className="codigo min-w-0 truncate">{lectura.id ?? '—'}</span>
-          {lectura.id && <BotonCopiar valor={lectura.id} campo={t('historial.idLectura')} />}
-        </Dato>
-        <Dato etiqueta={t('historial.fecha')} className="nums">{fechaCorta(lectura.timestamp)} {hora(lectura.timestamp)}</Dato>
         {calibracionVencida && (
-          <Dato etiqueta={t('historial.calibracionSensor')} icono={CalendarX2} className="font-medium text-warning-700">
+          <Dato etiqueta={t('historial.calibracionSensor')} className="font-medium text-warning-700">
             {t('historial.calibracionVencidaFila')}
           </Dato>
         )}
@@ -622,6 +597,32 @@ function DetalleLectura({
           </Button>
         </div>
       )}
+      <Detalles className="mt-2" titulo={t('historial.detalle.tecnicos')}>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-4">
+          <Dato etiqueta={t('historial.fecha')} className="nums">{fechaCorta(lectura.timestamp)} {hora(lectura.timestamp)}</Dato>
+          <Dato etiqueta={t('historial.detalle.calidadHora')}>
+            {lectura.time_quality ? t(`historial.detalle.calidad.${lectura.time_quality}`) : '—'}
+          </Dato>
+          <Dato etiqueta={t('historial.detalle.recibida')} className="nums">
+            {lectura.received_at ? (
+              <>
+                {fechaHora(lectura.received_at)}
+                {retraso != null && retraso > 0 && <span className="block text-meta text-muted">{t('historial.detalle.retraso', { s: retraso })}</span>}
+              </>
+            ) : '—'}
+          </Dato>
+          <Dato etiqueta={t('historial.detalle.origen')}>
+            {lectura.origen_clasificacion ? t(`historial.detalle.origenes.${lectura.origen_clasificacion}`) : '—'}
+          </Dato>
+          <Dato etiqueta={t('historial.detalle.secuencia')} className="codigo">
+            {lectura.seq_no != null || lectura.boot_id ? `${lectura.seq_no ?? '—'} · ${lectura.boot_id ?? '—'}` : '—'}
+          </Dato>
+          <Dato etiqueta={t('historial.idLectura')} className="flex min-w-0 items-center gap-1">
+            <span className="codigo min-w-0 truncate">{lectura.id ?? '—'}</span>
+            {lectura.id && <BotonCopiar valor={lectura.id} campo={t('historial.idLectura')} />}
+          </Dato>
+        </dl>
+      </Detalles>
     </>
   )
 }

@@ -151,7 +151,7 @@ describe('Panel de acción correctiva (HU-27)', () => {
     await completar(usuario, dialogo)
     await usuario.click(within(dialogo).getByRole('button', { name: /guardar acción/i }))
 
-    expect(await within(dialogo).findByRole('alert')).toHaveTextContent(/no se pudo guardar la acción/i)
+    expect(await within(dialogo).findByRole('alert')).toHaveTextContent(/no se pudo guardar/i)
     expect(within(dialogo).getByLabelText('Justificación')).toHaveValue(' Superó 8 °C')
   })
 
@@ -261,7 +261,7 @@ describe('HU-23: acción sobre una PENDIENTE (reconocimiento implícito) y RBAC'
     expect(titulos).toEqual(['Alerta generada', 'Alerta reconocida', 'Acción correctiva registrada'])
     const reconocida = within(lista).getAllByRole('listitem')[1]
     expect(reconocida).toHaveTextContent('Responsable: Farmacéutica Siete')
-    expect(reconocida).toHaveTextContent('Reconocida al registrar la acción correctiva')
+    expect(reconocida).toHaveTextContent('Reconocida al registrar la acción')
   })
 
   it('un reconocimiento previo (PATCH /revisar) no se rotula como implícito', async () => {
@@ -279,7 +279,7 @@ describe('HU-23: acción sobre una PENDIENTE (reconocimiento implícito) y RBAC'
     const dialogo = await screen.findByRole('dialog')
     await within(dialogo).findByText('Acción correctiva registrada')
     expect(within(dialogo).getByText('Alerta reconocida')).toBeInTheDocument()
-    expect(within(dialogo).queryByText('Reconocida al registrar la acción correctiva')).not.toBeInTheDocument()
+    expect(within(dialogo).queryByText('Reconocida al registrar la acción')).not.toBeInTheDocument()
   })
 
   it('«Registrar acción» se ofrece en una PENDIENTE (el backend la reconoce al registrar)', () => {
@@ -293,7 +293,7 @@ describe('HU-23: acción sobre una PENDIENTE (reconocimiento implícito) y RBAC'
     await completar(usuario, dialogo)
     await usuario.click(within(dialogo).getByRole('button', { name: /guardar acción/i }))
 
-    expect(await within(dialogo).findByRole('alert')).toHaveTextContent(/tu rol no puede registrar acciones correctivas/i)
+    expect(await within(dialogo).findByRole('alert')).toHaveTextContent(/solo el químico farmacéutico registra acciones/i)
     expect(within(dialogo).getByLabelText('Decisión adoptada')).toHaveValue('  Inmovilizar  ')
   })
 
