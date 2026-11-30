@@ -112,8 +112,9 @@ const TEXTO_FALLA: Record<'temperatura_ambiental' | 'humedad_ambiental', string>
   humedad_ambiental: 'dashboard.fallaSensorHumedad',
 }
 
-/** «1 h», «24 h» o «7 d»: la misma etiqueta del selector de la curva. */
-function ventanaCorta(horas: number, t: (clave: string) => string): string {
+/** «1 h», «24 h» o «7 d»: la misma etiqueta del selector de la curva («periodo» si se fijaron fechas). */
+function ventanaCorta(horas: number, t: (clave: string) => string, conPeriodo = false): string {
+  if (conPeriodo) return t('dashboard.ventanaPeriodoCorta')
   if (horas === 1) return t('dashboard.ventana1h')
   if (horas === 24) return t('dashboard.ventana24h')
   return t('dashboard.ventana7d')
@@ -154,6 +155,7 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
   umbralPuertaEquipo = null,
   recorte = null,
   puertaEnVivo = null,
+  periodo = null,
 }: {
   ultima: LecturaTermica | null
   serie: readonly LecturaTermica[]
@@ -167,6 +169,8 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
   recorte?: { mostradas: number; total: number } | null
   /** HU-35 esc. 1: cambio de puerta en vivo (evento SSE `puerta`) del equipo mostrado. */
   puertaEnVivo?: { abierta: boolean; desde: string } | null
+  /** HU-31 esc. 4: periodo de la curva fijado con las fechas del panel de filtros. */
+  periodo?: { desde: string; hasta: string } | null
 }) {
   const { t } = useTranslation()
   const [mostrarTendencia, setMostrarTendencia] = useState(false)
@@ -297,7 +301,12 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
           {!puerta.sinSensor && (
             <>
               {mostrarTendencia && <dd className="mt-auto">
-                <TiraAperturas serie={serie} umbral={puerta.umbral} desde={hasta - horasVentana * 3_600_000} hasta={hasta} />
+                <TiraAperturas
+                  serie={serie}
+                  umbral={puerta.umbral}
+                  desde={periodo ? Date.parse(periodo.desde) : hasta - horasVentana * 3_600_000}
+                  hasta={periodo ? Date.parse(periodo.hasta) : hasta}
+                />
               </dd>}
               {/* «5 aperturas · 24 h» cabe en la columna; la frase larga queda en el title. Con el
                   historial recortado el conteo es un mínimo («≥5»), no el total de la ventana.
@@ -312,7 +321,7 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
               >
                 {t(recorte ? 'dashboard.aperturasCortoParcial' : 'dashboard.aperturasCorto', {
                   count: aperturas,
-                  ventana: ventanaCorta(horasVentana, t).replace(' ', '\u00a0'),
+                  ventana: ventanaCorta(horasVentana, t, periodo !== null).replace(' ', '\u00a0'),
                 })}
               </dd>}
             </>

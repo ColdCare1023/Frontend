@@ -55,6 +55,21 @@ Notas:
 Ver [`.env.example`](.env.example). Ninguna variable `VITE_*` puede contener
 secretos: quedan dentro del JavaScript publicado.
 
+## Decisiones provisionales
+
+Decisiones tomadas para que el código cumpla el texto del criterio. Son
+**decisión provisional, pendiente de ratificar con el asesor**.
+
+- **HU-31 esc. 4 (rango de la curva desde el panel de filtros).** La curva del
+  monitoreo abre con las últimas 24 h y conserva los atajos 1 h / 24 h / 7 d.
+  Además, en el panel «Consultas de la farmacia» (Historial, HU-36), las
+  fechas «Desde» y «Hasta» aplicadas mueven también la curva del tablero a ese
+  periodo (`useMonitoreoTermico` y `useSerieTermica` reciben el periodo). La
+  curva lo indica con «Periodo del filtro: …». Un atajo o quitar las fechas
+  devuelve la curva a la ventana móvil. Para revertirlo basta con no pasar
+  `onCambiarPeriodo` en `DashboardPage` (el panel vuelve a cambiar solo los
+  atajos).
+
 ## Calidad
 
 ```bash

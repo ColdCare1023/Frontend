@@ -12,6 +12,7 @@ import { capturadaConCalibracionVencida, inicioCalibracionVencida } from '@/doma
 import { estadoRiesgoDe, type LecturaTermica } from '@/domain/entities/LecturaTermica'
 import type { SerieTermica } from '@/domain/entities/SerieTermica'
 import { NIVELES_RIESGO } from '@/domain/value-objects/NivelRiesgo'
+import { periodoCurvaDeFiltro, type PeriodoCurva } from '@/domain/value-objects/PeriodoCurva'
 import { tienePermiso } from '@/domain/value-objects/Rol'
 import { anotarCalibracionVencida, type TramoCalibracionVencida } from '@/infrastructure/charts/calibracionCurva'
 import { construirOpcionSerieTermica } from '@/infrastructure/charts/serieTermica'
@@ -65,6 +66,8 @@ const CIFRA_RIESGO: Record<string, string> = {
 const cifra = (valor: number | null | undefined, decimales = 1) => (valor == null ? '—' : formatearCifra(valor, decimales))
 const fechaDe = (l: LecturaTermica) => l.timestamp
 const claveLectura = (l: LecturaTermica) => l.id ?? `${l.device_id}-${l.timestamp}`
+/** Opción del selector de rango cuando la curva muestra las fechas del filtro. */
+const VALOR_PERIODO = 'periodo'
 
 /**
  * HU-31 esc. 4: integrado en el tablero, el panel de filtros (HU-36) también
@@ -75,6 +78,10 @@ export interface RangoCurvaTablero {
   horas: number
   opciones: readonly number[]
   onCambiar: (horas: number) => void
+  /** Periodo fijado con las fechas del panel (null: la ventana de `horas`). */
+  periodo?: PeriodoCurva | null
+  /** Las fechas aplicadas en el panel mueven también la curva (null al quitarlas). */
+  onCambiarPeriodo?: (periodo: PeriodoCurva | null) => void
 }
 
 export function HistorialPage({
@@ -158,6 +165,8 @@ export function HistorialPage({
     setFiltros(nuevos)
     setAplicados(nuevos)
     void consultar(nuevos)
+    // HU-31 esc. 4: integrado en el tablero, las fechas del filtro mueven la curva.
+    if (integrada) rangoCurva?.onCambiarPeriodo?.(periodoCurvaDeFiltro(nuevos.desde, nuevos.hasta))
   }
 
   const limpiar = () => consultarCon(FILTROS_INICIALES)
@@ -298,9 +307,14 @@ export function HistorialPage({
                 id="f-rango-curva"
                 className="h-9 max-sm:h-11 pointer-coarse:h-11"
                 aria-describedby="f-rango-curva-ayuda"
-                value={String(rangoCurva.horas)}
-                onChange={(e) => rangoCurva.onCambiar(Number(e.target.value))}
+                value={rangoCurva.periodo ? VALOR_PERIODO : String(rangoCurva.horas)}
+                onChange={(e) => {
+                  if (e.target.value !== VALOR_PERIODO) rangoCurva.onCambiar(Number(e.target.value))
+                }}
               >
+                {rangoCurva.periodo && (
+                  <option value={VALOR_PERIODO} disabled>{t('historial.filtro.rangoCurvaPeriodo')}</option>
+                )}
                 {rangoCurva.opciones.map((horas) => (
                   <option key={horas} value={horas}>
                     {t(`historial.filtro.rangoCurvaOpciones.${horas}`, { defaultValue: `${horas} h` })}

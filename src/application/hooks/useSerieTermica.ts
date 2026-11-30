@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { SerieTermica } from '@/domain/entities/SerieTermica'
+import type { PeriodoCurva } from '@/domain/value-objects/PeriodoCurva'
 import { apiClient } from '@/infrastructure/api/apiClient'
 
 /**
@@ -32,14 +33,20 @@ export interface SerieTermicaVentana {
  * la ventana del dashboard (HU-31). Se vuelve a pedir cada intervalo para
  * incorporar lo que el nodo sincronice desde su buffer (HU-48 esc. 3); las
  * lecturas en vivo posteriores a `hasta` las añade la curva.
+ *
+ * HU-31 esc. 4: con `periodo` (fechas del panel de filtros, HU-36) se pide
+ * exactamente ese periodo, sea cual sea su duración; sin él, las últimas
+ * `horasVentana` horas.
  */
-export function useSerieTermica(deviceId: string | null, horasVentana: number): SerieTermicaVentana {
-  const activa = deviceId !== null && horasVentana >= HORAS_MINIMAS_SERIE_AGREGADA
+export function useSerieTermica(deviceId: string | null, horasVentana: number, periodo: PeriodoCurva | null = null): SerieTermicaVentana {
+  const periodoDesde = periodo?.desde ?? null
+  const periodoHasta = periodo?.hasta ?? null
+  const activa = deviceId !== null && (periodoDesde !== null || horasVentana >= HORAS_MINIMAS_SERIE_AGREGADA)
   const [serie, setSerie] = useState<SerieTermica | null>(null)
   const [estado, setEstado] = useState<EstadoSerieTermica>(activa ? 'cargando' : 'inactiva')
   const [intento, setIntento] = useState(0)
   const recargar = useCallback(() => setIntento((actual) => actual + 1), [])
-  const clave = activa ? `${deviceId}|${horasVentana}` : null
+  const clave = activa ? `${deviceId}|${periodoDesde !== null ? `${periodoDesde}|${periodoHasta}` : horasVentana}` : null
   const claveAnterior = useRef<string | null>(clave)
   const bucket = serie?.bucket_segundos ?? null
   const serieMostrada = useRef<SerieTermica | null>(null)
@@ -61,8 +68,8 @@ export function useSerieTermica(deviceId: string | null, horasVentana: number): 
       setEstado('cargando')
     }
     let activo = true
-    const hasta = new Date()
-    const desde = new Date(hasta.getTime() - horasVentana * 3_600_000)
+    const hasta = periodoHasta !== null ? new Date(periodoHasta) : new Date()
+    const desde = periodoDesde !== null ? new Date(periodoDesde) : new Date(hasta.getTime() - horasVentana * 3_600_000)
     apiClient
       .get<SerieTermica>('/api/lecturas/serie', {
         params: { device_id: deviceId, desde: desde.toISOString(), hasta: hasta.toISOString(), bucket: 'auto' },
@@ -81,19 +88,21 @@ export function useSerieTermica(deviceId: string | null, horasVentana: number): 
     return () => {
       activo = false
     }
-  }, [activa, clave, deviceId, horasVentana, intento])
+  }, [activa, clave, deviceId, horasVentana, periodoDesde, periodoHasta, intento])
 
   // Refresco periódico con la pestaña visible (PERFORMANCE C1). Si el backend
   // no la ofrecía, se reintenta con calma: puede actualizarse sin recargar.
+  // Un periodo ya cerrado (hasta en el pasado) no cambia: no se refresca.
+  const periodoCerrado = periodoHasta !== null && Date.parse(periodoHasta) < Date.now()
   useEffect(() => {
-    if (!activa || estado === 'cargando') return
+    if (!activa || estado === 'cargando' || periodoCerrado) return
     const espera =
       estado === 'lista' ? Math.min(REFRESCO_MAXIMO_MS, Math.max(REFRESCO_MINIMO_MS, (bucket ?? 0) * 1000)) : REFRESCO_MAXIMO_MS
     const timer = window.setInterval(() => {
       if (!document.hidden) recargar()
     }, espera)
     return () => window.clearInterval(timer)
-  }, [activa, estado, bucket, recargar])
+  }, [activa, estado, bucket, recargar, periodoCerrado])
 
   return { serie: activa ? serie : null, estado: activa ? estado : 'inactiva', recargar }
 }

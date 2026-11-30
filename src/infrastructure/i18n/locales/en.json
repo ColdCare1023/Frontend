@@ -261,6 +261,8 @@
     "ventana1h": "1 h",
     "ventana24h": "24 h",
     "ventana7d": "7 d",
+    "ventanaPeriodoCorta": "period",
+    "periodoCurva": "Filter period: {{desde}} – {{hasta}}",
     "variacionVsAnterior": "Compared with previous reading",
     "errorHistorial": "We couldn't load recent readings.",
     "estadoIoTTitulo": "Device operational status",
@@ -325,7 +327,8 @@
     "ventanaFrase": {
       "1": "the last hour",
       "24": "the last 24 h",
-      "168": "the last 7 days"
+      "168": "the last 7 days",
+      "periodo": "the period from {{desde}} to {{hasta}}"
     },
     "condicionesTitulo": "Conditions",
     "ambienteCorto": "Ambient",
@@ -563,6 +566,7 @@
       "chipConexion": "Connection: {{valor}}",
       "rangoCurva": "Monitoring curve range",
       "rangoCurvaAyuda": "Changes the range of the dashboard temperature curve; it shows the last 24 h by default.",
+      "rangoCurvaPeriodo": "Filter dates",
       "rangoCurvaOpciones": {
         "1": "Last hour",
         "24": "Last 24 h",

@@ -261,6 +261,8 @@
     "ventana1h": "1 h",
     "ventana24h": "24 h",
     "ventana7d": "7 d",
+    "ventanaPeriodoCorta": "periodo",
+    "periodoCurva": "Periodo del filtro: {{desde}} – {{hasta}}",
     "variacionVsAnterior": "Frente a la lectura anterior",
     "errorHistorial": "No pudimos cargar las lecturas recientes.",
     "estadoIoTTitulo": "Estado operativo de equipos",
@@ -325,7 +327,8 @@
     "ventanaFrase": {
       "1": "la última hora",
       "24": "las últimas 24 h",
-      "168": "los últimos 7 días"
+      "168": "los últimos 7 días",
+      "periodo": "el periodo del {{desde}} al {{hasta}}"
     },
     "condicionesTitulo": "Condiciones",
     "ambienteCorto": "Ambiente",
@@ -563,6 +566,7 @@
       "chipConexion": "Conexión: {{valor}}",
       "rangoCurva": "Rango de la curva del monitoreo",
       "rangoCurvaAyuda": "Cambia el rango de la curva térmica del tablero; por defecto muestra las últimas 24 h.",
+      "rangoCurvaPeriodo": "Fechas del filtro",
       "rangoCurvaOpciones": {
         "1": "Última hora",
         "24": "Últimas 24 h",

@@ -116,4 +116,43 @@ describe('useSerieTermica (HU-31: serie agregada de 24 h y 7 d)', () => {
     })
     expect(adaptador.peticiones.length).toBeGreaterThanOrEqual(2)
   })
+
+  /**
+   * HU-31 esc. 4: las fechas del panel de filtros (HU-36) también mueven la
+   * curva. Con un periodo, se pide exactamente ese periodo en vez de «las
+   * últimas N horas»; sin él, sigue la ventana de 24 h por defecto.
+   */
+  it('con el periodo del panel de filtros pide exactamente ese periodo', async () => {
+    adaptador = instalarAdaptadorFalso(() => ({ data: SERIE }))
+    const periodo = { desde: '2026-11-10T08:00:00.000Z', hasta: '2026-11-12T20:00:00.000Z' }
+    const { result } = renderHook(() => useSerieTermica('FARM-01-CDL', 24, periodo))
+    await act(async () => {})
+
+    expect(adaptador.peticiones).toHaveLength(1)
+    expect(adaptador.peticiones[0].params).toMatchObject({ device_id: 'FARM-01-CDL', bucket: 'auto', ...periodo })
+    expect(result.current.estado).toBe('lista')
+  })
+
+  it('un periodo personalizado usa la serie agregada aunque la ventana previa fuera de 1 h', async () => {
+    adaptador = instalarAdaptadorFalso(() => ({ data: SERIE }))
+    const periodo = { desde: '2026-11-12T19:00:00.000Z', hasta: '2026-11-12T20:00:00.000Z' }
+    const { result } = renderHook(() => useSerieTermica('FARM-01-CDL', 1, periodo))
+    await act(async () => {})
+    expect(adaptador.peticiones[0].params).toMatchObject(periodo)
+    expect(result.current.estado).toBe('lista')
+  })
+
+  it('al cambiar o quitar el periodo vuelve a pedir la serie de la nueva ventana', async () => {
+    adaptador = instalarAdaptadorFalso(() => ({ data: SERIE }))
+    const p1 = { desde: '2026-11-10T08:00:00.000Z', hasta: '2026-11-12T20:00:00.000Z' }
+    const { rerender } = renderHook(({ periodo }) => useSerieTermica('FARM-01-CDL', 24, periodo), {
+      initialProps: { periodo: p1 as { desde: string; hasta: string } | null },
+    })
+    await act(async () => {})
+    rerender({ periodo: null })
+    await act(async () => {})
+    const [conPeriodo, sinPeriodo] = adaptador.peticiones
+    expect(conPeriodo.params).toMatchObject(p1)
+    expect(Date.parse(String(sinPeriodo.params.hasta)) - Date.parse(String(sinPeriodo.params.desde))).toBe(24 * 3_600_000)
+  })
 })

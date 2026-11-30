@@ -454,6 +454,57 @@ describe('HistorialPage integrada — rango de la curva del tablero (HU-31 esc. 
     expect(onCambiar).toHaveBeenCalledWith(168)
   })
 
+  it('aplicar fechas en el panel también mueve la curva del tablero a ese periodo (HU-31 esc. 4)', async () => {
+    const onCambiarPeriodo = vi.fn()
+    const consultar = vi.fn()
+    useHistorial.mockReturnValue(estadoHook([lectura()], { consultar }))
+    render(<HistorialPage integrada equipoId="FARM-01-CDL" rangoCurva={{ horas: 24, opciones: [1, 24, 168], onCambiar: vi.fn(), periodo: null, onCambiarPeriodo }} />)
+    const usuario = userEvent.setup()
+
+    await usuario.type(screen.getByLabelText(/^desde$/i), '2026-07-20T08:00')
+    await usuario.type(screen.getByLabelText(/^hasta$/i), '2026-07-22T18:30')
+    await usuario.click(screen.getByRole('button', { name: /consultar|filtrar|buscar|aplicar/i }))
+
+    expect(consultar).toHaveBeenCalled()
+    expect(onCambiarPeriodo).toHaveBeenLastCalledWith({
+      desde: new Date('2026-07-20T08:00').toISOString(),
+      hasta: new Date('2026-07-22T18:30').toISOString(),
+    })
+  })
+
+  it('con solo «desde», la curva va de esa fecha hasta ahora', async () => {
+    const onCambiarPeriodo = vi.fn()
+    useHistorial.mockReturnValue(estadoHook([lectura()]))
+    render(<HistorialPage integrada equipoId="FARM-01-CDL" rangoCurva={{ horas: 24, opciones: [1, 24, 168], onCambiar: vi.fn(), periodo: null, onCambiarPeriodo }} />)
+    const usuario = userEvent.setup()
+    await usuario.type(screen.getByLabelText(/^desde$/i), '2026-07-20T08:00')
+    const antes = Date.now()
+    await usuario.click(screen.getByRole('button', { name: /consultar|filtrar|buscar|aplicar/i }))
+
+    const periodo = onCambiarPeriodo.mock.lastCall?.[0] as { desde: string; hasta: string }
+    expect(periodo.desde).toBe(new Date('2026-07-20T08:00').toISOString())
+    expect(Date.parse(periodo.hasta)).toBeGreaterThanOrEqual(antes - 1000)
+  })
+
+  it('sin fechas en el filtro la curva vuelve a su ventana (quita el periodo)', async () => {
+    const onCambiarPeriodo = vi.fn()
+    useHistorial.mockReturnValue(estadoHook([lectura()]))
+    render(<HistorialPage integrada equipoId="FARM-01-CDL" rangoCurva={{ horas: 24, opciones: [1, 24, 168], onCambiar: vi.fn(), periodo: { desde: '2026-07-20T13:00:00.000Z', hasta: '2026-07-22T23:30:00.000Z' }, onCambiarPeriodo }} />)
+    await userEvent.setup().click(screen.getByRole('button', { name: /consultar|filtrar|buscar|aplicar/i }))
+    expect(onCambiarPeriodo).toHaveBeenLastCalledWith(null)
+  })
+
+  it('con fechas del filtro activas, el selector de rango lo indica y un atajo las sustituye', async () => {
+    const onCambiar = vi.fn()
+    useHistorial.mockReturnValue(estadoHook([lectura()]))
+    render(<HistorialPage integrada equipoId="FARM-01-CDL" rangoCurva={{ horas: 24, opciones: [1, 24, 168], onCambiar, periodo: { desde: '2026-07-20T13:00:00.000Z', hasta: '2026-07-22T23:30:00.000Z' }, onCambiarPeriodo: vi.fn() }} />)
+    const selector = screen.getByLabelText('Rango de la curva del monitoreo') as HTMLSelectElement
+    expect(selector.value).toBe('periodo')
+    expect(selector.selectedOptions[0].textContent).toBe('Fechas del filtro')
+    await userEvent.setup().selectOptions(selector, '24')
+    expect(onCambiar).toHaveBeenCalledWith(24)
+  })
+
   it('fuera del tablero (página Historial) no aparece', () => {
     montar([lectura()])
     expect(screen.queryByLabelText('Rango de la curva del monitoreo')).not.toBeInTheDocument()

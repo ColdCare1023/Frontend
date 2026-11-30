@@ -11,7 +11,9 @@ import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import { inicioCalibracionVencida, umbralSilencioSegundos } from '@/domain/entities/Dispositivo'
 import { estadoRiesgoDe } from '@/domain/entities/LecturaTermica'
 import { resumenCombinado } from '@/domain/entities/SerieTermica'
+import { fechaHora } from '@/lib/formato'
 import { cn } from '@/lib/utils'
+import type { PeriodoCurva } from '@/domain/value-objects/PeriodoCurva'
 import { tienePermiso } from '@/domain/value-objects/Rol'
 import { DISPOSITIVO_DEMO } from '@/infrastructure/demo/constantesDemo'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
@@ -40,15 +42,22 @@ export function DashboardPage() {
   const { t } = useTranslation()
   const rol = useAuthStore((s) => s.usuario?.rol)
   const [horasVentana, setHorasVentana] = useState<number>(24)
+  // HU-31 esc. 4: las fechas del panel de filtros (HU-36) fijan un periodo de
+  // la curva; un atajo (1 h / 24 h / 7 d) lo descarta y vuelve a la ventana móvil.
+  const [periodoCurva, setPeriodoCurva] = useState<PeriodoCurva | null>(null)
+  const cambiarVentana = useCallback((horas: number) => {
+    setPeriodoCurva(null)
+    setHorasVentana(horas)
+  }, [])
   // HU-31/HU-33: el dashboard muestra UN refrigerador a la vez. Por defecto,
   // el que reportó más recientemente; con más de uno, se elige en el selector.
   // Un solo sondeo con `todos=true`: el backend devuelve los mismos datos por
   // equipo que sin el parámetro, solo que incluye también los operativos.
   const { equipos, consultar: consultarEstadoOperativo } = useEstadoOperativo(true)
   const { deviceId, elegir: setEquipoElegido } = useEquipoSeleccionado(equipos)
-  const { ultima, serie, sseConectado, motivoDesconexion = null, estadoHistorial, reintentar, cobertura = null, puertaEnVivo = null } = useMonitoreoTermico(horasVentana, deviceId)
+  const { ultima, serie, sseConectado, motivoDesconexion = null, estadoHistorial, reintentar, cobertura = null, puertaEnVivo = null } = useMonitoreoTermico(horasVentana, deviceId, periodoCurva)
   // HU-31: la curva y el resumen de 24 h y 7 d cubren el periodo completo.
-  const { serie: agregada, recargar: recargarSerie } = useSerieTermica(deviceId, horasVentana)
+  const { serie: agregada, recargar: recargarSerie } = useSerieTermica(deviceId, horasVentana, periodoCurva)
   const alertas = useAlertasPendientes()
   const ultimasVivo = useEstadoVivoStore((s) => s.ultimas)
 
@@ -69,7 +78,9 @@ export function DashboardPage() {
     estadoIoTPrincipal?.estado_conectividad === 'offline' ||
     (ultima !== null && vencido)
 
-  const ventana = t(`dashboard.ventanaFrase.${horasVentana}`)
+  const ventana = periodoCurva
+    ? t('dashboard.ventanaFrase.periodo', { desde: fechaHora(periodoCurva.desde), hasta: fechaHora(periodoCurva.hasta) })
+    : t(`dashboard.ventanaFrase.${horasVentana}`)
   const resumen = useMemo(() => (agregada ? resumenCombinado(agregada, serie) : resumenVentana(serie)), [agregada, serie])
   // HU-31: el historial crudo (lista, aperturas) no cubre la ventana.
   const recorte =
@@ -154,8 +165,9 @@ export function DashboardPage() {
       estadoHistorial={estadoHistorial}
       reintentar={reintentar}
       horasVentana={horasVentana}
-      onCambiarVentana={setHorasVentana}
+      onCambiarVentana={cambiarVentana}
       ventana={ventana}
+      periodo={periodoCurva}
       agregada={agregada}
       resumen={resumen}
       cobertura={cobertura}
@@ -181,7 +193,13 @@ export function DashboardPage() {
         {/* HU-31 esc. 4: el panel de filtros (HU-36) también cambia el rango de la curva. */}
         <ConsultasFarmacia
           equipoId={deviceId}
-          rangoCurva={{ horas: horasVentana, opciones: OPCIONES_VENTANA_HORAS, onCambiar: setHorasVentana }}
+          rangoCurva={{
+            horas: horasVentana,
+            opciones: OPCIONES_VENTANA_HORAS,
+            onCambiar: cambiarVentana,
+            periodo: periodoCurva,
+            onCambiarPeriodo: setPeriodoCurva,
+          }}
         />
         {puedeSimular && (
           <Button
@@ -263,6 +281,7 @@ export function DashboardPage() {
               desactualizado={datoDesactualizado}
               ventana={ventana}
               horasVentana={horasVentana}
+              periodo={periodoCurva}
               umbralPuertaEquipo={estadoIoTPrincipal?.umbral_puerta_abierta_segundos ?? null}
               recorte={recorte}
               puertaEnVivo={puertaEnVivo && (!ultima || puertaEnVivo.device_id === ultima.device_id) ? puertaEnVivo : null}
