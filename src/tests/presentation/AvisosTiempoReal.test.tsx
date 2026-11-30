@@ -244,6 +244,21 @@ describe('AvisosTiempoReal', () => {
       expect(notch).not.toHaveBeenCalled()
     })
 
+    // D6: reconocer o atender desde otra sesión refresca listas y contadores,
+    // pero no es una alerta nueva ni una recuperación: no interrumpe.
+    it('«alerta_actualizada» no interrumpe: ni aviso ni notch', () => {
+      render(<AvisosTiempoReal />)
+      act(() => {
+        suscriptores[0].onAlerta?.({
+          tipo: 'alerta_actualizada', id: 'e2', device_id: 'FARM-01', estado: 'atendida', cambio: 'atencion',
+          actor_id: 'u-2', timestamp: '2026-11-29T03:00:00Z',
+        })
+      })
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(screen.queryByRole('status')).toBeNull()
+      expect(notch).not.toHaveBeenCalled()
+    })
+
     it('el estado en vivo relee las alertas tanto con «alerta» como con «episodio_actualizado»', async () => {
       vi.useFakeTimers()
       const adaptador = instalarAdaptadorFalso((config) => {

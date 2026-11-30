@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { CircleCheck } from 'lucide-react'
 
 import type { CambiosRectificacion, ResultadoAccionAlerta, ResultadoRectificacion } from '@/application/hooks/useAlertas'
+import { useCambiosRemotosAlerta } from '@/application/hooks/useCambiosRemotosAlerta'
 import type { AccionCorrectiva, AlertaTermica } from '@/domain/entities/AlertaTermica'
 import { fechaHoraCompacta } from '@/lib/formato'
 import { RiskBadge } from '../../components/RiskBadge'
@@ -130,6 +131,43 @@ function ContenidoPanel({
   const [resultadoReconocer, setResultadoReconocer] = useState<ResultadoAccionAlerta | null>(null)
   const [borrador, setBorrador] = useState<BorradorAccion>(() => borradores.get(alerta.id) ?? BORRADOR_VACIO)
   const temporizador = useRef<number | null>(null)
+  const tituloCronologia = useRef<HTMLHeadingElement>(null)
+
+  // D6 (HU-23 esc. 3): otra sesión atendió esta alerta con el panel abierto.
+  // La bandeja la quita de la lista y el panel se queda con la instantánea del
+  // momento de abrirlo; sin esto seguiría ofreciendo «Registrar acción» hasta
+  // el 409 al guardar. El evento de la propia atención también llega (a veces
+  // antes que la respuesta del POST): mientras se guarda, o si el guardado fue
+  // de este panel, no cuenta como «otra persona».
+  const [atendidaRemota, setAtendidaRemota] = useState(false)
+  const [guardando, setGuardando] = useState(false)
+  const [propia, setPropia] = useState(false)
+  useCambiosRemotosAlerta(alerta.id, (evento) => {
+    if (evento.estado === 'atendida') setAtendidaRemota(true)
+  })
+  const atendidaFuera = conAccion && !guardando && !propia && (atendidaRemota || alerta.estado === 'atendida')
+  const mostrarAccion = conAccion && !atendidaFuera
+  const estadoVisible = atendidaFuera ? 'atendida' : alerta.estado
+
+  const guardar = async (datos: BorradorAccion) => {
+    setGuardando(true)
+    try {
+      const resultado = await registrarAccion(alerta.id, datos)
+      // En el mismo turno que `guardando = false` (React agrupa): no hay un
+      // render intermedio que tome la atención propia por ajena.
+      if (resultado === 'ok') setPropia(true)
+      return resultado
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!atendidaFuera) return
+    // El formulario que tenía el foco desapareció: el foco sigue en el panel.
+    const dialogo = tituloCronologia.current?.closest('[role="dialog"]')
+    if (dialogo && !dialogo.contains(document.activeElement)) tituloCronologia.current?.focus()
+  }, [atendidaFuera])
 
   useEffect(
     () => () => {
@@ -162,6 +200,11 @@ function ContenidoPanel({
   const cronologia = (
     <>
       <SidePanelBody className="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
+        {atendidaFuera && (
+          <p role="status" className="rounded-(--radius-field) bg-surface-sunken px-3 py-2 text-body text-foreground">
+            {t('alertas.atendidaPorOtraSesion')}
+          </p>
+        )}
         {registrada && (
           <p
             role="status"
@@ -204,8 +247,8 @@ function ContenidoPanel({
         <div className="flex flex-wrap items-center gap-2">
           <RiskBadge nivel={alerta.nivel_riesgo} />
           <span className="inline-flex items-center gap-1.5 text-meta text-muted">
-            <PuntoEstado tono={TONO_ESTADO[alerta.estado]} />
-            {t(`alertas.estadoAlerta.${alerta.estado}`)}
+            <PuntoEstado tono={TONO_ESTADO[estadoVisible]} />
+            {t(`alertas.estadoAlerta.${estadoVisible}`)}
           </span>
         </div>
         <SidePanelTitle className="mt-2 text-balance">{sinPrefijoRiesgo(tituloAlerta(alerta, t, i18n.resolvedLanguage), alerta.nivel_riesgo ? t(`riesgo.${alerta.nivel_riesgo}`) : null)}</SidePanelTitle>
@@ -213,7 +256,7 @@ function ContenidoPanel({
           <span className="codigo">{alerta.device_id}</span> · {fechaHoraCompacta(alerta.created_at)}
         </SidePanelDescription>
         <EvidenciaPanel alerta={alerta} />
-        {reconocer && puedeRegistrar && alerta.estado === 'pendiente' && resultadoReconocer !== 'ok' && (
+        {reconocer && puedeRegistrar && estadoVisible === 'pendiente' && resultadoReconocer !== 'ok' && (
           <Button
             type="button" variant="secondary" size="sm" className="mt-3" disabled={reconociendo}
             onClick={async (e) => {
@@ -242,7 +285,7 @@ function ContenidoPanel({
             {t(resultadoReconocer === 'conflicto' ? 'alertas.conflictoEstado' : resultadoReconocer === 'prohibido' ? 'alertas.soloFarmaceutico' : 'alertas.errorRevisar', { equipo: alerta.device_id })}
           </p>
         )}
-        {conAccion ? (
+        {mostrarAccion ? (
           <Pestanas
             className="mt-4 -mx-1"
             idBase={idBase}
@@ -255,18 +298,18 @@ function ContenidoPanel({
             ]}
           />
         ) : (
-          <h3 data-foco-cronologia tabIndex={-1} className="mt-4 border-b border-border pb-3 text-title text-foreground focus-visible:outline-none">
+          <h3 ref={tituloCronologia} data-foco-cronologia tabIndex={-1} className="mt-4 border-b border-border pb-3 text-title text-foreground focus-visible:outline-none">
             {t('alertas.cicloAtencion')}
           </h3>
         )}
       </SidePanelHeader>
-      {conAccion ? (
+      {mostrarAccion ? (
         <PanelPestana idBase={idBase} valor={pestana} direccion={direccion} className="flex min-h-0 flex-1 flex-col">
           {pestana === 'accion' ? (
             <FormularioAccionCorrectiva
               borrador={borrador}
               onBorrador={actualizarBorrador}
-              onGuardar={(datos) => registrarAccion(alerta.id, datos)}
+              onGuardar={guardar}
               onCancelar={() => {
                 borradores.delete(alerta.id)
                 onCerrar()
