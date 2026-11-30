@@ -403,4 +403,30 @@ describe('HU-23 esc. 4: cronología del detalle con decisión, justificación y 
     // El detalle es de solo lectura: ningún campo editable sobre los eventos.
     expect(within(dialogo).queryAllByRole('textbox')).toHaveLength(0)
   })
+
+  /**
+   * Revisión adversarial: con el auditor la aserción anterior es trivial (nunca
+   * tiene controles de escritura). Con un farmacéutico, que SÍ puede rectificar,
+   * los eventos registrados siguen sin campos editables ni botones de editar o
+   * borrar; solo la versión vigente ofrece «Rectificar», y rectificar abre un
+   * formulario para un evento NUEVO (el original queda intacto y marcado).
+   */
+  it('sin modificación silenciosa con un rol que puede rectificar (farmacéutico)', async () => {
+    sesionCon('farmaceutico')
+    const { dialogo, lista, entradas } = await abrirCronologia([original, rectificacion])
+    const [generada, reconocida, anterior, nueva] = entradas
+
+    expect(within(lista).queryAllByRole('textbox')).toHaveLength(0)
+    expect(within(dialogo).queryByRole('button', { name: /editar|eliminar|borrar/i })).not.toBeInTheDocument()
+    for (const entrada of [generada, reconocida, anterior]) {
+      expect(within(entrada).queryByRole('button', { name: /^rectificar$/i })).not.toBeInTheDocument()
+    }
+    // La única vía de cambio está en la versión vigente.
+    await userEvent.setup().click(within(nueva).getByRole('button', { name: /^rectificar$/i }))
+    expect(within(dialogo).getByLabelText(/motivo de la rectificación/i)).toHaveValue('')
+    // La acción original no se vuelve editable: sigue como texto, marcada «Rectificada».
+    expect(within(anterior).queryAllByRole('textbox')).toHaveLength(0)
+    expect(anterior).toHaveTextContent('Justificación: La sonda marcó 9,1 °C durante 12 min')
+    expect(within(anterior).getByText('Rectificada')).toBeInTheDocument()
+  })
 })
