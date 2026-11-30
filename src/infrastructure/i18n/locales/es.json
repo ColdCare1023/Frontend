@@ -2714,7 +2714,7 @@
   },
   "configuracionEquipos": {
     "titulo": "Historial de configuración",
-    "descripcion": "Cambios del hardware con su autor y su vigencia. Solo lectura.",
+    "descripcion": "Quién cambió qué y cuándo. Solo lectura.",
     "chipCategoria": "Categoría: {{valor}}",
     "chipPeriodo": "Periodo: {{valor}}",
     "filtro": {
@@ -2737,7 +2737,7 @@
     "resultados_other": "{{count}} cambios",
     "noEncontrado": "No encontramos el equipo «{{equipo}}».",
     "sinEquipos": "Aún no hay equipos con historial",
-    "sinEquiposDetalle": "Cuando se registre un equipo, sus cambios de configuración aparecerán aquí.",
+    "sinEquiposDetalle": "Aquí verás los cambios de cada equipo.",
     "vacioFiltros": "Sin cambios para estos filtros.",
     "resumen": {
       "etiqueta": "Resumen del historial",
@@ -2748,11 +2748,11 @@
     "rail": {
       "etiqueta": "Alcance del historial",
       "soloLectura": "Solo lectura",
-      "soloLecturaDetalle": "Este historial no se puede editar ni borrar: cada cambio de configuración agrega una entrada nueva con el valor anterior, el nuevo, quién lo hizo y cuándo.",
+      "soloLecturaDetalle": "No se puede editar ni borrar: cada cambio agrega una entrada nueva.",
       "telemetria": "Telemetría intacta",
-      "telemetriaDetalle": "Un cambio de configuración no recalcula ni reescribe las lecturas ya registradas ni sus sellos de integridad.",
+      "telemetriaDetalle": "Un cambio no recalcula ni reescribe las lecturas ya registradas.",
       "rango": "Rango 2⁠–⁠8 °C fijo",
-      "rangoDetalle": "El rango térmico objetivo de 2 a 8 °C es un parámetro de la investigación: no forma parte de la configuración editable del hardware."
+      "rangoDetalle": "El rango 2⁠–⁠8 °C es fijo: no forma parte de la configuración editable."
     },
     "cambiosRegistrados": "Cambios registrados"
   },

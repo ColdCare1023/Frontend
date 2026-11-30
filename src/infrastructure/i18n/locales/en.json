@@ -2714,7 +2714,7 @@
   },
   "configuracionEquipos": {
     "titulo": "Configuration history",
-    "descripcion": "Hardware changes with their author and validity. Read-only.",
+    "descripcion": "Who changed what, and when. Read only.",
     "chipCategoria": "Category: {{valor}}",
     "chipPeriodo": "Period: {{valor}}",
     "filtro": {
@@ -2737,7 +2737,7 @@
     "resultados_other": "{{count}} changes",
     "noEncontrado": "We could not find unit “{{equipo}}”.",
     "sinEquipos": "There are no units with history yet",
-    "sinEquiposDetalle": "When a unit is registered, its configuration changes will appear here.",
+    "sinEquiposDetalle": "Each device's changes appear here.",
     "vacioFiltros": "No changes for these filters.",
     "resumen": {
       "etiqueta": "History summary",
@@ -2748,11 +2748,11 @@
     "rail": {
       "etiqueta": "Scope of the history",
       "soloLectura": "Read-only",
-      "soloLecturaDetalle": "This history cannot be edited or deleted: each configuration change adds a new entry with the previous value, the new one, who made it and when.",
+      "soloLecturaDetalle": "It cannot be edited or deleted: each change adds a new entry.",
       "telemetria": "Telemetry untouched",
-      "telemetriaDetalle": "A configuration change does not recalculate or rewrite readings already recorded or their integrity seals.",
+      "telemetriaDetalle": "A change does not recalculate or rewrite recorded readings.",
       "rango": "Fixed 2⁠–⁠8 °C range",
-      "rangoDetalle": "The 2 to 8 °C target range is a research parameter: it is not part of the editable hardware configuration."
+      "rangoDetalle": "The 2⁠–⁠8 °C range is fixed: it is not part of the editable configuration."
     },
     "cambiosRegistrados": "Recorded changes"
   },

@@ -2,7 +2,6 @@ import { useEtiquetasEquipo } from '../components/registros/useEtiquetasEquipo'
 import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Info, Lock, ShieldCheck } from 'lucide-react'
 
 import { useHistorialConfiguracion, type FiltrosHistorialConfiguracion } from '@/application/hooks/useHistorialConfiguracion'
 import { CATEGORIAS_HISTORIAL, type CategoriaHistorial } from '@/domain/entities/Dispositivo'
@@ -189,22 +188,13 @@ export function ConfiguracionEquiposPage() {
             />
           )}
           <TarjetaRail titulo={t('configuracionEquipos.rail.soloLectura')}>
-            <p className="flex items-start gap-2 text-body text-subtle">
-              <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
-              {t('configuracionEquipos.rail.soloLecturaDetalle')}
-            </p>
+            <p className="text-body text-subtle">{t('configuracionEquipos.rail.soloLecturaDetalle')}</p>
           </TarjetaRail>
           <TarjetaRail titulo={t('configuracionEquipos.rail.telemetria')}>
-            <p className="flex items-start gap-2 text-body text-subtle">
-              <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success-700" />
-              {t('configuracionEquipos.rail.telemetriaDetalle')}
-            </p>
+            <p className="text-body text-subtle">{t('configuracionEquipos.rail.telemetriaDetalle')}</p>
           </TarjetaRail>
           <TarjetaRail titulo={t('configuracionEquipos.rail.rango')}>
-            <p className="flex items-start gap-2 text-body text-subtle">
-              <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
-              {t('configuracionEquipos.rail.rangoDetalle')}
-            </p>
+            <p className="text-body text-subtle">{t('configuracionEquipos.rail.rangoDetalle')}</p>
           </TarjetaRail>
         </SeccionDetalle>
       </aside>
