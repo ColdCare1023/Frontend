@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleCheck, Eye, EyeOff, KeyRound } from 'lucide-react'
+import { CircleCheck, Eye, EyeOff } from 'lucide-react'
 
 import type { ResultadoCrear } from '@/application/hooks/useUsuarios'
 import type { Usuario } from '@/domain/entities/Usuario'
@@ -186,7 +186,6 @@ export function PanelNuevoUsuario({
                     {exito.password}
                   </code>
                   <Button variant="secondary" size="sm" onClick={() => void copiar()}>
-                    <KeyRound />
                     <span key={copiado ? 'si' : 'no'} className="animate-(--animate-swap)">
                       {t(copiado ? 'usuarios.copiado' : 'usuarios.copiar')}
                     </span>
@@ -282,7 +281,6 @@ export function PanelNuevoUsuario({
                     </button>
                   </div>
                   <Button variant="secondary" onClick={generar}>
-                    <KeyRound />
                     {t('usuarios.generarPassword')}
                   </Button>
                 </div>

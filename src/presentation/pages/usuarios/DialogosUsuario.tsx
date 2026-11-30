@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { KeyRound } from 'lucide-react'
 
 import type { MotivoDesactivacion, PasswordTemporal, Usuario } from '@/domain/entities/Usuario'
 import { MOTIVOS_DESACTIVACION } from '@/domain/entities/Usuario'
@@ -216,7 +215,6 @@ export function DialogoTemporal({
             </code>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => void copiar()}>
-                <KeyRound />
                 <span key={copiada ? 'si' : 'no'} className="animate-(--animate-swap)">
                   {t(copiada ? 'usuarios.copiado' : 'usuarios.copiar')}
                 </span>
