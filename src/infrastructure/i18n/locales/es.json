@@ -1298,7 +1298,6 @@
       "SESION_RECHAZADA": "Sesión rechazada",
       "EXPORTAR_BITACORA": "Bitácora exportada"
     },
-    "meta": "{{n}} acciones · {{desde}} – {{hasta}}",
     "buscarAccion": "Buscar acción",
     "usuariosDistintos": "Usuarios distintos",
     "sinUsuario": "Sin sesión",
@@ -1459,8 +1458,6 @@
     "copiar": "Copiar",
     "copiado": "Copiado",
     "confirmar": "Confirmar",
-    "meta_one": "{{count}} cuenta",
-    "meta_other": "{{count}} cuentas",
     "guiaPendientes_one": "{{count}} persona aún no elige su contraseña.",
     "guiaPendientes_other": "{{count}} personas aún no eligen su contraseña.",
     "guiaTodoEnOrden": "Todas las cuentas activas tienen contraseña.",

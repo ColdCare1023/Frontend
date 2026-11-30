@@ -1298,7 +1298,6 @@
       "SESION_RECHAZADA": "Session rejected",
       "EXPORTAR_BITACORA": "Audit log exported"
     },
-    "meta": "{{n}} actions · {{desde}} – {{hasta}}",
     "buscarAccion": "Search action",
     "usuariosDistintos": "Distinct users",
     "sinUsuario": "No session",
@@ -1459,8 +1458,6 @@
     "copiar": "Copy",
     "copiado": "Copied",
     "confirmar": "Confirm",
-    "meta_one": "{{count}} account",
-    "meta_other": "{{count}} accounts",
     "guiaPendientes_one": "{{count}} person hasn't chosen a password yet.",
     "guiaPendientes_other": "{{count}} people haven't chosen a password yet.",
     "guiaTodoEnOrden": "All active accounts have a password.",

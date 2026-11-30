@@ -213,11 +213,6 @@ export function AuditoriaPage() {
   }, [registros])
   const maxCategoria = Math.max(1, ...porCategoria.map((c) => c.total))
 
-  const meta =
-    registros.length > 0
-      ? t('auditoria.meta', { n: registros.length, desde: fechaHora(registros.at(-1)?.created_at).split(',')[0], hasta: fechaHora(registros[0].created_at).split(',')[0] })
-      : undefined
-
   const alcance = <p className="text-meta text-faint">{t('auditoria.alcancePanel')}</p>
 
   const barra = (
@@ -461,7 +456,8 @@ export function AuditoriaPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader titulo={t('auditoria.titulo')} meta={meta}>
+      {/* El total y las fechas ya van en la paginación y en los grupos por día. */}
+      <PageHeader titulo={t('auditoria.titulo')}>
         <Button
           variant="secondary"
           onClick={() => void exportarCsv()}

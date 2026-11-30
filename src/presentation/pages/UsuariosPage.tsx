@@ -97,10 +97,8 @@ export function UsuariosPage() {
 
   return (
     <div>
-      <PageHeader
-        titulo={t('usuarios.titulo')}
-        meta={!cargando && !errorCarga && usuarios.length > 0 ? t('usuarios.meta', { count: usuarios.length }) : undefined}
-      >
+      {/* El total ya lo dice la paginación al pie de la tabla. */}
+      <PageHeader titulo={t('usuarios.titulo')}>
         {nuevo}
       </PageHeader>
 
