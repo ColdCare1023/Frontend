@@ -120,7 +120,7 @@ describe('Lista de dispositivos (HU-43, RF-18)', () => {
     montar([], { errorCarga: true, consultar })
 
     expect(screen.getByRole('alert')).toHaveTextContent(/no pudimos cargar/i)
-    expect(screen.queryByText(/no hay dispositivos/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/no hay equipos/i)).not.toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('button', { name: /volver a intentar/i }))
     expect(consultar).toHaveBeenCalled()
   })
@@ -146,7 +146,7 @@ describe('Lista de dispositivos (HU-43, RF-18)', () => {
 
   it('avisa cuando no hay dispositivos y ofrece registrar el primero', () => {
     montar([])
-    expect(screen.getByText(/no hay dispositivos/i)).toBeInTheDocument()
+    expect(screen.getByText(/no hay equipos/i)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /Registrar equipo/ }).length).toBeGreaterThanOrEqual(2)
   })
 
@@ -169,12 +169,12 @@ describe('Lista de dispositivos (HU-43, RF-18)', () => {
     expect(confirmarBroker).toHaveBeenCalledWith('FARM-01-CDL', 'Usuario creado')
   })
 
-  it('HU-44: «Reenviar» de la fila no se repite mientras el anterior está en curso', async () => {
+  it('HU-44: «Verificar» de la fila no se repite mientras el anterior está en curso', async () => {
     let terminar: (valor: string) => void = () => {}
     const reenviarDesafio = vi.fn(() => new Promise<string>((resolver) => { terminar = resolver }))
     montar([dispositivo({ posesion_pendiente: true, rotacion_por_compromiso: true })], { reenviarDesafio })
     const user = userEvent.setup()
-    const boton = screen.getByRole('button', { name: 'Reenviar desafío: FARM-01-CDL' })
+    const boton = screen.getByRole('button', { name: 'Volver a verificar: FARM-01-CDL' })
     await user.click(boton)
     expect(boton).toBeDisabled()
     await user.click(boton)
@@ -187,7 +187,7 @@ describe('Lista de dispositivos (HU-43, RF-18)', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: /Opciones: FARM-01-CDL/ }))
     expect(await screen.findByRole('menuitem', { name: 'Calibración' })).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: 'Seguridad y credencial' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Seguridad' })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /Dar de baja|Revocar/ })).toBeNull()
   })
 
@@ -394,9 +394,9 @@ describe('Detalle de dispositivo (pestañas)', () => {
       { reenviarDesafio },
       '/dispositivos/FARM-01-CDL?tab=seguridad',
     )
-    expect(screen.getAllByText('Telemetría retenida').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Esperando prueba de posesión').length).toBeGreaterThan(0)
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Reenviar desafío' }))
+    expect(screen.getAllByText('Lecturas en espera').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Esperando que el equipo use la clave nueva').length).toBeGreaterThan(0)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Volver a verificar' }))
     expect(reenviarDesafio).toHaveBeenCalledWith('FARM-01-CDL')
   })
 })

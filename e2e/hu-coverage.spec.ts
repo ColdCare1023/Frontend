@@ -34,7 +34,7 @@ test('HU-44 permite revocar credencial MQTT con confirmación y sin exponer secr
   await entrarComoAdmin(page)
   await irA(page, '/dispositivos')
   await abrirOpcionesEquipo(page, 'FARM-01-CDL')
-  await page.getByRole('menuitem', { name: 'Seguridad y credencial' }).click()
+  await page.getByRole('menuitem', { name: 'Seguridad' }).click()
   // La revocación vive en la zona de riesgo de la pestaña Seguridad.
   await page.getByRole('button', { name: 'Revocar credencial…' }).click()
   // FE-003: confirmación con motivo obligatorio, que queda en la auditoría.
@@ -47,6 +47,6 @@ test('HU-44 permite revocar credencial MQTT con confirmación y sin exponer secr
   await expect(page.getByText(/Credencial revocada en el sistema, pero el broker no completó la revocación/)).toBeVisible()
   await expect(page.getByText(/Credencial revocada: el sistema ya no acepta/)).toHaveCount(0)
   // HU-44 Escenario 3: queda pendiente retirar el usuario en la consola del broker.
-  await expect(page.getByText('Pendiente en el broker: retirar usuario').first()).toBeVisible()
+  await expect(page.getByText('Falta retirar su acceso en la consola').first()).toBeVisible()
   await expect(page.getByTestId('token-rotado')).toHaveCount(0)
 })

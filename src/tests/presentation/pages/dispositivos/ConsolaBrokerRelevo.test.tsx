@@ -72,7 +72,7 @@ describe('ConsolaBroker — HU-44 esc. 3: expulsión de sesión pendiente', () =
     )
 
     expect(screen.queryByText(/dispositivos\.(brokerPendiente|confirmarBrokerDescripcion)\./)).not.toBeInTheDocument()
-    expect(screen.getByText(/expulsar la sesión abierta del nodo/i)).toBeInTheDocument()
+    expect(screen.getByText(/cerrar su sesión en la consola/i)).toBeInTheDocument()
     expect(screen.getByText(/reintentar la expulsión de la sesión de FARM-01-CDL/i)).toBeInTheDocument()
   })
 })

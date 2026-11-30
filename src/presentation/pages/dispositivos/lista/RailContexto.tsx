@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { CalendarClock, HardDrive } from 'lucide-react'
 
 import { CAPACIDAD_BUFFER_LITTLEFS, estadoCalibracion, type Dispositivo, type EstadoCalibracion } from '@/domain/entities/Dispositivo'
 import { fechaDia, fechaHora } from '@/lib/formato'
@@ -30,10 +29,7 @@ export function RailContexto({ dispositivos }: { dispositivos: readonly Disposit
       className="col-span-12 grid grid-cols-1 content-start gap-3 sm:grid-cols-2 xl:gap-4"
     >
       <section aria-labelledby="rail-calibraciones" className="superficie p-4">
-        <h2 id="rail-calibraciones" className="mb-3 flex items-center justify-between gap-2 text-title text-foreground">
-          {t('dispositivos.rail.calibraciones')}
-          <CalendarClock aria-hidden className="size-4 text-muted" />
-        </h2>
+        <h2 id="rail-calibraciones" className="mb-3 text-title text-foreground">{t('dispositivos.rail.calibraciones')}</h2>
         {calibraciones.length === 0 ? (
           <p className="text-meta text-muted">{t('dispositivos.rail.sinActivos')}</p>
         ) : (
@@ -73,10 +69,7 @@ export function RailContexto({ dispositivos }: { dispositivos: readonly Disposit
       </section>
 
       <section aria-labelledby="rail-buffer" className="superficie p-4">
-        <h2 id="rail-buffer" className="mb-3 flex items-center justify-between gap-2 text-title text-foreground">
-          {t('dispositivos.rail.buffer')}
-          <HardDrive aria-hidden className="size-4 text-muted" />
-        </h2>
+        <h2 id="rail-buffer" className="mb-3 text-title text-foreground">{t('dispositivos.rail.buffer')}</h2>
         {activos.length === 0 ? (
           <p className="text-meta text-muted">{t('dispositivos.rail.sinActivos')}</p>
         ) : (

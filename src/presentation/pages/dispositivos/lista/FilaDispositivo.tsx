@@ -1,7 +1,6 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { CalendarClock, FlaskConical, MapPin, Minus, Settings2, ShieldCheck, TrendingDown, TrendingUp } from 'lucide-react'
 
 import { estadoCalibracion, umbralSilencioSegundos, type Dispositivo } from '@/domain/entities/Dispositivo'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
@@ -90,8 +89,7 @@ export const FilaDispositivo = memo(function FilaDispositivo({
     >
       {/* Equipo */}
       <div className={cn('min-w-0', ampliada && 'sm:row-span-2 lg:row-span-1')}>
-        <h3 className="flex min-w-0 items-center gap-2">
-          <IconoEquipo estado={estado} className="size-4" />
+        <h3 className="min-w-0">
           <Link
             to={ruta}
             state={{ desde }}
@@ -110,7 +108,11 @@ export const FilaDispositivo = memo(function FilaDispositivo({
           {dispositivo.ubicacion}
         </p>
         <div id={idEstado} className="relative z-10 mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta">
-          <span className={cn('font-medium', TEXTO_EQUIPO[estado])}>{textoEstado}</span>
+          {/* El icono de estado va junto a su texto, no delante del nombre. */}
+          <span className={cn('inline-flex items-center gap-1.5 font-medium', TEXTO_EQUIPO[estado])}>
+            <IconoEquipo estado={estado} className="size-3.5" />
+            {textoEstado}
+          </span>
           {dispositivo.activo ? (
             <>
               {(ampliada || (dispositivo.estado_conectividad !== 'online' && estado !== 'sin_conexion')) && (
@@ -119,7 +121,12 @@ export const FilaDispositivo = memo(function FilaDispositivo({
               {dispositivo.estado_operativo && dispositivo.estado_operativo !== 'OPERATIVO' && estado !== 'sin_datos' && estado !== 'falla_sensor' && (
                 <Badge variant="critical">{t(`dispositivos.estadoOperativo.${dispositivo.estado_operativo}`)}</Badge>
               )}
-              {dispositivo.broker_pendiente && (
+              {/* Una sola insignia de seguridad, la más urgente; el resto vive en la pestaña Seguridad. */}
+              {dispositivo.rotacion_por_compromiso && estado !== 'retenida' ? (
+                <Badge variant="critical" title={t('dispositivos.lecturasEnEsperaAyuda')}>{t('dispositivos.telemetriaRetenida')}</Badge>
+              ) : dispositivo.posesion_pendiente ? (
+                <Badge variant="warn" title={t('dispositivos.posesionPendienteAyuda')}>{t('dispositivos.posesionPendiente')}</Badge>
+              ) : dispositivo.broker_pendiente ? (
                 <Badge
                   variant="warn"
                   title={dispositivo.broker_pendiente_desde
@@ -128,13 +135,7 @@ export const FilaDispositivo = memo(function FilaDispositivo({
                 >
                   {t(`dispositivos.brokerPendiente.${dispositivo.broker_pendiente}`, { defaultValue: t('dispositivos.brokerPendienteOtra', { operacion: dispositivo.broker_pendiente }) })}
                 </Badge>
-              )}
-              {dispositivo.rotacion_por_compromiso && estado !== 'retenida' && (
-                <Badge variant="critical" title={t('dispositivos.telemetriaRetenidaAyuda')}>{t('dispositivos.telemetriaRetenida')}</Badge>
-              )}
-              {dispositivo.posesion_pendiente && (
-                <Badge variant="warn" title={t('dispositivos.posesionPendienteAyuda')}>{t('dispositivos.posesionPendiente')}</Badge>
-              )}
+              ) : null}
               {(ampliada || calibracion === 'vencida' || calibracion === 'proxima_a_vencer') && <Badge
                 variant={calibracion === 'vencida' ? 'critical' : calibracion === 'proxima_a_vencer' ? 'warn' : 'outline'}
                 title={dispositivo.fecha_proxima_calibracion
@@ -199,29 +200,13 @@ export const FilaDispositivo = memo(function FilaDispositivo({
       <div className={cn('relative z-10 flex flex-wrap items-center justify-start gap-2 sm:col-start-3 sm:row-start-1 sm:justify-end sm:gap-1', ampliada && 'sm:row-span-2 lg:col-start-4 lg:row-span-1')}>
         {accion && <AccionContextual dispositivo={dispositivo} accion={accion} className="max-sm:flex-1" />}
         <ActionMenu label={dispositivo.id}>
-          <ActionMenuLabel>{t('dispositivos.menu.grupoIrA')}</ActionMenuLabel>
-          <Button variant="ghost" size="sm" onClick={() => irA('calibracion')}>
-            <CalendarClock />
-            {t('dispositivos.menu.calibracion')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => irA('ubicacion')}>
-            <MapPin />
-            {t('dispositivos.menu.ubicacion')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => irA('configuracion')}>
-            <Settings2 />
-            {t('dispositivos.menu.configuracion')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => irA('seguridad')}>
-            <ShieldCheck />
-            {t('dispositivos.menu.seguridad')}
-          </Button>
+          <Button variant="ghost" size="sm" onClick={() => irA('calibracion')}>{t('dispositivos.menu.calibracion')}</Button>
+          <Button variant="ghost" size="sm" onClick={() => irA('ubicacion')}>{t('dispositivos.menu.ubicacion')}</Button>
+          <Button variant="ghost" size="sm" onClick={() => irA('configuracion')}>{t('dispositivos.menu.configuracion')}</Button>
+          <Button variant="ghost" size="sm" onClick={() => irA('seguridad')}>{t('dispositivos.menu.seguridad')}</Button>
           {MODO_DEMO && <ActionMenuLabel>{t('dispositivos.grupoDemo')}</ActionMenuLabel>}
           {MODO_DEMO && (
-            <Button variant="ghost" size="sm" onClick={() => alProbarIoT(dispositivo.id)}>
-              <FlaskConical />
-              {t('dispositivos.probarIoT')}
-            </Button>
+            <Button variant="ghost" size="sm" onClick={() => alProbarIoT(dispositivo.id)}>{t('dispositivos.probarIoT')}</Button>
           )}
         </ActionMenu>
       </div>
@@ -242,8 +227,6 @@ function resumenCinta(cinta: CintaEquipo, t: T): string {
   return partes.length > 0 ? partes.join(' · ') : t('dispositivos.lista.cintaSinEventos')
 }
 
-const ICONO_SENTIDO = { sube: TrendingUp, baja: TrendingDown, estable: Minus } as const
-
 /**
  * Valor con la unidad a su escala (DIRECTION §6), la tendencia corta de las
  * últimas lecturas y la Regla M. La Regla de la fila no anima su marca: hay
@@ -262,7 +245,6 @@ function LecturaFila({
 }) {
   const { t } = useTranslation()
   const calculo = tendencia?.estado === 'listo' ? calcularTendencia(tendencia.puntos) : null
-  const Icono = calculo ? ICONO_SENTIDO[calculo.sentido] : null
   const valor = calculo ? formatearCifra(Math.abs(calculo.pendiente)) : ''
   const textoTendencia = calculo ? t(`dispositivos.tendencia.${calculo.sentido}`, { valor }) : null
   // Subir junto al límite superior (o bajar junto al inferior) es el aviso que importa.
@@ -283,9 +265,8 @@ function LecturaFila({
       </div>
       <Regla tamano="m" valor={temperatura} tono={tonoDeEstado(estado)} className="mt-2 w-full max-w-44 [&_.regla__carro]:transition-none" />
       <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-meta text-faint">
-        {Icono && textoTendencia && (
+        {textoTendencia && (
           <span className={cn('inline-flex items-center gap-1', haciaLimite ? 'font-medium text-warning-700' : 'text-muted')}>
-            <Icono aria-hidden className="size-3.5" />
             {textoTendencia}
             <span aria-hidden>·</span>
           </span>
