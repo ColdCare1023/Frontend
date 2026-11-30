@@ -250,7 +250,7 @@ describe('EstadoServicioPage — GET /health/detalle (solo administrador)', () =
     expect(proxy).toHaveAttribute('data-tono', 'aviso')
     expect(proxy).toHaveTextContent('Revisar')
     expect(within(proxy).getByText('Esquema recibido').nextElementSibling).toHaveTextContent('http')
-    expect(proxy).toHaveTextContent('El servidor recibe las peticiones como http')
+    expect(proxy).toHaveTextContent('El servidor recibe http')
     // B-11: con el valor por omisión el proxy de la plataforma no es de confianza.
     expect(within(proxy).getByText('Proxies de confianza (FORWARDED_ALLOW_IPS)').nextElementSibling).toHaveTextContent('127.0.0.1')
     expect(within(proxy).getByText('IP de cliente pública').nextElementSibling).toHaveTextContent('No')

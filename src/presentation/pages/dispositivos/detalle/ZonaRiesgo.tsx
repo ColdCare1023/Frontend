@@ -36,7 +36,7 @@ export function ZonaRiesgo({ dispositivo, alRevocar }: { dispositivo: Dispositiv
                 ? t('dispositivos.seguridadTab.yaRevocada', {
                     fecha: dispositivo.mqtt_credencial_actualizada_en ? fechaHora(dispositivo.mqtt_credencial_actualizada_en) : '—',
                   })
-                : t('dispositivos.revocarCredencialDescripcion', { id: dispositivo.id })}
+                : t('dispositivos.seguridadTab.revocarFilaDetalle')}
             </p>
           </div>
           {!revocada && (

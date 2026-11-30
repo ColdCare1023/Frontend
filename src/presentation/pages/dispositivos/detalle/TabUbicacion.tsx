@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useTranslation } from 'react-i18next'
-import { History, MapPin, Pencil, UserRound } from 'lucide-react'
 
 import type { Dispositivo } from '@/domain/entities/Dispositivo'
 import { fechaCorta } from '@/lib/formato'
@@ -33,7 +33,6 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
       <EditableEnLinea
         id="ubicacion"
         titulo={t('dispositivos.editarInstalacion')}
-        icono={MapPin}
         etiquetaEditar={t('dispositivos.ubicacionTab.editarUbicacionA', { id: dispositivo.id })}
         inicial={{
           ubicacion: dispositivo.ubicacion ?? '',
@@ -117,7 +116,6 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
       <EditableEnLinea
         id="responsable"
         titulo={t('dispositivos.editarResponsable')}
-        icono={UserRound}
         etiquetaEditar={t('dispositivos.ubicacionTab.editarResponsableA', { id: dispositivo.id })}
         inicial={{
           nombre: dispositivo.responsable_nombre ?? '',
@@ -157,9 +155,9 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
         )}
       />
 
-      <Tarjeta id="ubicacion-cambios" titulo={t('dispositivos.ubicacionTab.cambios')} icono={History} className="col-span-12">
+      <SeccionDetalle titulo={t('dispositivos.ubicacionTab.cambios')} className="col-span-12">
         <LineaTiempoCambios cambios={cambios} cargando={cargando} campos={CAMPOS_CAMBIOS} className="max-h-70 overflow-y-auto" />
-      </Tarjeta>
+      </SeccionDetalle>
     </div>
   )
 }
@@ -171,7 +169,6 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
 function EditableEnLinea<F extends Record<string, string>>({
   id,
   titulo,
-  icono,
   etiquetaEditar,
   inicial,
   guardar,
@@ -180,7 +177,6 @@ function EditableEnLinea<F extends Record<string, string>>({
 }: {
   id: string
   titulo: string
-  icono: React.ComponentType<{ className?: string }>
   etiquetaEditar: string
   inicial: F
   guardar: (form: F) => Promise<string | null>
@@ -220,7 +216,6 @@ function EditableEnLinea<F extends Record<string, string>>({
     <Tarjeta
       id={`tarjeta-${id}`}
       titulo={titulo}
-      icono={icono}
       className="col-span-12 lg:col-span-6"
       accion={
         !editando && (
@@ -235,7 +230,6 @@ function EditableEnLinea<F extends Record<string, string>>({
               setEditando(true)
             }}
           >
-            <Pencil />
             {t('dispositivos.ubicacionTab.editar')}
           </Button>
         )

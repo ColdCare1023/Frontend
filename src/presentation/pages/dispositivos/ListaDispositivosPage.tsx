@@ -3,7 +3,7 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { Plus, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
@@ -129,10 +129,7 @@ export function ListaDispositivosPage() {
       <PageHeader
         titulo={t('dispositivos.titulo')}
       >
-        <Button onClick={() => setRegistrando(true)}>
-          <Plus />
-          {t('dispositivos.nuevoEquipo')}
-        </Button>
+        <Button onClick={() => setRegistrando(true)}>{t('dispositivos.nuevoEquipo')}</Button>
       </PageHeader>
 
       {cargando && dispositivos.length === 0 ? (
@@ -159,10 +156,7 @@ export function ListaDispositivosPage() {
             </ol>
           }
         >
-          <Button className="mt-4" onClick={() => setRegistrando(true)}>
-            <Plus />
-            {t('dispositivos.nuevoEquipo')}
-          </Button>
+          <Button className="mt-4" onClick={() => setRegistrando(true)}>{t('dispositivos.nuevoEquipo')}</Button>
         </EstadoVacio>
       ) : (
         <div className="grid grid-cols-12 gap-3 xl:gap-4">

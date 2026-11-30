@@ -50,7 +50,7 @@ describe('ConsolaBroker — HU-44 esc. 2', () => {
     const usuario = userEvent.setup()
     render(<MemoryRouter><TabSeguridad dispositivo={dispositivo()} /></MemoryRouter>)
 
-    await usuario.type(screen.getByLabelText('Token cargado en el nodo como relevo'), TOKEN)
+    await usuario.type(screen.getByLabelText('Clave cargada en el equipo'), TOKEN)
     await usuario.click(screen.getByRole('button', { name: /confirmar en la consola/i }))
 
     expect(flota.confirmarBroker).toHaveBeenCalledWith('FARM-01-CDL', '', TOKEN)
@@ -59,7 +59,7 @@ describe('ConsolaBroker — HU-44 esc. 2', () => {
   it('con el broker manual no pide token', () => {
     render(<MemoryRouter><TabSeguridad dispositivo={dispositivo({ broker_pendiente_motivo: 'modo_manual' })} /></MemoryRouter>)
 
-    expect(screen.queryByLabelText('Token cargado en el nodo como relevo')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Clave cargada en el equipo')).not.toBeInTheDocument()
   })
 })
 
@@ -72,7 +72,7 @@ describe('ConsolaBroker — HU-44 esc. 3: expulsión de sesión pendiente', () =
     )
 
     expect(screen.queryByText(/dispositivos\.(brokerPendiente|confirmarBrokerDescripcion)\./)).not.toBeInTheDocument()
-    expect(screen.getByText(/expulsar la sesión abierta del nodo/i)).toBeInTheDocument()
-    expect(screen.getByText(/reintentar la expulsión de la sesión de FARM-01-CDL/i)).toBeInTheDocument()
+    expect(screen.getByText(/cerrar su sesión en la consola/i)).toBeInTheDocument()
+    expect(screen.getByText(/la sesión de FARM-01-CDL sigue abierta/i)).toBeInTheDocument()
   })
 })

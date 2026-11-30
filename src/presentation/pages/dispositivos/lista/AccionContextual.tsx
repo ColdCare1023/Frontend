@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import * as Popover from '@radix-ui/react-popover'
-import { CalendarClock, CircleCheck, RefreshCw } from 'lucide-react'
 
 import type { Dispositivo } from '@/domain/entities/Dispositivo'
 import { fechaHora } from '@/lib/formato'
@@ -42,7 +41,6 @@ export function AccionContextual({
         className={cn('relative z-10', className)}
         onClick={() => navigate(`/dispositivos/${encodeURIComponent(dispositivo.id)}?tab=calibracion&accion=registrar`)}
       >
-        <CalendarClock aria-hidden />
         {t('dispositivos.accionFila.calibrar')}
       </Button>
     )
@@ -91,7 +89,6 @@ function ReenviarDesafio({ dispositivo, variante, className }: { dispositivo: Di
         onClick={() => void reenviar()}
         className={cn('relative z-10', className)}
       >
-        <RefreshCw aria-hidden />
         {t(enviando ? 'dispositivos.accionFila.reenviando' : 'dispositivos.accionFila.reenviar')}
       </Button>
       <span role="status" className="sr-only">{resultado}</span>
@@ -138,7 +135,6 @@ function ConfirmarConsola({ dispositivo, variante, className }: { dispositivo: D
           aria-label={t('dispositivos.accionFila.confirmarA', { id: dispositivo.id })}
           className={cn('relative z-10', className)}
         >
-          <CircleCheck aria-hidden />
           {t('dispositivos.accionFila.confirmar')}
         </Button>
       </Popover.Trigger>

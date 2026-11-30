@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleCheck, KeyRound, RefreshCw, Server } from 'lucide-react'
 
 import { estadoCredencial, type CausaRotacion, type CredencialRotada, type Dispositivo } from '@/domain/entities/Dispositivo'
 import { fechaHora } from '@/lib/formato'
@@ -27,8 +26,7 @@ export function TabSeguridad({ dispositivo }: { dispositivo: Dispositivo }) {
       )}
       <Tarjeta
         id="seguridad-credencial"
-        titulo={t('dispositivos.credencialEstado')}
-        icono={KeyRound}
+        titulo={t('dispositivos.claveEquipo')}
         className="col-span-12 lg:col-span-7"
         accion={<Badge variant={credencial === 'revocada' || credencial === 'error' ? 'critical' : credencial === 'pendiente' ? 'warn' : 'outline'}>{t(`dispositivos.credencial.${credencial}`)}</Badge>}
       >
@@ -38,10 +36,11 @@ export function TabSeguridad({ dispositivo }: { dispositivo: Dispositivo }) {
           </p>
         )}
         <div className="space-y-2">
-          {dispositivo.rotacion_por_compromiso && (
-            <Aviso tono="critical" ayuda={t('dispositivos.telemetriaRetenidaAyuda')}>{t('dispositivos.telemetriaRetenida')}</Aviso>
-          )}
-          {dispositivo.posesion_pendiente && <AvisoPosesion dispositivo={dispositivo} />}
+          {dispositivo.posesion_pendiente ? (
+            <AvisoPosesion dispositivo={dispositivo} enEspera={Boolean(dispositivo.rotacion_por_compromiso)} />
+          ) : dispositivo.rotacion_por_compromiso ? (
+            <Aviso tono="critical" ayuda={t('dispositivos.lecturasEnEsperaAyuda')}>{t('dispositivos.telemetriaRetenida')}</Aviso>
+          ) : null}
         </div>
         <RotarCredencial dispositivo={dispositivo} />
       </Tarjeta>
@@ -53,7 +52,8 @@ export function TabSeguridad({ dispositivo }: { dispositivo: Dispositivo }) {
   )
 }
 
-function AvisoPosesion({ dispositivo }: { dispositivo: Dispositivo }) {
+/** Con las lecturas en espera, un solo aviso: qué pasa y qué falta, con su acción. */
+function AvisoPosesion({ dispositivo, enEspera }: { dispositivo: Dispositivo; enEspera: boolean }) {
   const { t } = useTranslation()
   const { reenviarDesafio } = useFlota()
   const [enviando, setEnviando] = useState(false)
@@ -70,10 +70,10 @@ function AvisoPosesion({ dispositivo }: { dispositivo: Dispositivo }) {
 
   return (
     <Aviso
-      tono="warn"
+      tono={enEspera ? 'critical' : 'warn'}
       ayuda={
         <>
-          <p>{t('dispositivos.posesionPendienteAyuda')}</p>
+          <p>{enEspera ? t('dispositivos.posesionPendiente') : t('dispositivos.posesionPendienteAyuda')}</p>
           <Button
             variant="secondary"
             size="sm"
@@ -82,14 +82,13 @@ function AvisoPosesion({ dispositivo }: { dispositivo: Dispositivo }) {
             title={t('dispositivos.reenviarDesafioAyuda')}
             onClick={() => void reenviar()}
           >
-            <RefreshCw />
             {t('dispositivos.reenviarDesafio')}
           </Button>
           <MensajeFormulario className="mt-2" mensaje={resultado} />
         </>
       }
     >
-      {t('dispositivos.posesionPendiente')}
+      {enEspera ? t('dispositivos.telemetriaRetenida') : t('dispositivos.posesionPendiente')}
     </Aviso>
   )
 }
@@ -138,7 +137,6 @@ function RotarCredencial({ dispositivo }: { dispositivo: Dispositivo }) {
     return (
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <Button variant="secondary" disabled={!dispositivo.activo} onClick={() => setAbierto(true)}>
-          <KeyRound />
           {t('dispositivos.rotarCredencial')}
         </Button>
       </div>
@@ -210,7 +208,7 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
   }
 
   return (
-    <Tarjeta id="seguridad-consola" titulo={t('dispositivos.seguridadTab.consola')} icono={Server} className="col-span-12 lg:col-span-5">
+    <Tarjeta id="seguridad-consola" titulo={t('dispositivos.seguridadTab.consola')} className="col-span-12 lg:col-span-5">
       {dispositivo.broker_pendiente ? (
         <form onSubmit={(e) => void enviar(e)} className="space-y-3">
           <Aviso
@@ -226,7 +224,7 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
           >
             {t(`dispositivos.brokerPendiente.${dispositivo.broker_pendiente}`, { defaultValue: t('dispositivos.brokerPendienteOtra', { operacion: dispositivo.broker_pendiente }) })}
             {/* HU-44 esc. 3: el motivo distingue la operación manual de un fallo de la API del broker. */}
-            {dispositivo.broker_pendiente_motivo && (
+            {dispositivo.broker_pendiente_motivo && dispositivo.broker_pendiente_motivo !== 'modo_manual' && (
               <span className="block text-meta text-muted">
                 {t(`dispositivos.brokerPendienteMotivo.${dispositivo.broker_pendiente_motivo}`, { defaultValue: dispositivo.broker_pendiente_motivo })}
               </span>
@@ -246,7 +244,6 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
           <MensajeFormulario mensaje={mensaje} />
           <div className="flex justify-end">
             <Button type="submit" disabled={enviando}>
-              <CircleCheck />
               {enviando ? t('dispositivos.procesando') : t('dispositivos.confirmarBroker')}
             </Button>
           </div>

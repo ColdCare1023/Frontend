@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Cpu, DoorClosed, DoorOpen, Droplets, ThermometerSun } from 'lucide-react'
+import { DoorOpen } from 'lucide-react'
 
 import { useMonitoreoTermico } from '@/application/hooks/useMonitoreoTermico'
 import { useSerieTermica } from '@/application/hooks/useSerieTermica'
@@ -23,7 +23,7 @@ import { ActividadReciente } from '../ActividadReciente'
 import { eventosRecientes } from '../actividad'
 import { Dato, Tarjeta } from '../compartido'
 import { useActividad } from '../contextoFlota'
-import { TEXTO_EQUIPO, tonoDeEstado, type EstadoVisual, type LecturaBreve } from '../estadoEquipo'
+import { tonoDeEstado, type EstadoVisual, type LecturaBreve } from '../estadoEquipo'
 import { AnilloBuffer } from '../lista/RailContexto'
 
 const DIA_MS = 86_400_000
@@ -89,15 +89,10 @@ export function TabMonitoreo({ dispositivo, estado, ultima }: { dispositivo: Dis
   return (
     <div className="grid grid-cols-12 gap-3 xl:gap-4">
       <section aria-labelledby="monitoreo-foco" className="superficie col-span-12 flex flex-col p-4 xl:p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="monitoreo-foco" className="text-title text-foreground">
-            {t(historica ? 'lectura.ultimaTemperatura' : 'dispositivos.monitoreo.temperaturaInterna')}
-          </h2>
-          {vencida && estado === 'normal'
-            ? <span className="text-meta font-medium text-muted">{t('dashboard.sinDatosRecientes')}</span>
-            : <span className={cn('text-meta font-medium', TEXTO_EQUIPO[estado])}>{t(`dispositivos.estadoEquipo.${estado}`)}</span>}
-        </div>
-        {!dispositivo.activo && <p className="mt-2 text-meta text-muted">{t('dispositivos.detalle.fueraDeServicio')}</p>}
+        {/* El estado ya va en el encabezado del equipo: aquí solo la temperatura. */}
+        <h2 id="monitoreo-foco" className="text-title text-foreground">
+          {t(historica ? 'lectura.ultimaTemperatura' : 'dispositivos.monitoreo.temperaturaInterna')}
+        </h2>
         {actual === null ? (
           <p className="mt-3 text-body text-muted">{t('dispositivos.estadoEquipo.esperando')}</p>
         ) : (
@@ -123,7 +118,7 @@ export function TabMonitoreo({ dispositivo, estado, ultima }: { dispositivo: Dis
 
       <SeccionDetalle titulo={t('lectura.condicionesEquipo')} className="col-span-12">
         <Condiciones lectura={dia.ultima} />
-        <Tarjeta id="monitoreo-equipo" titulo={t('dispositivos.monitoreo.equipo')} icono={Cpu} className="col-span-12 lg:col-span-5">
+        <Tarjeta id="monitoreo-equipo" titulo={t('dispositivos.monitoreo.equipo')} className="col-span-12 lg:col-span-5">
           <dl className="grid grid-cols-2 gap-x-4">
             <Dato etiqueta={t('dispositivos.monitoreo.conexion')}>
               <BadgeConectividad estado={dispositivo.estado_conectividad} desde={dispositivo.conectividad_cambiada_en} />
@@ -298,25 +293,21 @@ function Condiciones({ lectura }: { lectura: LecturaTermica | null }) {
   const { t } = useTranslation()
   if (!lectura) return null
   const puerta = lectura.apertura_refrigerador
-  const Puerta = puerta ? DoorOpen : DoorClosed
   const celdas = [
     {
       clave: 'ambiente',
-      icono: ThermometerSun,
       etiqueta: t('dispositivos.monitoreo.ambiente'),
       valor: lectura.temperatura_ambiental != null ? formatearTemperatura(lectura.temperatura_ambiental) : '—',
       clase: 'text-foreground',
     },
     {
       clave: 'humedad',
-      icono: Droplets,
       etiqueta: t('dispositivos.monitoreo.humedad'),
       valor: lectura.humedad_ambiental != null ? `${formatearCifra(lectura.humedad_ambiental, DECIMALES_HUMEDAD)}${ESPACIO_FINO}%` : '—',
       clase: 'text-foreground',
     },
     {
       clave: 'puerta',
-      icono: Puerta,
       etiqueta: t('lectura.aperturaEnMedicion'),
       valor:
         puerta == null ? t('dispositivos.monitoreo.puertaSinSensor') : t(puerta ? 'comunes.si' : 'comunes.no'),
@@ -325,12 +316,9 @@ function Condiciones({ lectura }: { lectura: LecturaTermica | null }) {
   ]
   return (
     <dl className="mt-4 grid gap-2 sm:grid-cols-3 sm:divide-x sm:divide-border rounded-(--radius-field) border border-border">
-      {celdas.map(({ clave, icono: Icono, etiqueta, valor, clase }) => (
+      {celdas.map(({ clave, etiqueta, valor, clase }) => (
         <div key={clave} className="min-w-0 px-3 py-2">
-          <dt className="flex items-center gap-1.5 text-meta text-muted">
-            <Icono aria-hidden className="size-3.5 shrink-0" />
-            <span className="break-words">{etiqueta}</span>
-          </dt>
+          <dt className="break-words text-meta text-muted">{etiqueta}</dt>
           <dd className={cn('mt-0.5 [overflow-wrap:anywhere] nums text-body font-semibold', clase)} title={`${etiqueta}: ${valor} · ${hora(lectura.timestamp)}`}>
             {valor}
           </dd>

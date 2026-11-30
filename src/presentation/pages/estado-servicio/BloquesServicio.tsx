@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Info, TriangleAlert } from 'lucide-react'
+import { ChevronRight, TriangleAlert } from 'lucide-react'
 
 import {
   LANZADOR_REPRODUCIBLE,
@@ -52,9 +52,8 @@ function Fecha({ iso, vacio = '—' }: { iso: string | null; vacio?: string }) {
   )
 }
 
-/** Nota del bloque: neutra (información) o de aviso (algo que revisar). */
+/** Nota del bloque: neutra (información, sin icono) o de aviso (icono junto al texto). */
 function Nota({ tono = 'info', children }: { tono?: 'info' | 'aviso'; children: ReactNode }) {
-  const Icono = tono === 'aviso' ? TriangleAlert : Info
   return (
     <p
       className={cn(
@@ -62,7 +61,7 @@ function Nota({ tono = 'info', children }: { tono?: 'info' | 'aviso'; children: 
         tono === 'aviso' ? 'bg-warning-100 text-warning-700' : 'bg-surface-sunken text-muted',
       )}
     >
-      <Icono aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      {tono === 'aviso' && <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />}
       <span>{children}</span>
     </p>
   )
@@ -176,7 +175,6 @@ export function BloqueMqtt({ e }: { e: EstadoServicio }) {
     <Bloque
       id="servicio-mqtt"
       titulo={t('estadoServicio.mqtt.titulo')}
-      descripcion={t('estadoServicio.mqtt.descripcion')}
       insignia={insignia}
       pie={broker === 'error' ? <Nota tono="aviso">{t('estadoServicio.mqtt.brokerApiErrorAyuda')}</Nota> : null}
     >
@@ -236,7 +234,6 @@ export function BloqueArranque({ e }: { e: EstadoServicio }) {
     <Bloque
       id="servicio-arranque"
       titulo={t('estadoServicio.arranque.titulo')}
-      descripcion={t('estadoServicio.arranque.descripcion')}
       insignia={insignia}
       pie={unico ? <Nota>{t('estadoServicio.arranque.ok', { lanzador: LANZADOR_REPRODUCIBLE })}</Nota> : ayudas.map((ayuda) => <Nota key={ayuda} tono="aviso">{ayuda}</Nota>)}
     >
@@ -268,7 +265,6 @@ export function BloqueProxy({ e }: { e: EstadoServicio }) {
     <Bloque
       id="servicio-proxy"
       titulo={t('estadoServicio.proxy.titulo')}
-      descripcion={t('estadoServicio.proxy.descripcion')}
       insignia={insignia}
       pie={
         <>
@@ -312,7 +308,6 @@ export function BloqueNotificaciones({ e }: { e: EstadoServicio }) {
     <Bloque
       id="servicio-notificaciones"
       titulo={t('estadoServicio.notificaciones.titulo')}
-      descripcion={t('estadoServicio.notificaciones.descripcion')}
       insignia={
         !n
           ? { tono: 'neutro', texto: t('estadoServicio.sinDato') }
@@ -345,7 +340,6 @@ export function BloqueVigilancia({ e }: { e: EstadoServicio }) {
     <Bloque
       id="servicio-vigilancia"
       titulo={t('estadoServicio.vigilancia.titulo')}
-      descripcion={t('estadoServicio.vigilancia.descripcion')}
       insignia={
         !v
           ? { tono: 'neutro', texto: t('estadoServicio.sinDato') }
@@ -376,7 +370,6 @@ export function BloqueRespaldos({ e }: { e: EstadoServicio }) {
     <Bloque
       id="servicio-respaldos"
       titulo={t('estadoServicio.respaldos.titulo')}
-      descripcion={t('estadoServicio.respaldos.descripcion')}
       insignia={{ tono, texto: t(`estadoServicio.respaldos.estados.${situacion}`) }}
       pie={
         situacion === 'sin_vigilancia' ? (
