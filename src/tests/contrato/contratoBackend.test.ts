@@ -9,6 +9,7 @@ import { cuerpoCalibracion } from '@/application/hooks/useCalibracion'
 import { cuerpoDesactivacion, cuerpoRegistroVersion } from '@/application/hooks/useVersionesModelo'
 import { TIME_QUALITY_LECTURA } from '@/domain/entities/LecturaTermica'
 import { OPERACIONES_BROKER, type RevocacionCredencial } from '@/domain/entities/Dispositivo'
+import { TIPOS_DISCREPANCIA } from '@/domain/entities/RegistroTrazabilidad'
 import es from '@/infrastructure/i18n/locales/es.json'
 import en from '@/infrastructure/i18n/locales/en.json'
 import openapi from './openapi-backend.json'
@@ -173,6 +174,28 @@ describe('contrato con el backend — Dispositivos', () => {
         expect(locale.dispositivos.confirmarBrokerDescripcion[operacion]).toContain('{{id}}')
       }
     }
+  })
+})
+
+describe('contrato con el backend — HU-37 verificación por dispositivo y periodo', () => {
+  type Propiedad = { enum?: string[]; anyOf?: Array<{ enum?: string[] }> }
+  const esquemas = (openapi as unknown as { components: { schemas: Record<string, { properties: Record<string, Propiedad> }> } })
+    .components.schemas
+
+  it('tipo_discrepancia usa los valores que publica la API, todos traducidos', () => {
+    const valores = esquemas.EstadoRegistroSegmentoResponse.properties.tipo_discrepancia.anyOf?.find((o) => o.enum)?.enum ?? []
+    expect([...valores].sort()).toEqual([...TIPOS_DISCREPANCIA].sort())
+    for (const locale of [es, en] as unknown as Array<{ trazabilidad: Record<string, string> }>) {
+      for (const tipo of TIPOS_DISCREPANCIA) expect(locale.trazabilidad[`discrepancia_${tipo}`]).toBeTruthy()
+    }
+  })
+
+  it('el frontend conoce los campos nuevos del segmento', () => {
+    expect(Object.keys(esquemas.EstadoRegistroSegmentoResponse.properties)).toEqual(
+      expect.arrayContaining(['lectura_id', 'campos_discrepantes', 'origen_id']),
+    )
+    expect(esquemas.EstadoRegistroSegmentoResponse.properties.origen_id.enum).toEqual(['eslabon', 'lectura'])
+    expect(Object.keys(esquemas.VerificacionSegmentoResponse.properties)).toContain('primer_lectura_sin_eslabon')
   })
 })
 

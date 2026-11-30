@@ -23,7 +23,20 @@ export interface DetalleInconsistencia {
   aislada?: boolean
 }
 
-export type TipoDiscrepancia = 'payload_alterado' | 'enlace_roto' | 'no_verificable'
+/**
+ * HU-26 / HU-37. Los tres últimos vienen del contraste de thermal_readings con
+ * el eslabón LECTURA_TERMICA (HU-37 esc. 2): la fila difiere del eslabón, el
+ * eslabón no tiene su fila, o la fila no tiene eslabón.
+ */
+export const TIPOS_DISCREPANCIA = [
+  'payload_alterado',
+  'enlace_roto',
+  'no_verificable',
+  'lectura_difiere_de_cadena',
+  'lectura_ausente',
+  'lectura_sin_eslabon',
+] as const
+export type TipoDiscrepancia = (typeof TIPOS_DISCREPANCIA)[number]
 
 /**
  * HU-26: con todas las rupturas aisladas, la cadena vuelve a ser verificable.
@@ -79,6 +92,12 @@ export interface EstadoRegistroSegmento {
   estado?: 'integro' | 'corrupto' | 'no_verificable'
   tipo_discrepancia?: TipoDiscrepancia | null
   chain_seq?: number | null
+  /** Fila de thermal_readings contrastada (o la propia fila sin eslabón). */
+  lectura_id?: string | null
+  /** Campos encadenados en que la fila difiere del eslabón. */
+  campos_discrepantes?: string[]
+  /** Tabla a la que pertenece `id`: eslabón de la cadena o lectura sin eslabón. */
+  origen_id?: 'eslabon' | 'lectura'
 }
 
 export type EstadoSegmento = 'integra' | 'corrupta' | 'no_concluida'
@@ -91,6 +110,8 @@ export interface VerificacionSegmento {
   total_bloques_verificados: number
   registros_del_dispositivo: EstadoRegistroSegmento[]
   primer_registro_inconsistente: string | null
+  /** HU-37 esc. 2: primera fila de thermal_readings sin eslabón (va aparte del anterior). */
+  primer_lectura_sin_eslabon?: string | null
   alcance?: string
   estado?: EstadoSegmento
   total_corruptos?: number

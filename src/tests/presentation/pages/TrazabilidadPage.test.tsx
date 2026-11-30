@@ -451,6 +451,68 @@ describe('TrazabilidadPage — HU-37: verificación por dispositivo y periodo', 
   })
 })
 
+describe('TrazabilidadPage — HU-37 esc. 2: contraste de lecturas con la cadena', () => {
+  beforeEach(() => {
+    useTrazabilidad.mockReset()
+    useAuthStore.setState({ usuario: { id: 'u-9', email: 'qf@upc.pe', rol: 'farmaceutico', expiraEn: Date.now() + 3600_000 } as never, autenticado: true })
+  })
+
+  const base = {
+    device_id: 'FARM-01-CDL', desde: '2026-07-25T00:00:00Z', hasta: '2026-07-25T23:59:59Z', integra: false,
+    estado: 'corrupta' as const, total_bloques_verificados: 2, total_corruptos: 2,
+  }
+
+  it('una lectura que difiere de su eslabón dice qué campos difieren, sin claves crudas', () => {
+    montar({
+      verificacionSegmento: {
+        ...base,
+        primer_registro_inconsistente: '9f8e7d6c-1111-2222-3333-444455556666',
+        registros_del_dispositivo: [
+          {
+            id: '9f8e7d6c-1111-2222-3333-444455556666', tipo_evento: 'LECTURA_TERMICA', timestamp: '2026-07-25T11:00:00Z',
+            integro: false, estado: 'corrupto', tipo_discrepancia: 'lectura_difiere_de_cadena', origen_id: 'eslabon',
+            lectura_id: 'cccccccc-1111-2222-3333-444455556666', campos_discrepantes: ['temperatura_interna', 'timestamp'],
+          },
+        ],
+      },
+    })
+    const fila = screen.getByTestId('resultado-segmento').querySelector('li')!
+    expect(fila).not.toHaveTextContent('trazabilidad.')
+    expect(fila).toHaveTextContent(/difiere de la registrada en la cadena/i)
+    expect(fila).toHaveTextContent(/Temperatura interna, Timestamp/)
+    expect(screen.getByRole('button', { name: /copiar id del registro/i })).toBeInTheDocument()
+  })
+
+  it('una lectura sin eslabón se rotula con el ID de la lectura, no del registro', () => {
+    montar({
+      verificacionSegmento: {
+        ...base,
+        primer_registro_inconsistente: null,
+        primer_lectura_sin_eslabon: 'dddddddd-1111-2222-3333-444455556666',
+        registros_del_dispositivo: [
+          {
+            id: 'dddddddd-1111-2222-3333-444455556666', tipo_evento: 'LECTURA_TERMICA', timestamp: '2026-07-25T12:00:00Z',
+            integro: false, estado: 'corrupto', tipo_discrepancia: 'lectura_sin_eslabon', origen_id: 'lectura',
+            lectura_id: 'dddddddd-1111-2222-3333-444455556666', campos_discrepantes: [],
+          },
+          {
+            id: 'eeeeeeee-1111-2222-3333-444455556666', tipo_evento: 'LECTURA_TERMICA', timestamp: '2026-07-25T13:00:00Z',
+            integro: false, estado: 'corrupto', tipo_discrepancia: 'lectura_ausente', origen_id: 'eslabon', campos_discrepantes: [],
+          },
+        ],
+      },
+    })
+    const resultado = screen.getByTestId('resultado-segmento')
+    expect(resultado).not.toHaveTextContent('trazabilidad.')
+    const [sinEslabon, ausente] = resultado.querySelectorAll('li')
+    expect(sinEslabon).toHaveTextContent(/sin registro en la cadena/i)
+    expect(ausente).toHaveTextContent(/falta la lectura/i)
+    expect(screen.getAllByRole('button', { name: /copiar id de la lectura/i })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: /copiar id del registro/i })).toHaveLength(1)
+    expect(resultado).toHaveTextContent(/primera lectura sin registro en la cadena: dddddddd/i)
+  })
+})
+
 describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () => {
   beforeEach(() => {
     useTrazabilidad.mockReset()
