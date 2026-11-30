@@ -259,3 +259,47 @@ describe('PanelEvidencia: predicción preventiva (HU-18/HU-47)', () => {
     expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('—')
   })
 })
+
+/**
+ * Revisión R5 (HU-18 esc. 4 / HU-04 esc. 4): el panel muestra lo que el
+ * backend declara (tipo de modelo, declaración del horizonte, clase del
+ * modelo) y rotula el estado «no aplica sin puerta» del preventivo.
+ */
+describe('PanelEvidencia: contexto declarado de la inferencia (R5)', () => {
+  it('muestra el tipo de modelo y «sin horizonte» declarado para el legado', () => {
+    montar(aEvidencia(api({
+      modelo_tipo: 'legado', horizonte_declaracion: 'sin_horizonte', horizonte_min: null,
+      feature_schema_version: 'legado_termico_v1', clase_modelo: 'normal',
+    })))
+    expect(screen.getByTestId('modelo-tipo')).toHaveTextContent('Modelo legado (clasifica el instante)')
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte: el modelo legado clasifica el instante')
+    expect(screen.getByText('legado_termico_v1')).toBeInTheDocument()
+  })
+
+  it('«no consta» del preventivo no se presenta como «sin horizonte»', () => {
+    montar(aEvidencia(api({ modelo_tipo: 'preventivo', horizonte_declaracion: 'no_consta', horizonte_min: null })))
+    expect(screen.getByTestId('modelo-tipo')).toHaveTextContent('Modelo preventivo')
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('No consta')
+  })
+
+  it('la clase del modelo sale de `clase_modelo`, nunca de la excursión de la regla', () => {
+    montar(aEvidencia(api({ clasificacion_final: 'excursion_critica', riesgo_efectivo: 'excursion_critica', clase_modelo: null })))
+    expect(screen.getByTestId('clase-modelo')).toHaveTextContent('Sin inferencia del modelo')
+  })
+
+  it('con un backend anterior (sin `clase_modelo`) tampoco muestra excursión crítica como clase del modelo', () => {
+    montar(aEvidencia(api({ clasificacion_final: 'excursion_critica', riesgo_efectivo: 'excursion_critica' })))
+    expect(screen.getByTestId('clase-modelo')).toHaveTextContent('Sin inferencia del modelo')
+  })
+
+  it('rotula el estado NO_APLICA_SIN_PUERTA del nodo sin MC-38 y su motivo', () => {
+    montar(aEvidencia(api({
+      prediccion_preventiva: {
+        modo: 'sombra', estado: 'NO_APLICA_SIN_PUERTA', clase: null, puntuacion: null, motivo: 'dispositivo_sin_mc38',
+      },
+    })))
+    const bloque = within(screen.getByRole('region', { name: 'Predicción preventiva' }))
+    expect(bloque.getByText('No aplica: el equipo no tiene sensor de puerta (MC-38)')).toBeInTheDocument()
+    expect(bloque.getByText('Equipo configurado sin MC-38; el modelo usa la puerta')).toBeInTheDocument()
+  })
+})

@@ -479,7 +479,13 @@
       },
       "estado": "Estado de la predicción",
       "estados": {
-        "ok": "Clasificó la lectura"
+        "ok": "Clasificó la lectura",
+        "SENSOR_FAULT": "No clasificó: falla de sensor",
+        "EXCURSION_EN_CURSO": "No clasificó: excursión en curso (decide la regla 2-8 °C)",
+        "MODELO_NO_DISPONIBLE": "No clasificó: modelo no disponible",
+        "HISTORIAL_INSUFICIENTE": "No clasificó: historial insuficiente",
+        "FALLO_INFERENCIA": "No clasificó: falla de la inferencia",
+        "NO_APLICA_SIN_PUERTA": "No aplica: el equipo no tiene sensor de puerta (MC-38)"
       },
       "sinClase": "Sin clase (no clasificó)",
       "probabilidad": "Probabilidad de riesgo preventivo",
@@ -491,7 +497,10 @@
         "REJECTED_INSUFFICIENT_EVIDENCE": "Rechazado por evidencia insuficiente"
       },
       "sinRegistro": "No consta en el registro",
-      "motivo": "Motivo"
+      "motivo": "Motivo",
+      "motivos": {
+        "dispositivo_sin_mc38": "Equipo configurado sin MC-38; el modelo usa la puerta"
+      }
     },
     "verEvidencia": "Ver origen del riesgo",
     "evidenciaTitulo": "Cómo se obtuvo este riesgo",
@@ -652,7 +661,14 @@
     },
     "periodo": {
       "ultimas24h": "Últimas 24 h"
-    }
+    },
+    "modeloTipo": "Modelo que clasificó",
+    "modelosTipo": {
+      "legado": "Modelo legado (clasifica el instante)",
+      "preventivo": "Modelo preventivo"
+    },
+    "sinHorizonteLegado": "Sin horizonte: el modelo legado clasifica el instante",
+    "horizonteNoConsta": "No consta"
   },
   "alertas": {
     "actividadEstadisticas": "Actividad reciente y estadísticas",

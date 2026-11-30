@@ -479,7 +479,13 @@
       },
       "estado": "Prediction status",
       "estados": {
-        "ok": "Classified the reading"
+        "ok": "Classified the reading",
+        "SENSOR_FAULT": "Not classified: sensor fault",
+        "EXCURSION_EN_CURSO": "Not classified: excursion in progress (the 2-8 °C rule decides)",
+        "MODELO_NO_DISPONIBLE": "Not classified: model unavailable",
+        "HISTORIAL_INSUFICIENTE": "Not classified: insufficient history",
+        "FALLO_INFERENCIA": "Not classified: inference failure",
+        "NO_APLICA_SIN_PUERTA": "Not applicable: the unit has no door sensor (MC-38)"
       },
       "sinClase": "No class (not classified)",
       "probabilidad": "Preventive risk probability",
@@ -491,7 +497,10 @@
         "REJECTED_INSUFFICIENT_EVIDENCE": "Rejected: insufficient evidence"
       },
       "sinRegistro": "Not in the registry",
-      "motivo": "Reason"
+      "motivo": "Reason",
+      "motivos": {
+        "dispositivo_sin_mc38": "Unit configured without MC-38; the model uses the door"
+      }
     },
     "verEvidencia": "Show risk origin",
     "evidenciaTitulo": "How this risk was assigned",
@@ -652,7 +661,14 @@
     },
     "periodo": {
       "ultimas24h": "Last 24 h"
-    }
+    },
+    "modeloTipo": "Model that classified",
+    "modelosTipo": {
+      "legado": "Legacy model (classifies the current reading)",
+      "preventivo": "Preventive model"
+    },
+    "sinHorizonteLegado": "No horizon: the legacy model classifies the current reading",
+    "horizonteNoConsta": "Not on record"
   },
   "alertas": {
     "actividadEstadisticas": "Recent activity and statistics",
