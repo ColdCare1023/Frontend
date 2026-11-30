@@ -1717,8 +1717,8 @@
     },
     "estadoEquipo": {
       "normal": "In range",
-      "preventivo": "About to leave the range",
-      "critico": "Out of range",
+      "preventivo": "Preventive risk",
+      "critico": "Critical excursion",
       "sin_datos": "No data",
       "sin_datos_desde": "No data since {{hora}}",
       "sin_conexion": "Offline",

@@ -1717,8 +1717,8 @@
     },
     "estadoEquipo": {
       "normal": "En rango",
-      "preventivo": "A punto de salir del rango",
-      "critico": "Fuera de rango",
+      "preventivo": "Riesgo preventivo",
+      "critico": "Excursión crítica",
       "sin_datos": "Sin datos",
       "sin_datos_desde": "Sin datos desde {{hora}}",
       "sin_conexion": "Sin conexión",
