@@ -44,10 +44,7 @@ export function DemoRoleGrid({
 
   return (
     <div className={cn('space-y-3', className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span className="text-body font-medium text-foreground">{t('demo.accesoRapido')}</span>
-        <span className="text-meta text-faint">{t('demo.avisoTitulo')}</span>
-      </div>
+      <p className="text-body font-medium text-foreground">{t('demo.accesoRapido')}</p>
 
       {/* Feedback interactivo durante la autenticación de demo */}
       {rolActivo && (
