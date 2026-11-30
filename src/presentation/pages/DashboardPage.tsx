@@ -220,7 +220,7 @@ export function DashboardPage() {
         <div id="equipo-monitoreado" tabIndex={-1} className="flex min-w-0 scroll-mt-20 flex-wrap items-center gap-2 border-b border-border px-4 py-2 focus:outline-none sm:px-6">
           {equipos.length > 1 ? (
             <select aria-label={t('dashboard.equipo')} value={deviceId ?? ''} onChange={(event) => elegir(event.target.value)}
-              className="min-h-10 min-w-0 max-w-full flex-1 cursor-pointer truncate bg-transparent pr-3 text-body font-semibold focus-visible:outline-ring sm:flex-none">
+              className="min-h-11 min-w-0 max-w-full flex-1 cursor-pointer truncate bg-transparent pr-3 text-body font-semibold focus-visible:outline-ring max-sm:basis-full sm:min-h-10 sm:flex-none">
               {equipos.map((equipo) => {
                 const repetido = equipo.nombre && equipos.some((otro) => otro.id !== equipo.id && otro.nombre === equipo.nombre)
                 return <option key={equipo.id} value={equipo.id}>{repetido ? `${equipo.nombre} (${equipo.id})` : equipo.nombre || equipo.id}</option>
