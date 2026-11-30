@@ -33,7 +33,7 @@ test('HU-30: el Químico Farmacéutico registra la calibración y ve la vencida 
   await panel.getByRole('button', { name: 'Cerrar' }).first().click()
 
   // La curva del equipo en pantalla avisa de la condición documental.
-  await expect(page.getByRole('note').filter({ hasText: 'La calibración del sensor venció' })).toBeVisible()
+  await expect(page.getByRole('note').filter({ hasText: 'Calibración vencida desde el' })).toBeVisible()
 
   await irA(page, '/historial?device_id=FARM-01-CDL')
   await expect(page.getByRole('note', { name: 'Calibración vencida' })).toContainText('FARM-01-CDL: calibración vencida desde')
