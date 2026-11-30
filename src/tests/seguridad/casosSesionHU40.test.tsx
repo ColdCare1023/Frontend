@@ -215,6 +215,62 @@ describe('HU-40 esc. 4: casos de sesión del plan de seguridad (verificación de
     })
   })
 
+  describe('CS-03b (HU-40 esc. 3): una operación en vuelo no reabre la sesión cerrada', () => {
+    /** Retiene la respuesta de `url` hasta llamar a `liberar()`; el resto pasa directo. */
+    function retenerRespuesta(url: string) {
+      const delegado = apiClient.defaults.adapter as (config: AxiosRequestConfig) => Promise<unknown>
+      let liberar!: () => void
+      const enVuelo = new Promise<void>((resolver) => (liberar = resolver))
+      apiClient.defaults.adapter = (async (config: AxiosRequestConfig) => {
+        if (config.url === url) await enVuelo
+        return delegado(config)
+      }) as typeof apiClient.defaults.adapter
+      return () => liberar()
+    }
+
+    it('el token que emite un cambio de contraseña pendiente al cerrar sesión no se instala y se revoca', async () => {
+      await useAuthStore.getState().login('farmaceutico@upc.pe', 'Secreta-2026')
+      const liberar = retenerRespuesta('/api/auth/cambiar-password')
+
+      const cambio = useAuthStore.getState().cambiarPassword('Secreta-2026', 'Nueva-Secreta-2026')
+      useAuthStore.getState().logout()
+      expect(getAccessToken()).toBeNull()
+      liberar()
+      await cambio.catch(() => {})
+      await esperarMicrotasks()
+
+      expect(useAuthStore.getState().autenticado).toBe(false)
+      expect(useAuthStore.getState().usuario).toBeNull()
+      expect(getAccessToken()).toBeNull()
+      expect(sessionStorage.getItem('cf_sesion_previa')).toBeNull()
+      // El backend ya emitió el token nuevo: se pide su revocación con él mismo.
+      const revocaciones = adaptador.peticiones.filter((p) => p.url === '/api/auth/logout').map((p) => p.headers.Authorization)
+      expect(revocaciones).toEqual([`Bearer ${TOKEN}`, `Bearer ${TOKEN_TRAS_CAMBIO}`])
+      // Nada posterior sale con el token descartado.
+      await apiClient.get('/api/lecturas')
+      expect(adaptador.ultima().headers.Authorization).toBeUndefined()
+    })
+
+    it.each([
+      ['contraseña', () => useAuthStore.getState().login('farmaceutico@upc.pe', 'Secreta-2026'), '/api/auth/login'],
+      ['Google', () => useAuthStore.getState().loginConGoogle('id-token-de-google'), '/api/auth/google'],
+      ['código por correo', () => useAuthStore.getState().verificarCodigo('desafio-1', '123456'), '/api/auth/login/verificar'],
+    ])('un login con %s pendiente al cerrar sesión no la abre', async (_, entrar, url) => {
+      const liberar = retenerRespuesta(url)
+
+      const intento = entrar()
+      useAuthStore.getState().logout({ revocar: false })
+      liberar()
+      await intento.catch(() => {})
+      await esperarMicrotasks()
+
+      expect(useAuthStore.getState().autenticado).toBe(false)
+      expect(getAccessToken()).toBeNull()
+      expect(adaptador.peticiones.filter((p) => p.url === '/api/auth/logout').map((p) => p.headers.Authorization))
+        .toEqual([`Bearer ${TOKEN}`])
+    })
+  })
+
   describe('CS-04 (HU-40 esc. 3): tras el logout, el tiempo real no reutiliza el token', () => {
     it('el flujo SSE no pide un ticket nuevo con el token retirado', async () => {
       vi.useFakeTimers()

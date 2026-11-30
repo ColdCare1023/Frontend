@@ -49,15 +49,48 @@ interface AuthState {
 }
 
 /**
+ * HU-40 esc. 3: época de la sesión. Cada cierre (logout, rechazo de la
+ * privacidad) la incrementa; una operación que abre sesión la anota antes de
+ * su `await` y, si cambió mientras tanto, no instala el token que recibe.
+ */
+let epocaSesion = 0
+
+/** El usuario cerró la sesión mientras la operación que la abría estaba en vuelo. */
+export class SesionCerradaDuranteOperacion extends Error {
+  constructor() {
+    super('La sesión se cerró antes de que llegara la respuesta')
+    this.name = 'SesionCerradaDuranteOperacion'
+  }
+}
+
+/** Revoca en el backend un token que ya no se va a usar (sin esperar ni fallar). */
+function revocarToken(token: string): void {
+  if (MODO_DEMO) return
+  // La cabecera se fija a mano: el interceptor pondría el token vigente (o ninguno).
+  void apiClient
+    .post('/api/auth/logout', undefined, { headers: { Authorization: `Bearer ${token}` } })
+    .catch(() => {
+      // Sin conexión no se puede revocar; el token expirará por sí solo.
+    })
+}
+
+/**
  * Centraliza los efectos de abrir sesión.
  *
  * Si el login olvida `marcarSesionActiva()`, el aviso de expiración no se arma.
+ * `epoca` es la anotada antes del `await`: si hubo un cierre de sesión en
+ * medio, el token recién emitido se revoca en vez de instalarse.
  */
 function aplicarSesion(
   set: (estado: Partial<AuthState>) => void,
+  epoca: number,
   accessToken: string,
   { requiereCambioPassword = false, requierePrivacidad = false } = {},
 ): void {
+  if (epoca !== epocaSesion) {
+    revocarToken(accessToken)
+    throw new SesionCerradaDuranteOperacion()
+  }
   setAccessToken(accessToken)
   marcarSesionActiva()
   set({ usuario: decodificarSesion(accessToken), autenticado: true, requiereCambioPassword, requierePrivacidad })
@@ -74,29 +107,34 @@ export const useAuthStore = create<AuthState>((set) => ({
   requierePrivacidad: false,
 
   login: async (email, password, opciones) => {
+    const epoca = epocaSesion
     const respuesta = await loginService(email, password, opciones)
     if (respuesta.tipo === 'codigo') return respuesta.desafio
     const { accessToken, ...requisitos } = respuesta.sesion
-    aplicarSesion(set, accessToken, requisitos)
+    aplicarSesion(set, epoca, accessToken, requisitos)
     return null
   },
 
   verificarCodigo: async (desafio, codigo) => {
+    const epoca = epocaSesion
     const { accessToken, ...requisitos } = await verificarCodigoLogin(desafio, codigo)
-    aplicarSesion(set, accessToken, requisitos)
+    aplicarSesion(set, epoca, accessToken, requisitos)
   },
 
   loginConGoogle: async (idToken) => {
+    const epoca = epocaSesion
     const { accessToken, ...requisitos } = await loginConGoogleService(idToken)
-    aplicarSesion(set, accessToken, requisitos)
+    aplicarSesion(set, epoca, accessToken, requisitos)
   },
 
   cambiarPassword: async (actual, nueva) => {
     // El backend invalida todas las sesiones previas, incluida la actual, y
     // devuelve un token nuevo: hay que sustituirlo o la siguiente petición
-    // terminaría en 401.
+    // terminaría en 401. HU-40 esc. 3: si el usuario salió mientras tanto,
+    // ese token nuevo no reabre la sesión (se revoca).
+    const epoca = epocaSesion
     const { accessToken, requierePrivacidad } = await cambiarPasswordService(actual, nueva)
-    aplicarSesion(set, accessToken, { requierePrivacidad })
+    aplicarSesion(set, epoca, accessToken, { requierePrivacidad })
   },
 
   aceptarPrivacidad: async () => {
@@ -109,6 +147,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     // propósito (revoca la sesión) y, con el token aún instalado, el
     // interceptor lo trataría como una sesión expirada.
     const token = getAccessToken()
+    epocaSesion += 1
     setAccessToken(null)
     if (token && !MODO_DEMO) {
       await apiClient
@@ -129,20 +168,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     // No se espera la respuesta a propósito: el estado local debe limpiarse
     // igual aunque la red falle, o un backend caído dejaría al usuario dentro.
     const token = getAccessToken()
-    if (revocar && !MODO_DEMO && token) {
-      // La cabecera se fija a mano en vez de dejarla al interceptor: este lee
-      // el token en un microtask, para entonces `setAccessToken(null)` ya
-      // habría corrido y la petición saldría sin autenticar (401), dejando el
-      // jti sin revocar.
-      void apiClient
-        .post('/api/auth/logout', undefined, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        .catch(() => {
-          // Sin conexión no se puede revocar en el servidor; la sesión local se
-          // cierra de todos modos y el token expirará por sí solo.
-        })
-    }
+    // HU-40 esc. 3: invalida lo que esté en vuelo (login, cambio de contraseña).
+    epocaSesion += 1
+    // La cabecera se fija a mano en vez de dejarla al interceptor: este lee el
+    // token en un microtask, para entonces `setAccessToken(null)` ya habría
+    // corrido y la petición saldría sin autenticar (401), dejando el jti sin
+    // revocar. Sin conexión, la sesión local se cierra igual y el token
+    // expirará por sí solo.
+    if (revocar && token) revocarToken(token)
     setAccessToken(null)
     limpiarSesionActiva()
     set({ usuario: null, autenticado: false, requiereCambioPassword: false, requierePrivacidad: false })
