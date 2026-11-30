@@ -74,6 +74,41 @@ function claveLectura(lectura: LecturaTermica): string {
 }
 
 /**
+ * Combina lo ya mostrado con lecturas traídas del servidor (historial o tramo
+ * recuperado tras una reconexión), sin repetir por `id`, en orden cronológico
+ * ascendente y dentro de la ventana. Repetida, manda la versión del servidor:
+ * puede haber cambiado desde que llegó por SSE (HU-07: lectura sin hora ya
+ * reanclada).
+ */
+function combinarConServidor(previa: LecturaTermica[], delServidor: LecturaTermica[], desdeMs: number): LecturaTermica[] {
+  const porLectura = new Map<string, LecturaTermica>()
+  for (const lectura of previa) {
+    if (new Date(lectura.timestamp).getTime() >= desdeMs) porLectura.set(claveLectura(lectura), lectura)
+  }
+  for (const lectura of delServidor) {
+    if (new Date(lectura.timestamp).getTime() >= desdeMs) porLectura.set(claveLectura(lectura), lectura)
+  }
+  // Lo ya mostrado no es siempre posterior a lo traído: al ampliar la ventana
+  // (24 h → 7 d), al reintentar o al recuperar un corte, el servidor trae
+  // lecturas más antiguas y también más nuevas que lo previo. Sin ordenar, las
+  // nuevas quedaban antes y «Lecturas recientes» mostraba lo viejo.
+  return [...porLectura.values()]
+    .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
+    .slice(-MAX_LECTURAS_EN_MEMORIA)
+}
+
+/** La más reciente de `lecturas` si supera a `previa` (o es la misma lectura actualizada). */
+function masRecienteQue(previa: LecturaTermica | null, lecturas: LecturaTermica[]): LecturaTermica | null {
+  const reciente = lecturas.reduce<LecturaTermica | null>((r, lectura) => (!r || lectura.timestamp > r.timestamp ? lectura : r), null)
+  if (!reciente) return previa
+  return !previa ||
+    reciente.timestamp > previa.timestamp ||
+    (reciente.timestamp === previa.timestamp && claveLectura(reciente) === claveLectura(previa))
+    ? reciente
+    : previa
+}
+
+/**
  * Carga historial para la ventana activa y conserva última lectura en vivo al
  * cambiarla. La serie se mantiene en orden cronológico ascendente.
  *
@@ -112,10 +147,41 @@ export function useMonitoreoTermico(
 
     const desde = new Date(Date.now() - horasVentana * 60 * 60 * 1000).toISOString()
     const desdeMs = new Date(desde).getTime()
+    const filtroEquipo = deviceId ? { device_id: deviceId } : {}
+
+    // HU-32 esc. 3: instante de la lectura más reciente vista en esta
+    // suscripción. Tras un corte del flujo (cola llena en el backend o caída
+    // de red) el SSE no reenvía lo emitido mientras tanto; al reconectar se
+    // pide el tramo desde aquí.
+    let ultimaVista: string | null = null
+    const registrarVista = (lecturas: LecturaTermica[]) => {
+      for (const lectura of lecturas) {
+        if (ultimaVista === null || lectura.timestamp > ultimaVista) ultimaVista = lectura.timestamp
+      }
+    }
+    let huboCorte = false
+
+    const recuperarTramoPerdido = () => {
+      // Desde la última vista (inclusive: la repetida se descarta por `id`)
+      // o, sin ninguna, desde el inicio de la ventana.
+      const desdeTramo = ultimaVista !== null && Date.parse(ultimaVista) > desdeMs ? ultimaVista : desde
+      apiClient
+        .get<LecturaTermica[]>('/api/lecturas', {
+          params: { desde: desdeTramo, limite: MAX_LECTURAS_EN_MEMORIA, ...filtroEquipo },
+        })
+        .then(({ data }) => {
+          if (!activo) return
+          setSerie((previa) => combinarConServidor(previa, data, desdeMs))
+          setUltima((previa) => masRecienteQue(previa, data))
+          registrarVista(data)
+        })
+        // Si falla, la curva conserva el hueco; el siguiente corte lo reintenta.
+        .catch(() => {})
+    }
 
     apiClient
       .get<LecturaTermica[]>('/api/lecturas', {
-        params: { desde, limite: MAX_LECTURAS_EN_MEMORIA, ...(deviceId ? { device_id: deviceId } : {}) },
+        params: { desde, limite: MAX_LECTURAS_EN_MEMORIA, ...filtroEquipo },
       })
       .then(({ data, headers }) => {
         if (!activo) return
@@ -126,35 +192,9 @@ export function useMonitoreoTermico(
         // `set` la borraba —y con una excursión térmica en marcha, esa es
         // justo la lectura que no puede perderse—. Se combina el historial con
         // lo ya recibido, sin repetir por `id`.
-        setSerie((previa) => {
-          const porLectura = new Map<string, LecturaTermica>()
-          for (const lectura of previa) {
-            if (new Date(lectura.timestamp).getTime() >= desdeMs) porLectura.set(claveLectura(lectura), lectura)
-          }
-          // Repetida, manda la versión del servidor: puede haber cambiado
-          // desde que llegó por SSE (HU-07: lectura sin hora ya reanclada).
-          for (const lectura of data) {
-            if (new Date(lectura.timestamp).getTime() >= desdeMs) porLectura.set(claveLectura(lectura), lectura)
-          }
-          // Lo ya mostrado no es siempre posterior al historial: al ampliar la
-          // ventana (24 h → 7 d) o al reintentar, el historial trae lecturas
-          // más antiguas y también más nuevas que lo previo. Sin ordenar, las
-          // nuevas quedaban antes y «Lecturas recientes» mostraba lo viejo.
-          return [...porLectura.values()]
-            .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
-            .slice(-MAX_LECTURAS_EN_MEMORIA)
-        })
-        const lecturaMasReciente = data.reduce<LecturaTermica | null>((reciente, lectura) =>
-          !reciente || lectura.timestamp > reciente.timestamp ? lectura : reciente, null)
-        if (lecturaMasReciente) {
-          setUltima((previa) =>
-            !previa ||
-            lecturaMasReciente.timestamp > previa.timestamp ||
-            (lecturaMasReciente.timestamp === previa.timestamp && claveLectura(lecturaMasReciente) === claveLectura(previa))
-              ? lecturaMasReciente
-              : previa,
-          )
-        }
+        setSerie((previa) => combinarConServidor(previa, data, desdeMs))
+        setUltima((previa) => masRecienteQue(previa, data))
+        registrarVista(data)
         setEstadoHistorial('completo')
       })
       .catch(() => {
@@ -164,6 +204,7 @@ export function useMonitoreoTermico(
     const cerrar = suscribirseLecturas(
       (lectura) => {
         if (deviceId && lectura.device_id !== deviceId) return
+        registrarVista([lectura])
         setUltima((previa) => !previa || lectura.timestamp > previa.timestamp ? lectura : previa)
         if (new Date(lectura.timestamp).getTime() < desdeMs) return
         setSerie((previa) => {
@@ -174,6 +215,12 @@ export function useMonitoreoTermico(
       (conectado, motivo) => {
         setSseConectado(conectado)
         setMotivoDesconexion(conectado ? null : (motivo ?? null))
+        // Solo tras un corte: la primera conexión ya la cubre el historial.
+        if (!conectado) huboCorte = true
+        else if (huboCorte) {
+          huboCorte = false
+          recuperarTramoPerdido()
+        }
       },
       (aviso) => {
         const cambio = puertaDesdeAviso(aviso)

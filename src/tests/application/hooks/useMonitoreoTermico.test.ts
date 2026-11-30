@@ -384,6 +384,90 @@ describe('useMonitoreoTermico: al reintentar o ampliar la ventana', () => {
   })
 })
 
+/**
+ * HU-32 esc. 3: el backend cierra el flujo de un suscriptor lento (cola llena)
+ * y la red puede cortarse. El SSE no reenvía lo emitido durante el corte, así
+ * que al reconectar el hook vuelve a pedir el tramo perdido desde la última
+ * lectura vista, sin duplicar puntos.
+ */
+describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 esc. 3)', () => {
+  let adaptador: ReturnType<typeof instalarAdaptadorFalso>
+  let emitir: (lectura: LecturaTermica) => void
+  let cambiarEstado: (conectado: boolean) => void
+  let respuestas: LecturaTermica[][]
+
+  beforeEach(() => {
+    respuestas = []
+    adaptador = instalarAdaptadorFalso(() => ({ data: respuestas.shift() ?? [] }))
+    suscribirseLecturas.mockReset()
+    suscribirseLecturas.mockImplementation((onLectura, onEstado) => {
+      emitir = onLectura
+      cambiarEstado = onEstado
+      return vi.fn()
+    })
+  })
+
+  afterEach(() => adaptador.restaurar())
+
+  const pedidasDeLecturas = () => adaptador.peticiones.filter((p) => p.url === '/api/lecturas')
+
+  it('tras un corte pide las lecturas desde la última vista y las añade sin duplicar', async () => {
+    // Instantes fijos: `lectura(i)` toma Date.now() al construirse.
+    const l = [0, 1, 2, 3, 4, 5].map((i) => lectura(i))
+    respuestas.push([l[1], l[0]])
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    await act(async () => {})
+    await act(async () => {
+      cambiarEstado(true)
+      emitir(l[2])
+    })
+    expect(pedidasDeLecturas()).toHaveLength(1)
+
+    // Corte (cola llena o red): l-3 y l-4 se emiten sin que este cliente las reciba.
+    await act(async () => cambiarEstado(false))
+    // El backend devuelve también l-2 (desde inclusivo): no debe repetirse.
+    respuestas.push([l[4], l[3], l[2]])
+    await act(async () => {
+      cambiarEstado(true)
+      // Una lectura en vivo que llega mientras la petición del tramo está en vuelo.
+      emitir(l[5])
+    })
+    await act(async () => {})
+
+    const recuperacion = pedidasDeLecturas()[1]
+    expect(recuperacion).toBeDefined()
+    expect(recuperacion.params.device_id).toBe('FARM-01-CDL')
+    expect(recuperacion.params.desde).toBe(l[2].timestamp)
+    expect(result.current.serie.map((x) => x.id)).toEqual(['l-0', 'l-1', 'l-2', 'l-3', 'l-4', 'l-5'])
+    expect(result.current.ultima?.id).toBe('l-5')
+  })
+
+  it('recupera la última lectura perdida aunque no llegue nada más en vivo', async () => {
+    respuestas.push([lectura(0)])
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    await act(async () => {})
+    await act(async () => cambiarEstado(true))
+    await act(async () => cambiarEstado(false))
+    respuestas.push([lectura(0), lectura(1, { temperatura_interna: 9.2, nivel_riesgo: 'excursion_critica' })])
+    await act(async () => cambiarEstado(true))
+    await act(async () => {})
+
+    expect(result.current.ultima?.id).toBe('l-1')
+    expect(result.current.ultima?.temperatura_interna).toBe(9.2)
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
+  })
+
+  it('la primera conexión no repite la carga del historial', async () => {
+    respuestas.push([lectura(0)])
+    renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    await act(async () => {})
+    await act(async () => cambiarEstado(true))
+    await act(async () => {})
+
+    expect(pedidasDeLecturas()).toHaveLength(1)
+  })
+})
+
 /** HU-35 esc. 1: el evento SSE `puerta` llega al dashboard sin esperar la próxima lectura. */
 describe('useMonitoreoTermico: cambio de puerta en vivo (HU-35)', () => {
   let adaptador: ReturnType<typeof instalarAdaptadorFalso>
