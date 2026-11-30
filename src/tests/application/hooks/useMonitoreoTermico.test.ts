@@ -6,7 +6,7 @@ import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
 const suscribirseLecturas = vi.hoisted(() => vi.fn())
 vi.mock('@/infrastructure/sse/sseClient', () => ({ suscribirseLecturas }))
 
-import { MAX_LECTURAS_EN_MEMORIA, totalDeCabecera, useMonitoreoTermico } from '@/application/hooks/useMonitoreoTermico'
+import { MARGEN_RECUPERACION_MS, MAX_LECTURAS_EN_MEMORIA, totalDeCabecera, useMonitoreoTermico } from '@/application/hooks/useMonitoreoTermico'
 import { instalarAdaptadorFalso } from '@/tests/ayudas'
 
 /**
@@ -381,6 +381,170 @@ describe('useMonitoreoTermico: al reintentar o ampliar la ventana', () => {
     expect(result.current.serie).toHaveLength(1)
     expect(result.current.serie[0].sin_hora).toBe(false)
     expect(result.current.ultima?.origen_hora).toBe('reconstruida')
+  })
+})
+
+/**
+ * HU-32 esc. 3: el backend cierra el flujo de un suscriptor lento (cola llena)
+ * y la red puede cortarse. El SSE no reenvía lo emitido durante el corte, así
+ * que al reconectar el hook vuelve a pedir el tramo perdido desde la última
+ * lectura vista, sin duplicar puntos.
+ */
+describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 esc. 3)', () => {
+  let adaptador: ReturnType<typeof instalarAdaptadorFalso>
+  let emitir: (lectura: LecturaTermica) => void
+  let cambiarEstado: (conectado: boolean) => void
+  let respuestas: LecturaTermica[][]
+
+  beforeEach(() => {
+    respuestas = []
+    adaptador = instalarAdaptadorFalso(() => ({ data: respuestas.shift() ?? [] }))
+    suscribirseLecturas.mockReset()
+    suscribirseLecturas.mockImplementation((onLectura, onEstado) => {
+      emitir = onLectura
+      cambiarEstado = onEstado
+      return vi.fn()
+    })
+  })
+
+  afterEach(() => adaptador.restaurar())
+
+  const pedidasDeLecturas = () => adaptador.peticiones.filter((p) => p.url === '/api/lecturas')
+
+  it('tras un corte pide las lecturas desde la última vista y las añade sin duplicar', async () => {
+    // Instantes fijos: `lectura(i)` toma Date.now() al construirse.
+    const l = [0, 1, 2, 3, 4, 5].map((i) => lectura(i))
+    respuestas.push([l[1], l[0]])
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    await act(async () => {})
+    await act(async () => {
+      cambiarEstado(true)
+      emitir(l[2])
+    })
+    // Historial y el tramo de la primera conexión (HU-32: ver más abajo).
+    expect(pedidasDeLecturas()).toHaveLength(2)
+
+    // Corte (cola llena o red): l-3 y l-4 se emiten sin que este cliente las reciba.
+    await act(async () => cambiarEstado(false))
+    // El backend devuelve también l-2 (lo cubre el margen): no debe repetirse.
+    respuestas.push([l[4], l[3], l[2]])
+    await act(async () => {
+      cambiarEstado(true)
+      // Una lectura en vivo que llega mientras la petición del tramo está en vuelo.
+      emitir(l[5])
+    })
+    await act(async () => {})
+
+    const recuperacion = pedidasDeLecturas()[2]
+    expect(recuperacion).toBeDefined()
+    expect(recuperacion.params.device_id).toBe('FARM-01-CDL')
+    expect(recuperacion.params.desde).toBe(new Date(Date.parse(l[2].timestamp) - MARGEN_RECUPERACION_MS).toISOString())
+    expect(result.current.serie.map((x) => x.id)).toEqual(['l-0', 'l-1', 'l-2', 'l-3', 'l-4', 'l-5'])
+    expect(result.current.ultima?.id).toBe('l-5')
+  })
+
+  it('recupera la última lectura perdida aunque no llegue nada más en vivo', async () => {
+    respuestas.push([lectura(0)])
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    await act(async () => {})
+    await act(async () => cambiarEstado(true))
+    await act(async () => cambiarEstado(false))
+    respuestas.push([lectura(0), lectura(1, { temperatura_interna: 9.2, nivel_riesgo: 'excursion_critica' })])
+    await act(async () => cambiarEstado(true))
+    await act(async () => {})
+
+    expect(result.current.ultima?.id).toBe('l-1')
+    expect(result.current.ultima?.temperatura_interna).toBe(9.2)
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
+  })
+
+  it('recupera una lectura perdida con instante anterior a la última vista (llegó fuera de orden)', async () => {
+    // El SSE entrega en orden de ingesta, no de captura: sin filtro de equipo
+    // (Dashboard), con relojes de nodos desfasados o una lectura reanclada,
+    // lo perdido en el corte puede ser más antiguo que lo último visto.
+    const servidor: LecturaTermica[] = []
+    adaptador.restaurar()
+    adaptador = instalarAdaptadorFalso((config) => {
+      const desdeMs = Date.parse(String(config.params?.desde))
+      return { data: servidor.filter((l) => Date.parse(l.timestamp) >= desdeMs).reverse() }
+    })
+    const a0 = lectura(0)
+    const bVista = lectura(60, { id: 'b-60', device_id: 'FARM-02-CDL' })
+    const aPerdida = lectura(30, { id: 'a-30' })
+    servidor.push(a0)
+    const { result } = renderHook(() => useMonitoreoTermico(24, null))
+    await act(async () => {})
+    await act(async () => cambiarEstado(true))
+    servidor.push(bVista)
+    await act(async () => emitir(bVista))
+
+    await act(async () => cambiarEstado(false))
+    servidor.push(aPerdida)
+    await act(async () => cambiarEstado(true))
+    await act(async () => {})
+
+    const recuperacion = pedidasDeLecturas().at(-1)
+    expect(recuperacion?.params.desde).toBe(new Date(Date.parse(bVista.timestamp) - MARGEN_RECUPERACION_MS).toISOString())
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'a-30', 'b-60'])
+  })
+
+  it('si el historial falló y la recuperación trae toda la ventana, el historial deja de figurar en error', async () => {
+    let llamadas = 0
+    const lecturas = [lectura(1), lectura(0)]
+    adaptador.restaurar()
+    adaptador = instalarAdaptadorFalso(() =>
+      ++llamadas === 1 ? { status: 503 } : { data: lecturas, headers: { 'x-total-count': '2' } },
+    )
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    await act(async () => {})
+    expect(result.current.estadoHistorial).toBe('error')
+
+    await act(async () => cambiarEstado(true))
+    await act(async () => {})
+
+    // Sin lectura vista, el tramo es la ventana entera: equivale al historial.
+    expect(pedidasDeLecturas()).toHaveLength(2)
+    expect(pedidasDeLecturas()[1].params.desde).toBe(pedidasDeLecturas()[0].params.desde)
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
+    expect(result.current.estadoHistorial).toBe('completo')
+    expect(result.current.cobertura).toEqual({ recibidas: 2, total: 2 })
+  })
+
+  // Historial y flujo arrancan en paralelo: lo ingerido entre la consulta del
+  // historial y la apertura del SSE no llega por ninguno de los dos.
+  it('la primera conexión pide solo el tramo desde el historial, no repite la ventana', async () => {
+    const l0 = lectura(0)
+    const l1 = lectura(1)
+    respuestas.push([l0])
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    await act(async () => {})
+    // l-1 se ingiere tras la consulta del historial y antes de abrir el flujo.
+    respuestas.push([l1, l0])
+    await act(async () => cambiarEstado(true))
+    await act(async () => {})
+
+    const pedidas = pedidasDeLecturas()
+    expect(pedidas).toHaveLength(2)
+    expect(pedidas[1].params.desde).toBe(new Date(Date.parse(l0.timestamp) - MARGEN_RECUPERACION_MS).toISOString())
+    expect(pedidas[1].params.desde).not.toBe(pedidas[0].params.desde)
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
+    expect(result.current.ultima?.id).toBe('l-1')
+  })
+
+  it('si el flujo abre antes de que llegue el historial, pide el tramo al llegar este (una sola vez)', async () => {
+    const l0 = lectura(0)
+    respuestas.push([l0])
+    respuestas.push([lectura(1), l0])
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    // Sin esperar la respuesta del historial.
+    act(() => cambiarEstado(true))
+    await act(async () => {})
+    await act(async () => {})
+
+    const pedidas = pedidasDeLecturas()
+    expect(pedidas).toHaveLength(2)
+    expect(pedidas[1].params.desde).toBe(new Date(Date.parse(l0.timestamp) - MARGEN_RECUPERACION_MS).toISOString())
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
   })
 })
 

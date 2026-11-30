@@ -1185,7 +1185,14 @@
     "generadoAnuncio": "Report generated: {{lecturas}} readings, {{alertas}} alerts and {{registros}} traceability records.",
     "descargas": "Downloads",
     "curvaLeyenda": "Devices in the curve",
-    "ubicacionPeriodo": "Sensor location in the period"
+    "ubicacionPeriodo": "Sensor location in the period",
+    "ubicacionSinDato": "No location recorded",
+    "ubicacionCambio": "{{anterior}} → {{nuevo}} from {{fecha}}",
+    "ubicacionInstalador": "Installed by {{nombre}}",
+    "ubicacionHistorial_one": "{{count}} change in the configuration history",
+    "ubicacionHistorial_other": "{{count}} changes in the configuration history",
+    "ubicacionPosteriores_one": "{{count}} change after the period",
+    "ubicacionPosteriores_other": "{{count}} changes after the period"
   },
   "auditoria": {
     "titulo": "Audit log",

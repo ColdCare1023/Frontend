@@ -226,8 +226,36 @@ describe('PanelEvidencia: predicción preventiva (HU-18/HU-47)', () => {
     expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte registrado')
   })
 
+  it('el legado que clasificó sin versión registrada también dice «Sin horizonte» (HU-18 esc. 4)', () => {
+    montar(aEvidencia(api({ modelo_version: null, horizonte_min: null, clasificacion_final: 'normal' })))
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte registrado')
+  })
+
+  it('una inferencia completada sin versión ni clase tampoco deja el horizonte en guion', () => {
+    montar(aEvidencia(api({ modelo_version: null, horizonte_min: null, clasificacion_final: null, estado_inferencia: 'completada' })))
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte registrado')
+  })
+
   it('sin inferencia del modelo el horizonte queda en guion', () => {
     montar(aEvidencia(api({ modelo_version: null, estado_inferencia: 'omitida', clasificacion_final: null })))
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('—')
+  })
+
+  it('el legado anterior a `estado_inferencia` que dejó clase sin versión dice «Sin horizonte»', () => {
+    montar(aEvidencia(api({ modelo_version: null, horizonte_min: null, clasificacion_final: 'alerta', estado_inferencia: null })))
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte registrado')
+  })
+
+  // El backend llena `clasificacion_final` (nivel_riesgo) con la regla
+  // determinista aunque el modelo no se ejecute, y guarda la versión cargada
+  // aunque no llegara a inferir: ni la clase ni la versión prueban inferencia.
+  it.each([
+    ['omitida con excursión por regla', { estado_inferencia: 'omitida' as const, clasificacion_final: 'excursion_critica' }],
+    ['modelo no disponible con nivel de regla', { estado_inferencia: 'modelo_no_disponible' as const, clasificacion_final: 'normal' }],
+    ['fallida con nivel de regla', { estado_inferencia: 'fallida' as const, clasificacion_final: 'alerta' }],
+    ['omitida con versión cargada', { estado_inferencia: 'omitida' as const, clasificacion_final: 'normal', modelo_version: 'v1.0.0' }],
+  ])('sin inferencia (%s) el horizonte queda en guion', (_caso, campos) => {
+    montar(aEvidencia(api({ modelo_version: null, horizonte_min: null, ...campos })))
     expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('—')
   })
 })

@@ -76,6 +76,13 @@ function clasificarFallo(err: unknown): ErrorReporte {
   return 'generico'
 }
 
+/** Cambio de ubicación dentro del periodo (`CambioUbicacionReporteResponse`). */
+export interface CambioUbicacionReporte {
+  valor_anterior?: string | null
+  valor_nuevo?: string | null
+  created_at: string
+}
+
 /**
  * HU-51 esc. 4: ubicación e instalación VIGENTES DURANTE el periodo de un
  * equipo, con las mismas claves que la sección de ubicación del PDF
@@ -89,7 +96,7 @@ export interface UbicacionReporte {
   observaciones_instalacion_periodo?: string | null
   instalado_por_periodo?: string | null
   instalado_por_nombre?: string | null
-  cambios_ubicacion?: unknown[]
+  cambios_ubicacion?: CambioUbicacionReporte[]
   cambios_historial_total?: number
   cambios_posteriores_al_periodo?: number
 }
@@ -119,11 +126,37 @@ export function ubicacionesDelReporte(reporte: ReporteBPA): Map<string, Ubicacio
 }
 
 /** Ubicación vigente en el periodo; si cambió dentro de él, «inicio → fin» (como el PDF). */
-function textoUbicacion(ubicacion: UbicacionReporte | undefined): string {
+export function textoUbicacion(ubicacion: UbicacionReporte | null | undefined): string {
   if (!ubicacion) return ''
   const fin = ubicacion.ubicacion_periodo ?? ''
   const inicio = ubicacion.ubicacion_inicio_periodo ?? ''
   return inicio && fin && inicio !== fin ? `${inicio} → ${fin}` : fin || inicio
+}
+
+/** Cambios del periodo con fecha legible, en orden cronológico. */
+export function cambiosDelPeriodo(ubicacion: UbicacionReporte | null | undefined): CambioUbicacionReporte[] {
+  const cambios = Array.isArray(ubicacion?.cambios_ubicacion) ? ubicacion.cambios_ubicacion : []
+  return cambios
+    .filter((c) => esObjeto(c) && typeof c.created_at === 'string' && !Number.isNaN(Date.parse(c.created_at)))
+    .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
+}
+
+/**
+ * HU-51 esc. 4: punto de medición vigente en `instante`. Antes del primer
+ * cambio del periodo rige la ubicación del inicio; desde cada cambio, su
+ * `valor_nuevo` (un cambio en el mismo instante ya rige, como en el backend).
+ * Sin cambios con fecha, la ubicación del periodo.
+ */
+export function ubicacionEnInstante(ubicacion: UbicacionReporte | null | undefined, instante: string): string {
+  const cambios = cambiosDelPeriodo(ubicacion)
+  const t = Date.parse(instante)
+  if (!ubicacion || cambios.length === 0 || Number.isNaN(t)) return textoUbicacion(ubicacion)
+  let vigente = ubicacion.ubicacion_inicio_periodo ?? cambios[0].valor_anterior ?? ''
+  for (const cambio of cambios) {
+    if (Date.parse(cambio.created_at) > t) break
+    vigente = cambio.valor_nuevo ?? ''
+  }
+  return vigente
 }
 
 export interface ReporteBPA {
@@ -142,6 +175,8 @@ export interface ReporteBPA {
   limite_por_coleccion?: number | null
   /** HU-51 esc. 4: ubicación del equipo en el periodo (backend con G3). */
   ubicacion?: UbicacionReporte | null
+  /** HU-51 esc. 4 (aditivo, G3): ubicación del periodo por equipo del reporte. */
+  dispositivos?: { device_id: string; ubicacion?: UbicacionReporte | null }[]
 }
 
 /** Nombre del archivo exportado; un reporte truncado lo dice en el nombre. */
@@ -238,7 +273,8 @@ export function useReportesBPA() {
       t('historial.riesgo'),
     ]
     // HU-51 esc. 4: con la ubicación del backend, cada lectura lleva su punto
-    // de medición vigente en el periodo. Sin ella, el CSV no cambia.
+    // de medición vigente en su instante (según `cambios_ubicacion`). Sin
+    // ella (backend anterior), el CSV no cambia.
     const ubicaciones = ubicacionesDelReporte(reporte)
     const conUbicacion = ubicaciones.size > 0
     if (conUbicacion) cabecera.push(t('reportes.ubicacionPeriodo'))
@@ -261,7 +297,7 @@ export function useReportesBPA() {
         // HU-34: un reporte de cumplimiento no puede presentar la clase
         // cruda de la IA como si fuera el veredicto — es `riesgo_efectivo`.
         textoCsv(l.riesgo_efectivo ? t(`riesgo.${l.riesgo_efectivo}`) : ''),
-        ...(conUbicacion ? [textoCsv(textoUbicacion(ubicaciones.get(l.device_id)))] : []),
+        ...(conUbicacion ? [textoCsv(ubicacionEnInstante(ubicaciones.get(l.device_id), l.timestamp))] : []),
       ].join(';'),
     )
     // BOM UTF-8 + separador ';' para que Excel en español lo abra directo.

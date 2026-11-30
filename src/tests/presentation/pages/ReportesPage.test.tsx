@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -156,5 +156,62 @@ describe('ReportesPage (RF-13, HU-38)', () => {
     montar({ reporte: { ...REPORTE, truncado: true, lecturas_truncadas: true, limite_por_coleccion: 10000 }, origen: 'auto' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getAllByRole('status').some((n) => /reporte incompleto/i.test(n.textContent ?? ''))).toBe(true)
+  })
+})
+
+/**
+ * HU-51 esc. 4: el JSON /api/reportes/bpa trae (backend G3) la ubicación de
+ * cada equipo vigente en el periodo. La pantalla la muestra junto al resumen;
+ * con el backend desplegado, que no la envía, la sección no aparece.
+ */
+describe('ReportesPage: ubicación del sensor en el periodo (HU-51 esc. 4)', () => {
+  beforeEach(() => useReportesBPA.mockReset())
+
+  const UBICACION = {
+    ubicacion_periodo: 'Estante 2',
+    ubicacion_inicio_periodo: 'Estante 1',
+    fecha_instalacion_periodo: '2026-07-01',
+    observaciones_instalacion_periodo: null,
+    instalado_por_periodo: '7f1c2d3e-0000-4000-8000-000000000001',
+    instalado_por_nombre: 'Ana Admin',
+    cambios_ubicacion: [{ valor_anterior: 'Estante 1', valor_nuevo: 'Estante 2', created_at: '2026-07-10T15:00:00Z' }],
+    cambios_historial_total: 3,
+    cambios_posteriores_al_periodo: 1,
+  }
+
+  it('muestra por equipo la ubicación del periodo, sus cambios, el instalador y la referencia al historial', () => {
+    montar({
+      reporte: {
+        ...REPORTE,
+        device_id: null,
+        dispositivos: [
+          { device_id: 'FARM-01-CDL', ubicacion: UBICACION },
+          { device_id: 'FARM-02', ubicacion: { ...UBICACION, ubicacion_periodo: 'Cámara B', ubicacion_inicio_periodo: 'Cámara B', cambios_ubicacion: [], instalado_por_nombre: null, cambios_posteriores_al_periodo: 0 } },
+        ],
+      },
+    })
+    const seccion = within(screen.getByRole('region', { name: 'Ubicación del sensor en el periodo' }))
+    const filas = seccion.getAllByRole('listitem').filter((li) => li.dataset.equipo)
+    expect(filas.map((li) => li.dataset.equipo)).toEqual(['FARM-01-CDL', 'FARM-02'])
+    const primero = within(filas[0])
+    expect(primero.getByText('Estante 1 → Estante 2')).toBeInTheDocument()
+    expect(primero.getByText(/Estante 1 → Estante 2 desde/)).toBeInTheDocument()
+    expect(primero.getByText(/Ana Admin/)).toBeInTheDocument()
+    expect(primero.getByText(/3 cambios en el historial de configuración/)).toBeInTheDocument()
+    expect(primero.getByText(/1 cambio posterior al periodo/)).toBeInTheDocument()
+    expect(within(filas[1]).getByText('Cámara B')).toBeInTheDocument()
+  })
+
+  it('un equipo sin ubicación registrada lo dice', () => {
+    montar({
+      reporte: { ...REPORTE, dispositivos: [{ device_id: 'FARM-01-CDL', ubicacion: { ...UBICACION, ubicacion_periodo: null, ubicacion_inicio_periodo: null, cambios_ubicacion: [] } }] },
+    })
+    const seccion = within(screen.getByRole('region', { name: 'Ubicación del sensor en el periodo' }))
+    expect(seccion.getByText('Sin ubicación registrada')).toBeInTheDocument()
+  })
+
+  it('con el backend desplegado (sin el dato) no muestra la sección', () => {
+    montar({ reporte: REPORTE })
+    expect(screen.queryByRole('region', { name: 'Ubicación del sensor en el periodo' })).not.toBeInTheDocument()
   })
 })
