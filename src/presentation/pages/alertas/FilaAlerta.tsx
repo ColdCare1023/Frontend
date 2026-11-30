@@ -4,7 +4,7 @@ import { Check, History } from 'lucide-react'
 
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import type { FiltroEstado } from '@/application/hooks/useAlertas'
-import { atencionVencida, type AlertaTermica } from '@/domain/entities/AlertaTermica'
+import type { AlertaTermica } from '@/domain/entities/AlertaTermica'
 import { fechaHora, fechaHoraCompacta } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import { Button } from '../../components/ui/button'
@@ -14,6 +14,7 @@ import { PuntoEstado } from '../../components/ui/estado'
 import { TableCell, TableRow } from '../../components/ui/table'
 import { Tooltip } from '../../components/ui/tooltip'
 import { EvidenciaFila, PicoExcursion } from './EvidenciaAlerta'
+import { MarcaAtencionVencida } from './MarcaAtencionVencida'
 import type { PestanaPanel } from './tipos'
 import { tituloAlerta } from './tituloAlerta'
 
@@ -125,13 +126,7 @@ export const FilaAlerta = memo(function FilaAlerta({
           <time className="nums" dateTime={alerta.created_at ?? undefined} title={fechaHora(alerta.created_at)}>
             {fecha}
           </time>
-          {atencionVencida(alerta) && (
-            <span className="font-semibold text-critical">
-              {alerta.sin_atencion_minutos
-                ? t('alertas.atencionVencida', { minutos: alerta.sin_atencion_minutos })
-                : t('alertas.atencionVencidaSinPlazo')}
-            </span>
-          )}
+          <MarcaAtencionVencida alerta={alerta} />
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-meta text-muted md:hidden">
           {alerta.temperatura_pico != null && <PicoExcursion alerta={alerta} />}

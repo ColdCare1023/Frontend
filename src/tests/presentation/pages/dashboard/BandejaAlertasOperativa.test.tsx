@@ -101,6 +101,19 @@ describe('Atención de alertas en la pantalla de monitoreo', () => {
     expect(screen.queryByText(/Vencida/)).not.toBeInTheDocument()
   })
 
+  // Revisión R5: sin SSE nuevo ni relectura, la marca debe aparecer en cuanto
+  // vence el plazo (temporizador), no en el próximo repintado casual.
+  it('marca la alerta como vencida en cuanto pasa el plazo, sin releer el listado', async () => {
+    const vence = new Date(Date.now() + 400).toISOString()
+    filas = [{ ...alerta('EQ-1'), atencion_vencida: false, sin_atencion_minutos: 30, atencion_vence_en: vence }]
+    montar()
+    expect(await screen.findByRole('button', { name: /Atender.*Nevera principal/ })).toBeVisible()
+    expect(screen.queryByText(/Vencida/)).not.toBeInTheDocument()
+    const lecturas = adaptador.peticiones.filter((r) => r.url === '/api/alertas').length
+    expect(await screen.findByText(/Vencida: sin atención por más de 30 min/, {}, { timeout: 2000 })).toBeVisible()
+    expect(adaptador.peticiones.filter((r) => r.url === '/api/alertas').length).toBe(lecturas)
+  })
+
   it('abre una sola alerta, recuerda el borrador al cerrar y devuelve el foco al botón', async () => {
     const user = montar()
     const abrir = await screen.findByRole('button', { name: /Atender.*Nevera principal/ })

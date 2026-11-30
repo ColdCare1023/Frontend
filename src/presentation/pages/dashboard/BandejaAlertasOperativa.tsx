@@ -5,11 +5,12 @@ import { Bell, Check, ChevronRight, OctagonAlert, TriangleAlert } from 'lucide-r
 import type { useAlertasPendientes } from '@/application/hooks/useAlertasPendientes'
 import { LIMITE_ALERTAS } from '@/application/hooks/useAlertas'
 import { useAuthStore } from '@/application/stores/authStore'
-import { atencionVencida, type AlertaTermica } from '@/domain/entities/AlertaTermica'
+import type { AlertaTermica } from '@/domain/entities/AlertaTermica'
 import { tienePermiso } from '@/domain/value-objects/Rol'
 import { fechaHoraCompacta } from '@/lib/formato'
 import { Button } from '../../components/ui/button'
 import { formatearTemperatura } from '../../components/ui/formato-cifra'
+import { MarcaAtencionVencida } from '../alertas/MarcaAtencionVencida'
 import { PanelAlerta } from '../alertas/PanelAlerta'
 import { puedeRectificarAccion, type BorradorAccion } from '../alertas/tipos'
 
@@ -56,13 +57,7 @@ export function BandejaAlertasOperativa({ bandeja, nombres }: Props) {
             {alerta.temperatura_pico != null && <span className="nums">· {formatearTemperatura(alerta.temperatura_pico)}</span>}
             {fecha && <time className="nums" dateTime={fecha}>· {fechaHoraCompacta(fecha)}</time>}
             {alerta.estado === 'reconocida' && <span>· {t('alertas.estadoAlerta.reconocida')}</span>}
-            {atencionVencida(alerta) && (
-              <span className="font-semibold text-critical">
-                · {alerta.sin_atencion_minutos
-                  ? t('alertas.atencionVencida', { minutos: alerta.sin_atencion_minutos })
-                  : t('alertas.atencionVencidaSinPlazo')}
-              </span>
-            )}
+            <MarcaAtencionVencida alerta={alerta} prefijo="· " />
           </p>
         </div>
         <Button
