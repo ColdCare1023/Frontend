@@ -352,7 +352,7 @@
     "calibracionVigente": "Valid",
     "calibracionHasta": "until {{fecha}}",
     "calibracionVencidaCorta": "Expired on {{fecha}}",
-    "calibracionPorVencerCorta": "Expires on {{fecha}}",
+    "calibracionPorVencerCorta": "Calibration due soon · {{fecha}}",
     "calibracionSinRegistro": "Not recorded",
     "ultimoReporteCorto": "Last report {{hora}}",
     "vistaCurva": "Curve view",

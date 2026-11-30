@@ -103,7 +103,7 @@ describe('HU-30 esc. 2: calibración por vencer, advertencia operativa sin alert
     )
   }
 
-  it('dentro del margen: «Calibración por vencer» en la línea de estado y «Vence el …» en la celda Equipo', async () => {
+  it('dentro del margen: «Calibración por vencer» en la línea de estado y en la celda Equipo, con su fecha', async () => {
     equiposOperativos.lista = [equipo()]
     montar()
     const fecha = fechaDia(enDias(10))
@@ -117,7 +117,7 @@ describe('HU-30 esc. 2: calibración por vencer, advertencia operativa sin alert
     // CeldaEquipo: la fila «Calibración» avisa del vencimiento próximo con su fecha.
     const celda = celdaCalibracion()
     const aviso = within(celda).getByRole('status')
-    expect(aviso).toHaveTextContent(`Vence el ${fecha}`)
+    expect(aviso).toHaveTextContent(`Calibración por vencer · ${fecha}`)
     expect(aviso.className).toMatch(/text-warning-700/)
     expect(within(celda).queryByText('Vigente')).not.toBeInTheDocument()
   })

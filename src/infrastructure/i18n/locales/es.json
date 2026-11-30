@@ -352,7 +352,7 @@
     "calibracionVigente": "Vigente",
     "calibracionHasta": "hasta {{fecha}}",
     "calibracionVencidaCorta": "Vencida el {{fecha}}",
-    "calibracionPorVencerCorta": "Vence el {{fecha}}",
+    "calibracionPorVencerCorta": "Calibración por vencer · {{fecha}}",
     "calibracionSinRegistro": "Sin registrar",
     "ultimoReporteCorto": "Último reporte {{hora}}",
     "vistaCurva": "Vista de la curva",
