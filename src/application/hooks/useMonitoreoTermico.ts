@@ -169,7 +169,12 @@ export function useMonitoreoTermico(
         if (ultimaVista === null || lectura.timestamp > ultimaVista) ultimaVista = lectura.timestamp
       }
     }
-    let huboCorte = false
+    // Historial y flujo arrancan en paralelo: lo ingerido entre la consulta
+    // del historial y la apertura del SSE no llega por ninguno. Por eso toda
+    // apertura (también la primera) pide el tramo, pero solo con el historial
+    // ya resuelto; si abre antes, la petición espera a que llegue.
+    let historialResuelto = false
+    let tramoPendiente = false
 
     const recuperarTramoPerdido = () => {
       // Desde la última vista menos el margen (lo repetido se descarta por
@@ -217,6 +222,14 @@ export function useMonitoreoTermico(
       .catch(() => {
         if (activo) setEstadoHistorial('error')
       })
+      .finally(() => {
+        if (!activo) return
+        historialResuelto = true
+        if (tramoPendiente) {
+          tramoPendiente = false
+          recuperarTramoPerdido()
+        }
+      })
 
     const cerrar = suscribirseLecturas(
       (lectura) => {
@@ -232,12 +245,9 @@ export function useMonitoreoTermico(
       (conectado, motivo) => {
         setSseConectado(conectado)
         setMotivoDesconexion(conectado ? null : (motivo ?? null))
-        // Solo tras un corte: la primera conexión ya la cubre el historial.
-        if (!conectado) huboCorte = true
-        else if (huboCorte) {
-          huboCorte = false
-          recuperarTramoPerdido()
-        }
+        if (!conectado) return
+        if (historialResuelto) recuperarTramoPerdido()
+        else tramoPendiente = true
       },
       (aviso) => {
         const cambio = puertaDesdeAviso(aviso)

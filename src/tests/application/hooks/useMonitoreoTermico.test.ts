@@ -421,7 +421,8 @@ describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 es
       cambiarEstado(true)
       emitir(l[2])
     })
-    expect(pedidasDeLecturas()).toHaveLength(1)
+    // Historial y el tramo de la primera conexión (HU-32: ver más abajo).
+    expect(pedidasDeLecturas()).toHaveLength(2)
 
     // Corte (cola llena o red): l-3 y l-4 se emiten sin que este cliente las reciba.
     await act(async () => cambiarEstado(false))
@@ -434,7 +435,7 @@ describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 es
     })
     await act(async () => {})
 
-    const recuperacion = pedidasDeLecturas()[1]
+    const recuperacion = pedidasDeLecturas()[2]
     expect(recuperacion).toBeDefined()
     expect(recuperacion.params.device_id).toBe('FARM-01-CDL')
     expect(recuperacion.params.desde).toBe(new Date(Date.parse(l[2].timestamp) - MARGEN_RECUPERACION_MS).toISOString())
@@ -499,25 +500,51 @@ describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 es
     expect(result.current.estadoHistorial).toBe('error')
 
     await act(async () => cambiarEstado(true))
-    await act(async () => cambiarEstado(false))
-    await act(async () => cambiarEstado(true))
     await act(async () => {})
 
     // Sin lectura vista, el tramo es la ventana entera: equivale al historial.
-    expect(pedidasDeLecturas().at(-1)?.params.desde).toBe(pedidasDeLecturas()[0].params.desde)
+    expect(pedidasDeLecturas()).toHaveLength(2)
+    expect(pedidasDeLecturas()[1].params.desde).toBe(pedidasDeLecturas()[0].params.desde)
     expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
     expect(result.current.estadoHistorial).toBe('completo')
     expect(result.current.cobertura).toEqual({ recibidas: 2, total: 2 })
   })
 
-  it('la primera conexión no repite la carga del historial', async () => {
-    respuestas.push([lectura(0)])
-    renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+  // Historial y flujo arrancan en paralelo: lo ingerido entre la consulta del
+  // historial y la apertura del SSE no llega por ninguno de los dos.
+  it('la primera conexión pide solo el tramo desde el historial, no repite la ventana', async () => {
+    const l0 = lectura(0)
+    const l1 = lectura(1)
+    respuestas.push([l0])
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
     await act(async () => {})
+    // l-1 se ingiere tras la consulta del historial y antes de abrir el flujo.
+    respuestas.push([l1, l0])
     await act(async () => cambiarEstado(true))
     await act(async () => {})
 
-    expect(pedidasDeLecturas()).toHaveLength(1)
+    const pedidas = pedidasDeLecturas()
+    expect(pedidas).toHaveLength(2)
+    expect(pedidas[1].params.desde).toBe(new Date(Date.parse(l0.timestamp) - MARGEN_RECUPERACION_MS).toISOString())
+    expect(pedidas[1].params.desde).not.toBe(pedidas[0].params.desde)
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
+    expect(result.current.ultima?.id).toBe('l-1')
+  })
+
+  it('si el flujo abre antes de que llegue el historial, pide el tramo al llegar este (una sola vez)', async () => {
+    const l0 = lectura(0)
+    respuestas.push([l0])
+    respuestas.push([lectura(1), l0])
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    // Sin esperar la respuesta del historial.
+    act(() => cambiarEstado(true))
+    await act(async () => {})
+    await act(async () => {})
+
+    const pedidas = pedidasDeLecturas()
+    expect(pedidas).toHaveLength(2)
+    expect(pedidas[1].params.desde).toBe(new Date(Date.parse(l0.timestamp) - MARGEN_RECUPERACION_MS).toISOString())
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
   })
 })
 
