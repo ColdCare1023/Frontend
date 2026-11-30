@@ -4,7 +4,7 @@ import { Check, History } from 'lucide-react'
 
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import type { FiltroEstado } from '@/application/hooks/useAlertas'
-import type { AlertaTermica } from '@/domain/entities/AlertaTermica'
+import { atencionVencida, type AlertaTermica } from '@/domain/entities/AlertaTermica'
 import { fechaHora, fechaHoraCompacta } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import { Button } from '../../components/ui/button'
@@ -125,6 +125,13 @@ export const FilaAlerta = memo(function FilaAlerta({
           <time className="nums" dateTime={alerta.created_at ?? undefined} title={fechaHora(alerta.created_at)}>
             {fecha}
           </time>
+          {atencionVencida(alerta) && (
+            <span className="font-semibold text-critical">
+              {alerta.sin_atencion_minutos
+                ? t('alertas.atencionVencida', { minutos: alerta.sin_atencion_minutos })
+                : t('alertas.atencionVencidaSinPlazo')}
+            </span>
+          )}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-meta text-muted md:hidden">
           {alerta.temperatura_pico != null && <PicoExcursion alerta={alerta} />}

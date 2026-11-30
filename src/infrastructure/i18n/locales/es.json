@@ -664,6 +664,8 @@
       "atendida": "Atendidas",
       "todas": "Todas"
     },
+    "atencionVencida": "Vencida: sin atención por más de {{minutos}} min",
+    "atencionVencidaSinPlazo": "Vencida: sin atención",
     "estadoAlerta": {
       "pendiente": "Pendiente",
       "reconocida": "Reconocida",

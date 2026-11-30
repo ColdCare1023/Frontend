@@ -79,6 +79,28 @@ describe('Atención de alertas en la pantalla de monitoreo', () => {
   })
   afterEach(() => adaptador.restaurar())
 
+  // HU-21 esc. 3: la alerta sin atención más allá del tiempo operativo se
+  // marca «Vencida» y sigue en la bandeja, pendiente de acción.
+  it('marca como vencida la alerta sin atención más allá del plazo y la mantiene pendiente', async () => {
+    filas = [{ ...alerta('EQ-1'), atencion_vencida: true, sin_atencion_minutos: 30, atencion_vence_en: '2026-11-01T12:30:00Z' }]
+    montar()
+    expect(await screen.findByText(/Vencida: sin atención por más de 30 min/)).toBeVisible()
+    expect(screen.getByRole('button', { name: /Atender.*Nevera principal/ })).toBeVisible()
+  })
+
+  it('sin el campo (backend anterior) no marca nada ni falla', async () => {
+    montar()
+    expect(await screen.findByRole('button', { name: /Atender.*Nevera principal/ })).toBeVisible()
+    expect(screen.queryByText(/Vencida/)).not.toBeInTheDocument()
+  })
+
+  it('una alerta reciente con plazo futuro no se marca', async () => {
+    filas = [{ ...alerta('EQ-1'), atencion_vencida: false, sin_atencion_minutos: 30, atencion_vence_en: '2999-01-01T00:00:00Z' }]
+    montar()
+    expect(await screen.findByRole('button', { name: /Atender.*Nevera principal/ })).toBeVisible()
+    expect(screen.queryByText(/Vencida/)).not.toBeInTheDocument()
+  })
+
   it('abre una sola alerta, recuerda el borrador al cerrar y devuelve el foco al botón', async () => {
     const user = montar()
     const abrir = await screen.findByRole('button', { name: /Atender.*Nevera principal/ })

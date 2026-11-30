@@ -664,6 +664,8 @@
       "atendida": "Resolved",
       "todas": "All"
     },
+    "atencionVencida": "Overdue: unattended for more than {{minutos}} min",
+    "atencionVencidaSinPlazo": "Overdue: unattended",
     "estadoAlerta": {
       "pendiente": "Pending",
       "reconocida": "Acknowledged",
