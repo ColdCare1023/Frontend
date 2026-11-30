@@ -79,11 +79,23 @@ export function VeredictoCadena({
     versiones.some((v) => v >= 3) ? t('trazabilidad.cadena.mecanismoHmac') : null,
   ].filter(Boolean).join(' · ')
   const datosCadena = verificacion && (
-    <>
-      <Dato etiqueta={t('trazabilidad.cadena.verificada')}><span className="codigo">{cadenaVerificada}</span></Dato>
-      {mecanismo && <Dato etiqueta={t('trazabilidad.cadena.mecanismo')}>{mecanismo}</Dato>}
-    </>
+    <Dato etiqueta={t('trazabilidad.cadena.verificada')}><span className="codigo">{cadenaVerificada}</span></Dato>
   )
+  // Mecanismo de sellado y alcance completo: para auditoría, plegados.
+  const tecnico = (comparacion?: ReactNode) =>
+    verificacion && (
+      <Detalles className="mt-2" titulo={t('trazabilidad.detallesTecnicos')}>
+        <div className="space-y-3">
+          {mecanismo && (
+            <dl>
+              <Dato etiqueta={t('trazabilidad.cadena.mecanismo')}>{mecanismo}</Dato>
+            </dl>
+          )}
+          {comparacion}
+          {!verificacion.alcance && <AlcanceVerificacion completo />}
+        </div>
+      </Detalles>
+    )
 
   const titulo = verificando
     ? t('trazabilidad.veredicto.verificandoTitulo')
@@ -102,7 +114,7 @@ export function VeredictoCadena({
     ruptura_aislada: t('trazabilidad.rupturaAisladaDetalle', { n: verificacion?.total_rupturas ?? 1, fecha: fechaHora(verificacion?.integra_desde) }),
     ruptura_detectada: t('trazabilidad.cadenaRotaDetalle', { n: verificacion?.primer_registro_inconsistente }),
     no_concluida: t('trazabilidad.noConcluidaDetalle', { count: verificacion?.total_no_verificables ?? 0 }),
-    comprometida: `${t('trazabilidad.cadenaComprometidaDetalle')} ${t('trazabilidad.veredicto.comprometidaAccion')}`,
+    comprometida: t('trazabilidad.cadenaComprometidaDetalle'),
   }[estado]
 
   // «Última verificación por equipo»: la constancia más reciente de la lista.
@@ -162,7 +174,7 @@ export function VeredictoCadena({
             disabled={verificando}
             onClick={onVerificar}
           >
-            {verificando ? <Loader2 aria-hidden className="animate-spin" /> : <ShieldCheck aria-hidden />}
+            {verificando && <Loader2 aria-hidden className="animate-spin" />}
             <span key={textoBoton} className="cambio-texto">{textoBoton}</span>
           </Button>
         </div>
@@ -194,10 +206,8 @@ export function VeredictoCadena({
             )}
             {datosCadena}
           </dl>
-          <Detalles className="mt-2">
-            <ComparacionSellos detalle={detalle} />
-          </Detalles>
           <AlcanceVerificacion texto={verificacion?.alcance} className="mt-3" />
+          {tecnico(<ComparacionSellos detalle={detalle} />)}
         </div>
       ) : (
         <>
@@ -233,6 +243,7 @@ export function VeredictoCadena({
           </ContenedorDatos>
           {/* HU-26 esc. 4: el alcance se declara junto al resultado, a la vista. */}
           {verificacion && <AlcanceVerificacion texto={verificacion.alcance} className="mt-3" />}
+          {tecnico()}
         </>
       )}
     </section>
@@ -276,12 +287,16 @@ export function ComparacionSellos({ detalle }: { detalle: DetalleInconsistencia 
   )
 }
 
-/** HU-26 escenario 4: el resultado declara qué certifica y qué no. */
-export function AlcanceVerificacion({ texto, className }: { texto?: string; className?: string }) {
+/**
+ * HU-26 escenario 4: el resultado declara qué certifica y qué no. El alcance
+ * que envía el backend se muestra tal cual, a la vista; sin él, una línea
+ * corta a la vista y el texto completo en «Detalles técnicos» (`completo`).
+ */
+export function AlcanceVerificacion({ texto, completo = false, className }: { texto?: string; completo?: boolean; className?: string }) {
   const { t } = useTranslation()
   return (
-    <p data-testid="alcance-verificacion" className={cn('max-w-[72ch] text-meta text-muted', className)}>
-      {texto ?? t('trazabilidad.alcanceVerificacion')}
+    <p data-testid={completo && !texto ? undefined : 'alcance-verificacion'} className={cn('max-w-[72ch] text-meta text-muted', className)}>
+      {texto ?? t(completo ? 'trazabilidad.alcanceVerificacion' : 'trazabilidad.alcanceCorto')}
     </p>
   )
 }

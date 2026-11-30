@@ -78,11 +78,11 @@ test('HU-37: una lectura alterada en el periodo se rotula «Corrupta» con su ID
   await page.getByRole('button', { name: 'Simular inconsistencia (demo)' }).click()
   await expect(page.getByText('Alteración detectada')).toBeVisible()
   const dia = (f: Date) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
-  await page.locator('summary').filter({ hasText: 'Verificar por dispositivo y periodo' }).click()
+  await page.locator('summary').filter({ hasText: 'Revisar un equipo por fechas' }).click()
   await page.locator('#seg-device').fill('FARM-01-CDL')
   await page.locator('#seg-desde').fill(dia(new Date(Date.now() - 8 * 86_400_000)))
   await page.locator('#seg-hasta').fill(dia(new Date()))
-  await page.getByRole('button', { name: 'Verificar segmento' }).click()
+  await page.getByRole('button', { name: 'Revisar periodo' }).click()
   const resultado = page.getByTestId('resultado-segmento')
   await expect(resultado).toContainText('Se detectó un cambio en el periodo')
   const corrupta = resultado.locator('li[data-estado="corrupto"]')

@@ -150,8 +150,8 @@ describe('TrazabilidadPage (RF-14, RF-15, HU-26, HU-47)', () => {
         integra_desde: '2026-10-24T13:00:00Z',
       },
     })
-    expect(screen.getByText(/ruptura aislada/i)).toBeInTheDocument()
-    expect(screen.getByText(/1 alteración\(es\) histórica\(s\) aislada\(s\)/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /cambio aislado por un administrador/i })).toBeInTheDocument()
+    expect(screen.getByText(/1 cambio\(s\) aislado\(s\)\. Íntegro desde el/i)).toBeInTheDocument()
     expect(screen.queryByTestId('detalle-inconsistencia')).not.toBeInTheDocument()
   })
 
@@ -305,7 +305,7 @@ describe('TrazabilidadPage — HU-26: verificación por chain_id', () => {
       },
     })
     expect(screen.getByRole('heading', { name: /verificación no concluida/i })).toBeInTheDocument()
-    expect(screen.getByText(/3 registros sellados con clave \(v3\) no se pudieron verificar/i)).toBeInTheDocument()
+    expect(screen.getByText(/3 registros no se pudieron revisar: falta la clave de sellado/i)).toBeInTheDocument()
     expect(screen.queryByText(/alteración detectada/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /aislar registro corrupto/i })).not.toBeInTheDocument()
     expect(screen.getByText('FARM-01-CDL', { selector: '.codigo' })).toBeInTheDocument()
@@ -531,7 +531,7 @@ describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () =
     const verificarPorDispositivo = vi.fn()
     montar({ verificarPorDispositivo })
     llenar({ desde: '2026-07-25', horaDesde: '08:30', hasta: '2026-07-25', horaHasta: '10:15' })
-    fireEvent.click(screen.getByRole('button', { name: 'Verificar segmento' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar periodo' }))
 
     expect(verificarPorDispositivo).toHaveBeenCalledWith(
       'FARM-01-CDL',
@@ -544,7 +544,7 @@ describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () =
     const verificarPorDispositivo = vi.fn()
     montar({ verificarPorDispositivo })
     llenar({ desde: '2026-07-25', hasta: '2026-07-26' })
-    fireEvent.click(screen.getByRole('button', { name: 'Verificar segmento' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar periodo' }))
 
     expect(verificarPorDispositivo).toHaveBeenCalledWith(
       'FARM-01-CDL',
@@ -558,7 +558,7 @@ describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () =
     montar({ verificarPorDispositivo })
     llenar({ desde: '2026-07-25', horaDesde: '12:00', hasta: '2026-07-25', horaHasta: '09:00' })
 
-    expect(screen.getByRole('button', { name: 'Verificar segmento' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Revisar periodo' })).toBeDisabled()
     expect(screen.getByLabelText('Hora de fin (opcional)')).toHaveAttribute('aria-invalid', 'true')
     expect(verificarPorDispositivo).not.toHaveBeenCalled()
   })
