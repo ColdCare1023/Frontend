@@ -2505,7 +2505,7 @@
     "pasoDe": "Step {{actual}} of {{total}} · {{nombre}}",
     "activacion": {
       "titulo": "Activate your account",
-      "subtitulo": "Enter your email and we will send you an activation code.",
+      "subtitulo": "We'll send you a code to activate it.",
       "tituloCodigo": "Activate your account",
       "subtituloCodigo": "Enter the code from the welcome email sent to <email>{{email}}</email> and create your password. It is valid for 48 hours.",
       "subtituloCodigoNuevo": "If <email>{{email}}</email> matches an account, you will receive a code to activate it. It is valid for 10 minutes.",
@@ -2524,7 +2524,7 @@
     "irLogin": "Go to sign in",
     "recuperacion": {
       "titulo": "Recover password",
-      "subtitulo": "We will send you a 6-digit code so you can create a new password.",
+      "subtitulo": "We'll send you a 6-digit code.",
       "tituloCodigo": "Create your new password",
       "subtituloCodigo": "If <email>{{email}}</email> has an active account, you will receive a code valid for 10 minutes.",
       "boton": "Save password",
@@ -2535,19 +2535,19 @@
   },
   "restablecerContrasena": {
     "titulo": "Reset password",
-    "subtitulo": "Set a new secure password to access thermal monitoring.",
+    "subtitulo": "Choose a new password.",
     "passwordNueva": "New password",
     "passwordConfirmacion": "Confirm password",
     "requisitos": "At least 10 characters, with letters and numbers.",
     "boton": "Update password",
     "actualizando": "Updating password…",
     "exitoTitulo": "Password updated",
-    "exitoMensaje": "Your password has been successfully updated. You can now sign in with your new credentials.",
+    "exitoMensaje": "You can now sign in with your new password.",
     "irLogin": "Sign in",
     "errorCoincidencia": "Passwords do not match.",
     "tokenInvalido": "The reset link is invalid or has expired.",
     "solicitarNuevo": "Request new link",
-    "tokenInvalidoDetalle": "The link expired or was already used. Request a new one to continue.",
+    "tokenInvalidoDetalle": "Request a new one to continue.",
     "politica": {
       "corta": "The password must be at least 10 characters long.",
       "sin_letras_y_digitos": "The password must combine letters and numbers.",
@@ -2564,7 +2564,7 @@
     "titulo": "Change password",
     "subtitulo": "Choose a password only you know.",
     "actual": "Current password",
-    "temporal": "Your password is temporary: an administrator set it. Change it to continue.",
+    "temporal": "Your password is temporary. Change it to continue.",
     "boton": "Save password",
     "errorActualVacia": "Enter your current password.",
     "errorActual": "The current password is not correct.",
@@ -2717,7 +2717,7 @@
     "volver": "Back to ColdCare",
     "etiqueta": "Verification code",
     "titulo": "Your ColdCare code",
-    "subtitulo": "Copy it and paste it on the ColdCare screen that asked for it.",
+    "subtitulo": "Copy it to sign in.",
     "codigoLector": "Code: {{digitos}}",
     "copiar": "Copy code",
     "copiado": "Code copied",
@@ -2726,7 +2726,7 @@
     "seguridad": "Don't share this code with anyone.",
     "invalido": {
       "titulo": "This link doesn't include a valid code",
-      "mensaje": "Open it again from the ColdCare email, or type the code shown in the message.",
+      "mensaje": "Open it again from the email or type the code yourself.",
       "irLogin": "Back to ColdCare"
     }
   },

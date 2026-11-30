@@ -2505,7 +2505,7 @@
     "pasoDe": "Paso {{actual}} de {{total}} · {{nombre}}",
     "activacion": {
       "titulo": "Activa tu cuenta",
-      "subtitulo": "Escribe tu correo y te enviaremos un código de activación.",
+      "subtitulo": "Te enviaremos un código para activarla.",
       "tituloCodigo": "Activa tu cuenta",
       "subtituloCodigo": "Escribe el código del correo de bienvenida enviado a <email>{{email}}</email> y crea tu contraseña. Vale 48 horas.",
       "subtituloCodigoNuevo": "Si <email>{{email}}</email> corresponde a una cuenta, te llegará un código para activarla. Vale 10 minutos.",
@@ -2524,7 +2524,7 @@
     "irLogin": "Ir a iniciar sesión",
     "recuperacion": {
       "titulo": "Recuperar contraseña",
-      "subtitulo": "Te enviaremos un código de 6 dígitos para que crees una contraseña nueva.",
+      "subtitulo": "Te enviaremos un código de 6 dígitos.",
       "tituloCodigo": "Crea tu nueva contraseña",
       "subtituloCodigo": "Si <email>{{email}}</email> tiene una cuenta activa, recibirás un código válido por 10 minutos.",
       "boton": "Guardar contraseña",
@@ -2535,19 +2535,19 @@
   },
   "restablecerContrasena": {
     "titulo": "Restablecer contraseña",
-    "subtitulo": "Define una nueva contraseña segura para acceder al monitoreo térmico.",
+    "subtitulo": "Elige una contraseña nueva.",
     "passwordNueva": "Nueva contraseña",
     "passwordConfirmacion": "Confirmar contraseña",
     "requisitos": "Mínimo 10 caracteres, con letras y números.",
     "boton": "Actualizar contraseña",
     "actualizando": "Actualizando contraseña…",
     "exitoTitulo": "Contraseña actualizada",
-    "exitoMensaje": "Tu contraseña ha sido actualizada exitosamente. Puedes ingresar de inmediato con tus nuevas credenciales.",
+    "exitoMensaje": "Ya puedes ingresar con tu nueva contraseña.",
     "irLogin": "Iniciar sesión",
     "errorCoincidencia": "Las contraseñas no coinciden.",
     "tokenInvalido": "El enlace de recuperación no es válido o ha expirado.",
     "solicitarNuevo": "Solicitar nuevo enlace",
-    "tokenInvalidoDetalle": "El enlace caducó o ya se usó. Solicita uno nuevo para continuar.",
+    "tokenInvalidoDetalle": "Pide uno nuevo para continuar.",
     "politica": {
       "corta": "La contraseña debe tener al menos 10 caracteres.",
       "sin_letras_y_digitos": "La contraseña debe combinar letras y números.",
@@ -2564,7 +2564,7 @@
     "titulo": "Cambiar contraseña",
     "subtitulo": "Elige una contraseña que solo tú conozcas.",
     "actual": "Contraseña actual",
-    "temporal": "Tu contraseña es temporal: la asignó un administrador. Cámbiala para continuar.",
+    "temporal": "Tu contraseña es temporal. Cámbiala para continuar.",
     "boton": "Guardar contraseña",
     "errorActualVacia": "Ingresa tu contraseña actual.",
     "errorActual": "La contraseña actual no es correcta.",
@@ -2717,7 +2717,7 @@
     "volver": "Volver a ColdCare",
     "etiqueta": "Código de verificación",
     "titulo": "Tu código de ColdCare",
-    "subtitulo": "Cópialo y pégalo en la pantalla de ColdCare que te lo pidió.",
+    "subtitulo": "Cópialo para entrar.",
     "codigoLector": "Código: {{digitos}}",
     "copiar": "Copiar código",
     "copiado": "Código copiado",
@@ -2726,7 +2726,7 @@
     "seguridad": "No compartas este código con nadie.",
     "invalido": {
       "titulo": "Este enlace no trae un código válido",
-      "mensaje": "Ábrelo de nuevo desde el correo de ColdCare o escribe el código que aparece en el mensaje.",
+      "mensaje": "Ábrelo otra vez desde el correo o escribe el código a mano.",
       "irLogin": "Volver a ColdCare"
     }
   },

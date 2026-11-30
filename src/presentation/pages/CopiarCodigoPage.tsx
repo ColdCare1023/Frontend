@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Check, CircleAlert, ClipboardPaste, Copy, Link2Off, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Check, CircleAlert, Copy } from 'lucide-react'
 
 import { codigoDesdeFragmento } from '@/domain/value-objects/codigoVerificacion'
 import { cn } from '@/lib/utils'
@@ -125,7 +125,6 @@ export function CopiarCodigoPage() {
             </span>
           </p>
           <p className="flex items-center justify-center gap-2 border-t border-border bg-surface-sunken/60 px-4 py-2.5 text-[13px] leading-5 text-muted">
-            <ShieldCheck className="size-4 shrink-0 text-faint" aria-hidden />
             {t('copiarCodigo.seguridad')}
           </p>
         </div>
@@ -162,7 +161,6 @@ export function CopiarCodigoPage() {
             copiado ? 'text-foreground' : 'text-muted',
           )}
         >
-          <ClipboardPaste className="size-4 shrink-0 text-faint" aria-hidden />
           {t('copiarCodigo.pista')}
         </p>
       </div>
@@ -176,9 +174,6 @@ function EnlaceSinCodigo() {
   return (
     <AuthShell>
       <div className="w-full space-y-6">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-surface-sunken text-muted ring-1 ring-inset ring-border">
-          <Link2Off className="size-6" aria-hidden />
-        </div>
         <div>
           <h1 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.03em] text-foreground">{t('copiarCodigo.invalido.titulo')}</h1>
           <p className="mt-2 text-[15px] leading-6 text-muted">{t('copiarCodigo.invalido.mensaje')}</p>
@@ -188,7 +183,6 @@ function EnlaceSinCodigo() {
           className="coldcare-primary-action flex h-12 w-full items-center justify-center gap-2 rounded-[10px] px-4 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <span>{t('copiarCodigo.invalido.irLogin')}</span>
-          <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
     </AuthShell>

@@ -1,12 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  ClipboardCheck,
-  Loader2,
-  ShieldCheck,
-  Thermometer,
-  User,
-} from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import type { Rol } from '@/domain/value-objects/Rol'
 import { cn } from '@/lib/utils'
 
@@ -14,14 +8,13 @@ interface DemoRoleConfig {
   rol: Rol
   email: string
   claveI18n: 'administrador' | 'farmaceutico' | 'tecnico' | 'auditor'
-  icono: typeof ShieldCheck
 }
 
 const ROLES_DEMO: DemoRoleConfig[] = [
-  { rol: 'administrador', email: 'admin@demo.pe', claveI18n: 'administrador', icono: ShieldCheck },
-  { rol: 'farmaceutico', email: 'farmaceutico@demo.pe', claveI18n: 'farmaceutico', icono: Thermometer },
-  { rol: 'tecnico', email: 'tecnico@demo.pe', claveI18n: 'tecnico', icono: User },
-  { rol: 'auditor', email: 'auditor@demo.pe', claveI18n: 'auditor', icono: ClipboardCheck },
+  { rol: 'administrador', email: 'admin@demo.pe', claveI18n: 'administrador' },
+  { rol: 'farmaceutico', email: 'farmaceutico@demo.pe', claveI18n: 'farmaceutico' },
+  { rol: 'tecnico', email: 'tecnico@demo.pe', claveI18n: 'tecnico' },
+  { rol: 'auditor', email: 'auditor@demo.pe', claveI18n: 'auditor' },
 ]
 
 interface DemoRoleGridProps {
@@ -73,7 +66,7 @@ export function DemoRoleGrid({
         aria-label={t('demo.accesoRapido')}
         className="grid grid-cols-2 gap-1.5"
       >
-        {ROLES_DEMO.map(({ rol, email, claveI18n, icono: Icono }) => {
+        {ROLES_DEMO.map(({ rol, email, claveI18n }) => {
           const titulo = t(`demo.roles.${claveI18n}.titulo`, {
             defaultValue: t(`roles.${rol}`, { defaultValue: rol }),
           })
@@ -96,12 +89,8 @@ export function DemoRoleGrid({
                 estaCargandoEsteRol && 'border-secondary/50 bg-secondary-tint',
               )}
             >
-              <span
-                aria-hidden
-                className="flex shrink-0 items-center text-muted group-hover:text-primary-text"
-              >
-                {estaCargandoEsteRol ? <Loader2 className="size-4 animate-spin" /> : <Icono className="size-4" />}
-              </span>
+              {/* Solo el rol que está entrando lleva ícono: el de progreso. */}
+              {estaCargandoEsteRol && <Loader2 aria-hidden className="size-4 shrink-0 animate-spin text-muted" />}
               <span className="min-w-0 flex-1">
                 <span className="block text-body leading-snug font-medium text-foreground">{titulo}</span>
                 {descripcion && <span className="sr-only">{descripcion}</span>}
