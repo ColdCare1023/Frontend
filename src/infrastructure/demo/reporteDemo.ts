@@ -28,8 +28,8 @@ function estadisticas(lecturas: readonly LecturaTermica[]) {
     lecturas_en_rango: temps.filter(enRango).length,
     lecturas_bajo_rango: temps.filter((t) => t < RANGO_TERMICO.minimo).length,
     lecturas_sobre_rango: temps.filter((t) => t > RANGO_TERMICO.maximo).length,
-    temp_minima: temps.length ? Math.min(...temps) : null,
-    temp_maxima: temps.length ? Math.max(...temps) : null,
+    temp_minima: temps.length ? temps.reduce((a, b) => Math.min(a, b)) : null,
+    temp_maxima: temps.length ? temps.reduce((a, b) => Math.max(a, b)) : null,
     temp_promedio: temps.length ? temps.reduce((s, t) => s + t, 0) / temps.length : null,
   }
 }
@@ -55,7 +55,11 @@ export function resumenReporteDemo(
 ) {
   const generales = estadisticas(lecturas)
   const porEquipo = new Map<string, LecturaTermica[]>()
-  for (const l of lecturas) porEquipo.set(l.device_id, [...(porEquipo.get(l.device_id) ?? []), l])
+  for (const l of lecturas) {
+    const lista = porEquipo.get(l.device_id)
+    if (lista) lista.push(l)
+    else porEquipo.set(l.device_id, [l])
+  }
   const intervalo = intervaloCurva(desde, hasta)
   const puntos: Record<string, unknown>[] = []
   for (const [device_id, delEquipo] of porEquipo) {
@@ -63,7 +67,9 @@ export function resumenReporteDemo(
     for (const l of delEquipo) {
       if (typeof l.temperatura_interna !== 'number') continue
       const indice = Math.floor(Date.parse(l.timestamp) / 1000 / intervalo)
-      tramos.set(indice, [...(tramos.get(indice) ?? []), l.temperatura_interna])
+      const tramo = tramos.get(indice)
+      if (tramo) tramo.push(l.temperatura_interna)
+      else tramos.set(indice, [l.temperatura_interna])
     }
     for (const [indice, temps] of [...tramos.entries()].sort(([a], [b]) => a - b)) {
       puntos.push({
