@@ -76,12 +76,6 @@ function clasificarFallo(err: unknown): ErrorReporte {
   return 'generico'
 }
 
-/**
- * HU-51 esc. 4: ubicación e instalación VIGENTES DURANTE el periodo de un
- * equipo, con las mismas claves que la sección de ubicación del PDF
- * (`exportar_reporte_bpa_pdf.py`). Todas opcionales: el backend desplegado
- * puede no enviarlas todavía.
- */
 /** Cambio de ubicación dentro del periodo (`CambioUbicacionReporteResponse`). */
 export interface CambioUbicacionReporte {
   valor_anterior?: string | null
@@ -89,6 +83,12 @@ export interface CambioUbicacionReporte {
   created_at: string
 }
 
+/**
+ * HU-51 esc. 4: ubicación e instalación VIGENTES DURANTE el periodo de un
+ * equipo, con las mismas claves que la sección de ubicación del PDF
+ * (`exportar_reporte_bpa_pdf.py`). Todas opcionales: el backend desplegado
+ * puede no enviarlas todavía.
+ */
 export interface UbicacionReporte {
   ubicacion_periodo?: string | null
   ubicacion_inicio_periodo?: string | null
