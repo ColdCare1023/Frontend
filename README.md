@@ -69,6 +69,16 @@ Decisiones tomadas para que el código cumpla el texto del criterio. Son
   devuelve la curva a la ventana móvil. Para revertirlo basta con no pasar
   `onCambiarPeriodo` en `DashboardPage` (el panel vuelve a cambiar solo los
   atajos).
+- **HU-32 esc. 2 (indicador «en amarillo»).** El aviso «Reconectando al flujo
+  de lecturas…» usa el token `warning` (ámbar: `#b45f06` con texto `#8a4b06`
+  en tema claro; `#e4a23a`/`#f5b94f` en oscuro) y se toma como el «amarillo»
+  del criterio. Un amarillo puro (`#ffff00`) sobre fondo blanco no alcanza el
+  contraste mínimo de WCAG 1.4.3 para texto. Los tiempos del indicador (cambio
+  inmediato al cortar, reintentos a 1 s, 2 s, 4 s… con tope de 30 s y vuelta a
+  «En vivo» al reabrir) están fijados en
+  `src/tests/presentation/pages/dashboard/IndicadorConexionSse.test.tsx`.
+  Para cambiar el tono basta con ajustar `--color-warning-600/700` en
+  `src/index.css`.
 
 ## Calidad
 
