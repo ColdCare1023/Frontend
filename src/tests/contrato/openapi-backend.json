@@ -3048,7 +3048,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DispositivoResponse"
+                  "$ref": "#/components/schemas/DispositivoBajaResponse"
                 }
               }
             }
@@ -4033,13 +4033,24 @@
         "operationId": "health_detalle_health_detalle_get",
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "Estado de las dependencias. Con la BD inaccesible (D4) y sin HEALTH_DETALLE_BD_CAIDA_503, solo el resumen `{status: \"degradado\", db: \"error\", sesion_verificada: false, mqtt, notificaciones}`.",
             "content": {
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
                   "type": "object",
                   "title": "Response Health Detalle Health Detalle Get"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Solo con HEALTH_DETALLE_BD_CAIDA_503=true: BD inaccesible y sesión sin verificar. Mismo resumen `{status: \"degradado\", db: \"error\", sesion_verificada: false, mqtt, notificaciones}`.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos hasta volver a consultar.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -4482,6 +4493,46 @@
               }
             ],
             "title": "Normalizacion Desde"
+          },
+          "capturada_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capturada En"
+          },
+          "atencion_vencida": {
+            "type": "boolean",
+            "title": "Atencion Vencida",
+            "default": false
+          },
+          "atencion_vence_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atencion Vence En"
+          },
+          "sin_atencion_minutos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sin Atencion Minutos"
           }
         },
         "type": "object",
@@ -5109,6 +5160,42 @@
         "title": "CambiarRolUsuarioRequest",
         "description": "HU-41: petición para asignar/modificar el rol de un usuario existente."
       },
+      "CambioUbicacionReporteResponse": {
+        "properties": {
+          "valor_anterior": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Anterior"
+          },
+          "valor_nuevo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Nuevo"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created_at"
+        ],
+        "title": "CambioUbicacionReporteResponse"
+      },
       "ChecklistBPARequest": {
         "properties": {
           "fecha": {
@@ -5494,6 +5581,61 @@
             "type": "boolean",
             "title": "Telemetria Retenida",
             "default": false
+          },
+          "broker_pendiente": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "aprovisionar",
+                  "retirar",
+                  "expulsar_sesion"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente"
+          },
+          "broker_pendiente_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Motivo"
+          },
+          "resultado_broker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sincronizado",
+                  "broker_pendiente",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Broker"
+          },
+          "evento_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evento Id"
           }
         },
         "type": "object",
@@ -5608,6 +5750,21 @@
             "type": "boolean",
             "title": "Aislada",
             "default": false
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "degradacion_version_hash",
+                  "version_hash_tras_corte"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
           }
         },
         "type": "object",
@@ -5885,6 +6042,17 @@
             ],
             "title": "Observaciones Instalacion"
           },
+          "responsable_instalacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Instalacion"
+          },
           "responsable_nombre": {
             "anyOf": [
               {
@@ -6076,6 +6244,461 @@
           "motivo"
         ],
         "title": "DispositivoBajaRequest"
+      },
+      "DispositivoBajaResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "ubicacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ubicacion"
+          },
+          "estado_conectividad": {
+            "type": "string",
+            "title": "Estado Conectividad"
+          },
+          "conectividad_cambiada_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conectividad Cambiada En"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo"
+          },
+          "es_demo": {
+            "type": "boolean",
+            "title": "Es Demo",
+            "default": false
+          },
+          "firmware_version": {
+            "type": "string",
+            "title": "Firmware Version"
+          },
+          "motivo_baja": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Baja"
+          },
+          "descripcion_baja": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion Baja"
+          },
+          "dado_de_baja_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dado De Baja En"
+          },
+          "reemplaza_a_device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reemplaza A Device Id"
+          },
+          "fecha_ultima_calibracion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Ultima Calibracion"
+          },
+          "numero_certificado_calibracion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Certificado Calibracion"
+          },
+          "fecha_proxima_calibracion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Proxima Calibracion"
+          },
+          "margen_aviso_calibracion_dias": {
+            "type": "integer",
+            "title": "Margen Aviso Calibracion Dias",
+            "default": 30
+          },
+          "observaciones_calibracion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones Calibracion"
+          },
+          "mqtt_token_activo": {
+            "type": "boolean",
+            "title": "Mqtt Token Activo",
+            "default": false
+          },
+          "mqtt_credencial_actualizada_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mqtt Credencial Actualizada En"
+          },
+          "sensores_habilitados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sensores Habilitados"
+          },
+          "fecha_instalacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Instalacion"
+          },
+          "instalado_por": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instalado Por"
+          },
+          "observaciones_instalacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones Instalacion"
+          },
+          "responsable_instalacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Instalacion"
+          },
+          "responsable_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Nombre"
+          },
+          "responsable_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Email"
+          },
+          "responsable_telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Telefono"
+          },
+          "broker_pendiente": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "aprovisionar",
+                  "retirar",
+                  "expulsar_sesion"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente"
+          },
+          "broker_pendiente_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Motivo"
+          },
+          "broker_pendiente_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Desde"
+          },
+          "broker_pendiente_por": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Por"
+          },
+          "broker_confirmado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Confirmado En"
+          },
+          "broker_confirmado_por": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Confirmado Por"
+          },
+          "rotacion_por_compromiso": {
+            "type": "boolean",
+            "title": "Rotacion Por Compromiso",
+            "default": false
+          },
+          "posesion_pendiente": {
+            "type": "boolean",
+            "title": "Posesion Pendiente",
+            "default": false
+          },
+          "intervalo_reporte_segundos": {
+            "type": "integer",
+            "title": "Intervalo Reporte Segundos",
+            "default": 10
+          },
+          "ultimo_latido_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Latido En"
+          },
+          "credencial_broker_retirada": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credencial Broker Retirada"
+          },
+          "sesion_broker_cerrada": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sesion Broker Cerrada"
+          },
+          "mensaje_broker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensaje Broker"
+          },
+          "resultado_broker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sincronizado",
+                  "broker_pendiente",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Broker"
+          },
+          "evento_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evento Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "ubicacion",
+          "estado_conectividad",
+          "activo",
+          "firmware_version"
+        ],
+        "title": "DispositivoBajaResponse",
+        "description": "HU-44 esc. 3: la baja revoca la credencial; como en la revocación, la\nrespuesta dice qué hizo el broker y enlaza el evento unificado (aditivo)."
+      },
+      "DispositivoReporteBPAResponse": {
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "title": "Device Id"
+          },
+          "ubicacion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UbicacionPeriodoResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_id"
+        ],
+        "title": "DispositivoReporteBPAResponse"
       },
       "DispositivoResponse": {
         "properties": {
@@ -6288,6 +6911,17 @@
               }
             ],
             "title": "Observaciones Instalacion"
+          },
+          "responsable_instalacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Instalacion"
           },
           "responsable_nombre": {
             "anyOf": [
@@ -6714,7 +7348,8 @@
                   "no_verificable",
                   "lectura_difiere_de_cadena",
                   "lectura_ausente",
-                  "lectura_sin_eslabon"
+                  "lectura_sin_eslabon",
+                  "campos_no_encadenados"
                 ]
               },
               {
@@ -6733,6 +7368,21 @@
               }
             ],
             "title": "Chain Seq"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "degradacion_version_hash",
+                  "version_hash_tras_corte"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
           },
           "lectura_id": {
             "anyOf": [
@@ -6761,6 +7411,13 @@
             ],
             "title": "Origen Id",
             "default": "eslabon"
+          },
+          "campos_no_verificables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Campos No Verificables"
           }
         },
         "type": "object",
@@ -7246,6 +7903,30 @@
               }
             ],
             "title": "Detalle"
+          },
+          "detectado_real_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detectado Real En"
+          },
+          "ausencia_estimada_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ausencia Estimada Desde"
           }
         },
         "type": "object",
@@ -7436,6 +8117,22 @@
             ],
             "title": "Horizonte Min"
           },
+          "horizonte_declaracion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "con_horizonte",
+                  "sin_horizonte",
+                  "no_consta"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizonte Declaracion"
+          },
           "feature_schema_version": {
             "anyOf": [
               {
@@ -7457,6 +8154,36 @@
               }
             ],
             "title": "Politica Operativa"
+          },
+          "modelo_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "legado",
+                  "preventivo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo Tipo"
+          },
+          "clase_modelo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "riesgo_preventivo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clase Modelo"
           },
           "ia_experimental": {
             "type": "boolean",
@@ -7527,6 +8254,18 @@
               }
             ],
             "title": "Observaciones"
+          },
+          "responsable_instalacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Instalacion"
           }
         },
         "additionalProperties": false,
@@ -7840,6 +8579,54 @@
               }
             ],
             "title": "Estado Sensores"
+          },
+          "estado_temperatura_interna": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado Temperatura Interna",
+            "description": "ok | sensor_error | fuera_de_rango"
+          },
+          "estado_temperatura_ambiental": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado Temperatura Ambiental",
+            "description": "ok | sensor_error | fuera_de_rango"
+          },
+          "estado_humedad_ambiental": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado Humedad Ambiental",
+            "description": "ok | sensor_error | fuera_de_rango"
+          },
+          "mc38_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mc38 Status",
+            "description": "ok | not_installed"
           },
           "reading_id": {
             "anyOf": [
@@ -8449,6 +9236,14 @@
               }
             ],
             "title": "Limite Por Coleccion"
+          },
+          "dispositivos": {
+            "items": {
+              "$ref": "#/components/schemas/DispositivoReporteBPAResponse"
+            },
+            "type": "array",
+            "title": "Dispositivos",
+            "default": []
           }
         },
         "type": "object",
@@ -8699,6 +9494,34 @@
               }
             ],
             "title": "Mensaje Broker"
+          },
+          "resultado_broker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sincronizado",
+                  "broker_pendiente",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Broker"
+          },
+          "evento_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evento Id"
           }
         },
         "type": "object",
@@ -9094,6 +9917,121 @@
         ],
         "title": "TrazabilidadResponse"
       },
+      "UbicacionPeriodoResponse": {
+        "properties": {
+          "ubicacion_periodo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ubicacion Periodo"
+          },
+          "ubicacion_inicio_periodo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ubicacion Inicio Periodo"
+          },
+          "fecha_instalacion_periodo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Instalacion Periodo"
+          },
+          "observaciones_instalacion_periodo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones Instalacion Periodo"
+          },
+          "instalado_por_periodo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instalado Por Periodo"
+          },
+          "instalado_por_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instalado Por Nombre"
+          },
+          "cambios_ubicacion": {
+            "items": {
+              "$ref": "#/components/schemas/CambioUbicacionReporteResponse"
+            },
+            "type": "array",
+            "title": "Cambios Ubicacion",
+            "default": []
+          },
+          "cambios_historial_total": {
+            "type": "integer",
+            "title": "Cambios Historial Total",
+            "default": 0
+          },
+          "cambios_posteriores_al_periodo": {
+            "type": "integer",
+            "title": "Cambios Posteriores Al Periodo",
+            "default": 0
+          },
+          "sin_registro_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sin Registro Hasta"
+          },
+          "sin_registro_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sin Registro Desde"
+          }
+        },
+        "type": "object",
+        "title": "UbicacionPeriodoResponse",
+        "description": "HU-51 esc. 4: ubicación e instalación vigentes DURANTE el periodo del\nreporte (reconstruidas del historial de configuración) y la referencia a\nese historial (GET /api/dispositivos/{id}/historial-configuracion). Mismas\nclaves que la sección «Identificación del equipo e instalación» del PDF."
+      },
       "UsuarioCreateRequest": {
         "properties": {
           "nombre": {
@@ -9372,6 +10310,28 @@
               }
             ],
             "title": "Hash Final"
+          },
+          "proteccion_degradacion": {
+            "type": "string",
+            "enum": [
+              "no_aplica",
+              "corte_externo",
+              "limitada"
+            ],
+            "title": "Proteccion Degradacion",
+            "default": "no_aplica"
+          },
+          "trazabilidad_v3_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trazabilidad V3 Desde"
           }
         },
         "type": "object",
@@ -9479,6 +10439,28 @@
               }
             ],
             "title": "Hash Ancla"
+          },
+          "proteccion_degradacion": {
+            "type": "string",
+            "enum": [
+              "no_aplica",
+              "corte_externo",
+              "limitada"
+            ],
+            "title": "Proteccion Degradacion",
+            "default": "no_aplica"
+          },
+          "trazabilidad_v3_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trazabilidad V3 Desde"
           }
         },
         "type": "object",

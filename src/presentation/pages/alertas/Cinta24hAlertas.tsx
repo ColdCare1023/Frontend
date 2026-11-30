@@ -38,7 +38,6 @@ export function Cinta24hAlertas({ cintas, cargando }: { cintas: readonly CintaEq
       <h2 id="cinta-titulo" className="text-title text-foreground">
         {t('alertas.rail.ultimas24h')}
       </h2>
-      <p className="text-meta text-faint">{t('alertas.rail.ayuda24h')}</p>
       {cargando ? (
         <div role="status" className="mt-3 space-y-2">
           <span className="sr-only">{t('app.cargando')}</span>

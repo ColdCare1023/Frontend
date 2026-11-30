@@ -256,3 +256,38 @@ describe('AuditoriaPage — filtro por IP de origen (HU-50 esc. 3)', () => {
     expect(consultar).toHaveBeenLastCalledWith(expect.objectContaining({ ip_origen: '190.12.4.7' }))
   })
 })
+
+/**
+ * HU-50 esc. 4: el panel declara que es supervisión y evidencia técnica, no
+ * una certificación de seguridad ni la confirmación de un ataque. Se afirma el
+ * texto traducido real (`auditoria.alcancePanel`), con datos, sin datos y con
+ * bloqueos temporales registrados.
+ */
+describe('AuditoriaPage: alcance del panel (HU-50 esc. 4)', () => {
+  const ALCANCE = 'Registro de controles. No certifica seguridad ni confirma ataques.'
+
+  beforeEach(() => useAuditoria.mockReset())
+
+  it('con eventos registrados el panel muestra la declaración de alcance', () => {
+    useAuditoria.mockReturnValue({ registros: [registro()], cargando: false, consultar: vi.fn() })
+    render(<AuditoriaPage />)
+    expect(screen.getByText(ALCANCE)).toBeInTheDocument()
+  })
+
+  it('también sin eventos (la declaración no depende de que haya datos)', () => {
+    useAuditoria.mockReturnValue({ registros: [], cargando: false, consultar: vi.fn() })
+    render(<AuditoriaPage />)
+    expect(screen.getByText(ALCANCE)).toBeInTheDocument()
+  })
+
+  it('con un bloqueo temporal registrado no lo presenta como ataque confirmado', () => {
+    useAuditoria.mockReturnValue({
+      registros: [registro({ accion: 'BLOQUEO_TEMPORAL', recurso: 'auth/login', detalle: { motivo: 'intentos' } })],
+      cargando: false,
+      consultar: vi.fn(),
+    })
+    render(<AuditoriaPage />)
+    expect(screen.getByText(ALCANCE)).toBeInTheDocument()
+    expect(screen.queryByText(/ataque confirmado|se confirmó un ataque/i)).not.toBeInTheDocument()
+  })
+})

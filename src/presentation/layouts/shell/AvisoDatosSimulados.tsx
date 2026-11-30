@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { FlaskConical } from 'lucide-react'
 
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
 
@@ -18,9 +17,8 @@ export function AvisoDatosSimulados() {
       role="status"
       data-aviso-demo
       title={t('demo.avisoDetalle')}
-      className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-warning-100 px-2.5 text-meta font-medium text-warning-700 ring-1 ring-inset ring-warning-600/25"
+      className="inline-flex h-7 shrink-0 items-center rounded-full bg-warning-100 px-2.5 text-meta font-medium text-warning-700 ring-1 ring-inset ring-warning-600/25"
     >
-      <FlaskConical aria-hidden className="size-3.5 shrink-0" />
       <span className="max-sm:sr-only">{t('demo.avisoTitulo')}</span>
       <span aria-hidden className="sm:hidden">
         {t('demo.chipCorto')}

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RegistroTrazabilidad } from '@/domain/entities/RegistroTrazabilidad'
 import { useAuthStore } from '@/application/stores/authStore'
+import es from '@/infrastructure/i18n/locales/es.json'
 
 const useTrazabilidad = vi.hoisted(() => vi.fn())
 vi.mock('@/application/hooks/useTrazabilidad', () => ({ useTrazabilidad }))
@@ -150,8 +151,8 @@ describe('TrazabilidadPage (RF-14, RF-15, HU-26, HU-47)', () => {
         integra_desde: '2026-10-24T13:00:00Z',
       },
     })
-    expect(screen.getByText(/ruptura aislada/i)).toBeInTheDocument()
-    expect(screen.getByText(/1 alteración\(es\) histórica\(s\) aislada\(s\)/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /cambio aislado por un administrador/i })).toBeInTheDocument()
+    expect(screen.getByText(/1 cambio\(s\) aislado\(s\)\. Íntegro desde el/i)).toBeInTheDocument()
     expect(screen.queryByTestId('detalle-inconsistencia')).not.toBeInTheDocument()
   })
 
@@ -185,6 +186,46 @@ describe('TrazabilidadPage (RF-14, RF-15, HU-26, HU-47)', () => {
       },
     })
     expect(screen.getByTestId('alcance-verificacion')).toHaveTextContent(/DIGEMID/)
+  })
+
+  it('sin alcance del backend, declara a la vista cada punto del criterio (HU-26 esc. 4)', () => {
+    montar({
+      verificacion: {
+        integra: true, estado: 'integra', total_registros: 1, primer_registro_inconsistente: null,
+        detalle_inconsistencia: null, registros_posteriores_afectados: 0, versiones_hash: [],
+      },
+    })
+    const alcance = screen.getByTestId('alcance-verificacion')
+    expect(alcance).toBeVisible()
+    expect(alcance).toHaveTextContent(/detecta cambios en los registros con el sellado usado/i)
+    expect(alcance).toHaveTextContent(/v1\/v2 \(sin clave\): una reescritura completa podría no detectarse/i)
+    expect(alcance).toHaveTextContent(/v3 \(con clave\): protege mientras la clave siga secreta/i)
+    expect(alcance).toHaveTextContent(/no equivale a inmutabilidad ni certifica toda la historia del dato/i)
+    expect(alcance).toHaveTextContent(/no es una certificación sanitaria, regulatoria ni de DIGEMID/i)
+  })
+
+  it('el límite visible se ajusta a las versiones de sellado verificadas', () => {
+    montar({
+      verificacion: {
+        integra: true, estado: 'integra', total_registros: 4, primer_registro_inconsistente: null,
+        detalle_inconsistencia: null, registros_posteriores_afectados: 0, versiones_hash: [3],
+      },
+    })
+    const alcance = screen.getByTestId('alcance-verificacion')
+    expect(alcance).toHaveTextContent(/la clave siga secreta/i)
+    expect(alcance).not.toHaveTextContent(/v1\/v2/)
+    expect(alcance).toHaveTextContent(/inmutabilidad/i)
+  })
+
+  it('el texto normativo completo del alcance sigue en «Detalles técnicos»', async () => {
+    montar({
+      verificacion: {
+        integra: true, estado: 'integra', total_registros: 1, primer_registro_inconsistente: null,
+        detalle_inconsistencia: null, registros_posteriores_afectados: 0, versiones_hash: [1, 3],
+      },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Detalles técnicos' }))
+    expect(screen.getByText(es.trazabilidad.alcanceVerificacion)).toBeVisible()
   })
 })
 
@@ -305,7 +346,7 @@ describe('TrazabilidadPage — HU-26: verificación por chain_id', () => {
       },
     })
     expect(screen.getByRole('heading', { name: /verificación no concluida/i })).toBeInTheDocument()
-    expect(screen.getByText(/3 registros sellados con clave \(v3\) no se pudieron verificar/i)).toBeInTheDocument()
+    expect(screen.getByText(/3 registros no se pudieron revisar: falta la clave de sellado/i)).toBeInTheDocument()
     expect(screen.queryByText(/alteración detectada/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /aislar registro corrupto/i })).not.toBeInTheDocument()
     expect(screen.getByText('FARM-01-CDL', { selector: '.codigo' })).toBeInTheDocument()
@@ -513,6 +554,39 @@ describe('TrazabilidadPage — HU-37 esc. 2: contraste de lecturas con la cadena
   })
 })
 
+describe('TrazabilidadPage — HU-37 esc. 2: eslabones antiguos sin los campos nuevos', () => {
+  beforeEach(() => {
+    useTrazabilidad.mockReset()
+    useAuthStore.setState({ usuario: { id: 'u-9', email: 'qf@upc.pe', rol: 'farmaceutico', expiraEn: Date.now() + 3600_000 } as never, autenticado: true })
+  })
+
+  it('rotula «No verificable» lo no encadenado, dice qué campos y no lo da por íntegro', () => {
+    montar({
+      verificacionSegmento: {
+        device_id: 'FARM-01-CDL', desde: '2026-07-25T00:00:00Z', hasta: '2026-07-25T23:59:59Z', integra: false,
+        estado: 'no_concluida', total_bloques_verificados: 1, total_corruptos: 0, total_no_verificables: 1,
+        primer_registro_inconsistente: null,
+        registros_del_dispositivo: [
+          {
+            id: 'ffffffff-1111-2222-3333-444455556666', tipo_evento: 'LECTURA_TERMICA', timestamp: '2026-07-25T11:00:00Z',
+            integro: false, estado: 'no_verificable', tipo_discrepancia: 'campos_no_encadenados', origen_id: 'eslabon',
+            lectura_id: 'gggggggg-1111-2222-3333-444455556666', campos_discrepantes: [],
+            campos_no_verificables: ['estado_conectividad', 'uptime_ms'],
+          },
+        ],
+      },
+    })
+    const resultado = screen.getByTestId('resultado-segmento')
+    expect(resultado).not.toHaveTextContent('trazabilidad.')
+    expect(resultado).toHaveTextContent(/no concluida/i)
+    const fila = resultado.querySelector('li')!
+    expect(fila).toHaveTextContent('No verificable')
+    expect(fila).not.toHaveTextContent('Íntegra')
+    expect(fila).toHaveTextContent(/registro antiguo: algunos campos no se pueden comprobar/i)
+    expect(fila).toHaveTextContent(/Estado conectividad, Uptime ms/)
+  })
+})
+
 describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () => {
   beforeEach(() => {
     useTrazabilidad.mockReset()
@@ -531,7 +605,7 @@ describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () =
     const verificarPorDispositivo = vi.fn()
     montar({ verificarPorDispositivo })
     llenar({ desde: '2026-07-25', horaDesde: '08:30', hasta: '2026-07-25', horaHasta: '10:15' })
-    fireEvent.click(screen.getByRole('button', { name: 'Verificar segmento' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar periodo' }))
 
     expect(verificarPorDispositivo).toHaveBeenCalledWith(
       'FARM-01-CDL',
@@ -544,7 +618,7 @@ describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () =
     const verificarPorDispositivo = vi.fn()
     montar({ verificarPorDispositivo })
     llenar({ desde: '2026-07-25', hasta: '2026-07-26' })
-    fireEvent.click(screen.getByRole('button', { name: 'Verificar segmento' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar periodo' }))
 
     expect(verificarPorDispositivo).toHaveBeenCalledWith(
       'FARM-01-CDL',
@@ -558,7 +632,7 @@ describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () =
     montar({ verificarPorDispositivo })
     llenar({ desde: '2026-07-25', horaDesde: '12:00', hasta: '2026-07-25', horaHasta: '09:00' })
 
-    expect(screen.getByRole('button', { name: 'Verificar segmento' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Revisar periodo' })).toBeDisabled()
     expect(screen.getByLabelText('Hora de fin (opcional)')).toHaveAttribute('aria-invalid', 'true')
     expect(verificarPorDispositivo).not.toHaveBeenCalled()
   })

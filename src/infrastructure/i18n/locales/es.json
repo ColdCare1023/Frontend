@@ -18,7 +18,7 @@
     "registro": "Cómo interpretar este registro",
     "cuentas": "Distribución y estado de las cuentas",
     "equipos": "Calibración y memoria de los equipos",
-    "nodo": "Conexión, sensores y calibración",
+    "nodo": "Detalles técnicos",
     "recientes": "Consultar lecturas recientes",
     "alcance": "Alcance de la guía",
     "acerca": "Acerca de ColdCare",
@@ -72,7 +72,7 @@
     "continuarCon": "o continúa con",
     "googleNoAutorizado": "Tu cuenta de Google no tiene acceso a ColdCare. Pide al administrador que la dé de alta.",
     "googleNoDisponible": "El acceso con Google no está disponible en este momento.",
-    "cuentasAdministrador": "¿No tienes cuenta? Pídela al administrador de tu farmacia.",
+    "cuentasAdministrador": "¿Sin cuenta? Pídela al administrador.",
     "esloganLinea1": "Protege cada dosis.",
     "esloganLinea2": "En cada grado.",
     "rangoReferencia": "Rango térmico de referencia",
@@ -130,8 +130,8 @@
   },
   "riesgo": {
     "normal": "Normal",
-    "riesgo_preventivo": "Riesgo preventivo",
-    "excursion_critica": "Excursión crítica",
+    "riesgo_preventivo": "A punto de salir del rango",
+    "excursion_critica": "Fuera de rango",
     "sin_clasificacion_ia": "Sin clasificación IA",
     "falla_sensor": "Falla de sensor",
     "detalle": {
@@ -186,7 +186,7 @@
     "ultimaLecturaHora": "Última lectura",
     "actualizacionActiva": "En vivo",
     "equipo": "Equipo",
-    "actualizacionReconectando": "Reconectando al flujo de lecturas…",
+    "actualizacionReconectando": "Reconectando…",
     "fallaSensor": "No hay lectura de temperatura. Revisa el sensor.",
     "fallaSensorAmbiente": "Falla de sensor: sin temperatura ambiente válida.",
     "fallaSensorHumedad": "Falla de sensor: sin humedad válida.",
@@ -194,7 +194,7 @@
     "sinClasificacion": "Sin lectura de temperatura para calcular el riesgo.",
     "riesgoUltimaLectura": "Riesgo de la última lectura. Espera un dato nuevo para confirmar el estado actual.",
     "excursionConfirmada": "La temperatura salió del rango esperado de 2⁠–⁠8 °C.",
-    "clasificacionIaDivergente": "El análisis automático sugiere revisar la lectura, pero la temperatura sigue dentro del rango. No se confirma una salida.",
+    "clasificacionIaDivergente": "El análisis automático sugiere revisar, pero la temperatura sigue en rango.",
     "puerta": "Puerta",
     "puertaAbierta": "Abierta",
     "puertaCerrada": "Cerrada",
@@ -207,7 +207,7 @@
     "desconectado": "Sin conexión",
     "tiempoReal": "tiempo real",
     "esperandoDatos": "Esperando lecturas del sensor…",
-    "esperandoDetalle": "El tablero se actualizará automáticamente cuando llegue una nueva lectura del equipo.",
+    "esperandoDetalle": "Se actualiza sola al llegar una lectura.",
     "curvaTermica": "Cómo cambió la temperatura",
     "lecturasRecientesTitulo": "Lecturas recientes",
     "lecturasRecientesAyuda": "Últimos registros del periodo seleccionado.",
@@ -235,21 +235,21 @@
     "nodoSinConexionDesde": "Sin conexión desde las {{hora}}",
     "alertasActivas": "Alertas sin revisar",
     "sinDatosRecientes": "Sin datos recientes",
-    "sinDatosRecientesDetalle": "No llegan lecturas nuevas: no se puede confirmar el estado actual del equipo.",
+    "sinDatosRecientesDetalle": "No llegan lecturas nuevas: no se sabe el estado actual.",
     "alertasSinAtender_one": "{{count}} alerta sin atender",
     "alertasSinAtender_other": "{{count}} alertas sin atender",
-    "alertasCriticas_one": "{{count}} excursión crítica",
-    "alertasCriticas_other": "{{count}} excursiones críticas",
+    "alertasCriticas_one": "{{count}} fuera de rango",
+    "alertasCriticas_other": "{{count}} fuera de rango",
     "calibracionVencida": "Calibración vencida el {{fecha}}. Condición documental: registra una nueva calibración.",
     "margenAvisoCalibracion": "Aviso {{dias}} días antes del vencimiento",
     "graficaCalibracionVencida": "Calibración vencida",
-    "curvaCalibracionVencida": "La calibración del sensor venció el {{fecha}}. El tramo sombreado se midió sin certificado vigente (condición documental, no térmica).",
+    "curvaCalibracionVencida": "Calibración vencida desde el {{fecha}}: el tramo sombreado se midió sin certificado.",
     "calibracionPorVencer": "La calibración vence el {{fecha}}.",
     "verAlertas": "Ver alertas",
     "resumenMinima": "Mínima",
     "resumenMaxima": "Máxima",
     "resumenPromedio": "Promedio",
-    "resumenFueraRango": "Lecturas fuera de rango · 2⁠–⁠8 °C",
+    "resumenFueraRango": "Fuera de rango",
     "graficaEtiqueta": "Gráfica de líneas: temperatura interna y ambiental de las últimas {{n}} lecturas, con el rango de conservación 2⁠–⁠8 °C marcado",
     "graficaEtiquetaAgregada": "Gráfica de líneas: temperatura interna y ambiental de {{ventana}}, promedio cada {{intervalo}} con su mínimo y máximo ({{n}} lecturas), con el rango de conservación 2⁠–⁠8 °C marcado",
     "anuncioRiesgo": "{{nivel}}. Temperatura interna {{temperatura}} °C.",
@@ -261,13 +261,16 @@
     "ventana1h": "1 h",
     "ventana24h": "24 h",
     "ventana7d": "7 d",
+    "ventanaPeriodoCorta": "periodo",
+    "periodoCurva": "Periodo del filtro: {{desde}} – {{hasta}}",
+    "periodoCurvaAbierto": "Periodo del filtro: desde {{desde}} hasta ahora",
     "variacionVsAnterior": "Frente a la lectura anterior",
     "errorHistorial": "No pudimos cargar las lecturas recientes.",
-    "estadoIoTTitulo": "Estado operativo de equipos",
+    "estadoIoTTitulo": "Equipos",
     "estadoIoTDetalle": "Conexión, fallas de sensor y sincronización local. Este estado no se mezcla con el riesgo térmico.",
-    "estadoSinDatos": "Sin datos ({{segundos}} s)",
-    "alertaSilencio": "Sin reportes desde {{fecha}} · umbral de {{segundos}} s superado.",
-    "ultimoDatoOperativo": "Último reporte recibido: {{fecha}}.",
+    "estadoSinDatos": "Sin datos",
+    "alertaSilencio": "Sin reportes desde {{fecha}}",
+    "ultimoDatoOperativo": "Último reporte: {{fecha}}",
     "nuncaReporto": "El equipo aún no envía su primer reporte.",
     "sinPendientes": "Sin pendientes; sincronización recuperada: {{fecha}}.",
     "brechaBuffer": "Se perdieron {{n}} lecturas",
@@ -286,8 +289,8 @@
     "puertaSuperaUmbral": "Abierta más de {{segundos}} s. Revisa el cierre.",
     "umbralSilencio": "Avisar cuando no lleguen datos",
     "umbralPuerta": "Avisar por puerta abierta",
-    "demoTitulo": "Probar estados del dashboard",
-    "demoAyuda": "Escenarios locales para revisar alertas y recuperación. No envían datos al equipo IoT.",
+    "demoTitulo": "Simular estados",
+    "demoAyuda": "Solo cambia los datos de prueba.",
     "demoSinDatos": "Simular silencio del equipo",
     "demoBufferPendiente": "Simular lecturas en cola",
     "demoBufferLleno": "Simular buffer lleno y pérdidas",
@@ -296,18 +299,18 @@
     "demoPuertaCerrada": "Simular puerta cerrada",
     "demoRecuperar": "Recuperar y sincronizar",
     "demoSinHora": "Simular arranque sin hora sincronizada",
-    "demoAplicado": "Escenario aplicado. El dashboard ya muestra el nuevo estado.",
+    "demoAplicado": "Escenario aplicado. El monitoreo ya muestra el nuevo estado.",
     "demoAplicando": "Aplicando…",
     "demoError": "No se pudo aplicar el escenario. Inténtalo de nuevo.",
     "iaExperimental": "IA experimental",
     "iaExperimentalDetalle": "Clase del modelo legado, entrenado con datos simulados: no abre alertas preventivas.",
     "sinClasificacionIa": "Sin clasificación IA",
     "sinClasificacionIaDetalle": "La temperatura está dentro de 2⁠–⁠8 °C, pero el modelo no clasificó esta lectura: no se presenta como Normal.",
-    "excursionNoVerificada": "Excursión crítica de origen no verificado: {{temperatura}} °C ({{fecha}}). Compruebe el refrigerador con el termómetro de respaldo.",
+    "excursionNoVerificada": "Fuera de rango sin verificar: {{temperatura}} °C ({{fecha}}). Comprueba con el termómetro de respaldo.",
     "encabezadoMeta_one": "{{count}} equipo monitoreado",
     "encabezadoMeta_other": "{{count}} equipos monitoreados",
     "lineaEstado": {
-      "todoEnOrden": "Todo en orden: sin alertas pendientes y {{reportando}} de {{total}} equipos reportando.",
+      "todoEnOrden": "Todo en orden · {{reportando}} de {{total}} equipos reportando",
       "equipoSinDatos": "{{equipo}} sin datos desde {{hora}}.",
       "equiposSinDatos_one": "{{count}} de {{total}} equipos sin datos",
       "equiposSinDatos_other": "{{count}} de {{total}} equipos sin datos",
@@ -325,7 +328,9 @@
     "ventanaFrase": {
       "1": "la última hora",
       "24": "las últimas 24 h",
-      "168": "los últimos 7 días"
+      "168": "los últimos 7 días",
+      "periodo": "el periodo del {{desde}} al {{hasta}}",
+      "periodoAbierto": "el periodo desde el {{desde}} hasta ahora"
     },
     "condicionesTitulo": "Condiciones",
     "ambienteCorto": "Ambiente",
@@ -339,15 +344,15 @@
     "aperturasVentanaParcial_one": "Al menos {{count}} apertura en {{ventana}}: solo se cargaron las {{mostradas}} lecturas más recientes.",
     "aperturasVentanaParcial_other": "Al menos {{count}} aperturas en {{ventana}}: solo se cargaron las {{mostradas}} lecturas más recientes.",
     "detalles": "Detalles",
-    "bufferTitulo": "Buffer local",
+    "bufferTitulo": "Lecturas por enviar",
     "bufferSincronizado": "Sincronizado {{hora}}",
-    "bufferAnillo": "Buffer local: {{n}} de {{max}} lecturas pendientes",
+    "bufferAnillo": "Por enviar: {{n}} de {{max}} lecturas",
     "calibracionTitulo": "Calibración",
     "calibracionVigenteHasta": "Vigente hasta {{fecha}}",
     "calibracionVigente": "Vigente",
     "calibracionHasta": "hasta {{fecha}}",
     "calibracionVencidaCorta": "Vencida el {{fecha}}",
-    "calibracionPorVencerCorta": "Vence el {{fecha}}",
+    "calibracionPorVencerCorta": "Calibración por vencer · {{fecha}}",
     "calibracionSinRegistro": "Sin registrar",
     "ultimoReporteCorto": "Último reporte {{hora}}",
     "vistaCurva": "Vista de la curva",
@@ -355,8 +360,8 @@
     "vistaLista": "Lista",
     "resumenCurva": "En {{ventana}}: mínima {{min}} °C, máxima {{max}} °C, promedio {{prom}} °C y {{fuera}} lecturas fuera de 2⁠–⁠8 °C.",
     "curvaSinLecturas": "Esperando lecturas: aún no hay datos en {{ventana}}.",
-    "equiposResumen_one": "{{count}} equipo · {{problemas}} con incidencias",
-    "equiposResumen_other": "{{count}} equipos · {{problemas}} con incidencias",
+    "equiposResumen_one": "{{count}} equipo · {{problemas}} con problemas",
+    "equiposResumen_other": "{{count}} equipos · {{problemas}} con problemas",
     "cinta": {
       "operativo": "Con datos",
       "sin_datos": "Sin datos",
@@ -396,16 +401,27 @@
     "seccionFicha": "Ficha técnica",
     "gestionarEnDispositivos": "Gestionar en Dispositivos",
     "demasiadasPestanas": "Demasiadas pestañas en tiempo real",
-    "demasiadasPestanasGuia": "Cierra otra pestaña o equipo con ColdCare abierto; esta se conectará sola.",
+    "demasiadasPestanasGuia": "Cierra otra pestaña de ColdCare.",
     "ficha": "Ver equipo",
     "diagnostico": "Diagnóstico de equipos",
     "masDetalles": "Más detalles",
     "bandejaAtender": "Atender",
     "bandejaMas": "Otras alertas ({{count}})",
-    "bandejaLimite": "Hay al menos {{count}} alertas abiertas. Se consultan hasta {{limite}} por estado.",
+    "bandejaLimite": "Se muestran hasta {{limite}} por estado.",
     "estadisticasCurva": "Ver resumen",
     "iaModoSombra": "IA en modo sombra: riesgo preventivo",
-    "iaModoSombraDetalle": "Solo evidencia: el modelo aún no está aceptado, no cambia el estado ni abre alertas."
+    "iaModoSombraDetalle": "Solo evidencia: el modelo aún no está aceptado, no cambia el estado ni abre alertas.",
+    "queHacer": {
+      "excursion_critica": "Revisa el refrigerador ahora.",
+      "riesgo_preventivo": "Vigila el refrigerador.",
+      "falla_sensor": "Revisa el sensor."
+    },
+    "porEnviar_one": "{{count}} lectura por enviar",
+    "porEnviar_other": "{{count}} lecturas por enviar",
+    "bufferPendientes": "{{n}} de {{max}} por enviar",
+    "demoExcursion": "Simular temperatura fuera de rango",
+    "demoPreventivo": "Simular temperatura cerca del límite",
+    "verEnMonitoreo": "Ver en el monitoreo"
   },
   "demo": {
     "accesoRapido": "Acceso de demostración",
@@ -435,7 +451,7 @@
   },
   "historial": {
     "titulo": "Historial de lecturas",
-    "descripcion": "Busca temperaturas registradas por equipo, nivel de riesgo y periodo.",
+    "descripcion": "Busca lecturas por equipo, riesgo y fecha.",
     "filtros": "Filtros",
     "dispositivo": "Equipo",
     "codigoEquipo": "Código del refrigerador",
@@ -479,7 +495,13 @@
       },
       "estado": "Estado de la predicción",
       "estados": {
-        "ok": "Clasificó la lectura"
+        "ok": "Clasificó la lectura",
+        "SENSOR_FAULT": "No clasificó: falla del sensor",
+        "EXCURSION_EN_CURSO": "No clasificó: la temperatura ya está fuera de rango",
+        "MODELO_NO_DISPONIBLE": "No clasificó: modelo no disponible",
+        "HISTORIAL_INSUFICIENTE": "No clasificó: faltan lecturas previas",
+        "FALLO_INFERENCIA": "No clasificó: el modelo falló",
+        "NO_APLICA_SIN_PUERTA": "No aplica: el equipo no tiene sensor de puerta"
       },
       "sinClase": "Sin clase (no clasificó)",
       "probabilidad": "Probabilidad de riesgo preventivo",
@@ -491,34 +513,37 @@
         "REJECTED_INSUFFICIENT_EVIDENCE": "Rechazado por evidencia insuficiente"
       },
       "sinRegistro": "No consta en el registro",
-      "motivo": "Motivo"
+      "motivo": "Motivo",
+      "motivos": {
+        "dispositivo_sin_mc38": "El equipo no tiene sensor de puerta; el modelo lo necesita"
+      }
     },
-    "verEvidencia": "Ver origen del riesgo",
-    "evidenciaTitulo": "Cómo se obtuvo este riesgo",
+    "verEvidencia": "¿Por qué este riesgo?",
+    "evidenciaTitulo": "Por qué este riesgo",
     "idLectura": "Código de lectura",
-    "evidenciaNoDisponible": "No hay evidencia de clasificación disponible para esta lectura.",
-    "evidenciaDemo": "Ejemplo simulado. No es evidencia del modelo real ni una medición validada.",
-    "modeloExperimental": "Modelo experimental (no aprobado).",
-    "modeloExperimentalAyuda": "Su clasificación es informativa: no abre alertas preventivas ni reemplaza la regla de 2⁠–⁠8 °C.",
+    "evidenciaNoDisponible": "Sin datos de clasificación para esta lectura.",
+    "evidenciaDemo": "Ejemplo simulado: no es una medición real.",
+    "modeloExperimental": "Modelo en prueba (no aprobado).",
+    "modeloExperimentalAyuda": "Solo informa: no genera alertas ni reemplaza la regla de 2⁠–⁠8 °C.",
     "probabilidadesModelo": "Probabilidades del modelo",
-    "probabilidadesSinCalibrar": "Salida predict_proba del modelo, sin calibrar: indica cuánto se inclina el modelo por cada clase, no una frecuencia observada.",
+    "probabilidadesSinCalibrar": "Valores sin calibrar: muestran la preferencia del modelo, no una frecuencia real.",
     "variablesEntradaModelo": "Datos de entrada del modelo",
     "versionAprobadaAlClasificar": "Versión activa y aprobada al clasificar",
     "versionAprobadaSinDato": "Sin dato: el modelo no clasificó esta lectura",
     "versionActivaEraOtra": "La versión activa en ese momento era {{version}}.",
     "sinVersionActivaRegistrada": "No había ninguna versión registrada activa.",
     "calibracionVencidaTitulo": "Calibración vencida",
-    "calibracionVencidaAviso": "{{equipo}}: la calibración del sensor venció el {{fecha}}. Las lecturas posteriores provienen de un sensor sin certificado vigente hasta que se registre una nueva calibración.",
+    "calibracionVencidaAviso": "{{equipo}}: calibración vencida desde el {{fecha}}. Las lecturas siguientes no están certificadas.",
     "calibracionVencidaFila": "Capturada con la calibración vencida",
     "calibracionSensor": "Calibración del sensor",
-    "claseModelo": "Nivel propuesto por el modelo",
-    "riesgoEfectivo": "Riesgo que muestra el sistema",
+    "claseModelo": "Sugerencia del modelo",
+    "riesgoEfectivo": "Riesgo mostrado",
     "versionModelo": "Versión del modelo",
     "estadoInferencia": "Estado de la clasificación",
     "fechaInferencia": "Fecha de clasificación",
     "variablesEntrada": "Datos usados en este ejemplo",
     "probabilidadesEjemplo": "Probabilidades ilustrativas",
-    "reglaDeterminista": "Regla independiente de temperatura",
+    "reglaDeterminista": "Regla de 2⁠–⁠8 °C",
     "sinInferencia": "Sin clasificación",
     "sinExcursion": "Sin excursión confirmada",
     "inferencia": {
@@ -529,11 +554,11 @@
     },
     "meta": "{{n}} lecturas · {{periodo}}",
     "guia": {
-      "enRango": "Todo el periodo se mantuvo en 2⁠–⁠8 °C.",
-      "excursiones_one": "{{count}} excursión en el periodo: duró {{duracion}} en {{equipo}}.",
-      "excursiones_other": "{{count}} excursiones en el periodo; la más larga duró {{duracion}} en {{equipo}}.",
-      "brechas_one": "Sin excursiones; hay {{count}} brecha sin datos.",
-      "brechas_other": "Sin excursiones; hay {{count}} brechas sin datos."
+      "enRango": "Todo el periodo en 2⁠–⁠8 °C.",
+      "excursiones_one": "1 vez fuera de rango: {{duracion}} en {{equipo}}.",
+      "excursiones_other": "{{count}} veces fuera de rango; la más larga, {{duracion}} en {{equipo}}.",
+      "brechas_one": "En rango, con 1 hueco sin datos.",
+      "brechas_other": "En rango, con {{count}} huecos sin datos."
     },
     "resumen": {
       "etiqueta": "Resumen del periodo",
@@ -541,7 +566,7 @@
       "enRango": "En rango",
       "minima": "Mínima",
       "maxima": "Máxima",
-      "excursiones": "Excursiones",
+      "excursiones": "Fuera de rango",
       "minMax": "Mín – máx"
     },
     "filtro": {
@@ -563,6 +588,7 @@
       "chipConexion": "Conexión: {{valor}}",
       "rangoCurva": "Rango de la curva del monitoreo",
       "rangoCurvaAyuda": "Cambia el rango de la curva térmica del tablero; por defecto muestra las últimas 24 h.",
+      "rangoCurvaPeriodo": "Fechas del filtro",
       "rangoCurvaOpciones": {
         "1": "Última hora",
         "24": "Últimas 24 h",
@@ -574,28 +600,29 @@
       "meta": "{{equipo}} · {{n}} lecturas · rango 2⁠–⁠8 °C",
       "equipo": "Equipo de la curva",
       "banda": "Mín.–máx. del intervalo",
-      "bufferAgotado": "Buffer agotado",
+      "bufferAgotado": "Memoria del equipo llena",
       "minimo": "mín.",
       "maximo": "máx.",
       "lecturas": "lecturas",
-      "agregada": "Promedio y mín.–máx. cada {{intervalo}}",
+      "agregada": "Promedio cada {{intervalo}}",
       "etiqueta": "Gráfica de la temperatura interna del periodo ({{periodo}}): {{n}} lecturas agregadas por intervalo, con el rango de conservación 2⁠–⁠8 °C marcado",
-      "sinHora_one": "{{count}} lectura sin hora de captura se cuenta en el total, pero no se dibuja.",
-      "sinHora_other": "{{count}} lecturas sin hora de captura se cuentan en el total, pero no se dibujan.",
-      "manuales_one": "{{count}} lectura manual se cuenta en el total, pero no se dibuja en la curva.",
-      "manuales_other": "{{count}} lecturas manuales se cuentan en el total, pero no se dibujan en la curva.",
-      "brechasTruncadas": "El periodo tiene más de 500 brechas: se muestran las primeras 500.",
-      "equipoNoEncontrado": "No encontramos el equipo «{{equipo}}». Revisa el código para ver su curva.",
-      "error": "No pudimos cargar la curva del periodo. La tabla sigue disponible."
+      "sinHora_one": "1 lectura sin hora no aparece en la curva.",
+      "sinHora_other": "{{count}} lecturas sin hora no aparecen en la curva.",
+      "manuales_one": "1 lectura manual no aparece en la curva.",
+      "manuales_other": "{{count}} lecturas manuales no aparecen en la curva.",
+      "brechasTruncadas": "Más de 500 huecos: se muestran 500.",
+      "equipoNoEncontrado": "No encontramos el equipo «{{equipo}}». Revisa el código.",
+      "error": "No se pudo cargar la curva. La tabla sigue disponible."
     },
     "dia": {
       "resumen": "mín {{min}} · máx {{max}} °C",
-      "excursiones_one": "{{count}} excursión",
-      "excursiones_other": "{{count}} excursiones"
+      "excursiones_one": "{{count}} vez fuera de rango",
+      "excursiones_other": "{{count}} veces fuera de rango"
     },
     "columnas": {
       "hora": "Hora",
-      "detalle": "Detalle"
+      "detalle": "Detalle",
+      "temperatura": "Temperatura"
     },
     "fila": {
       "verDetalle": "Ver detalle de la lectura de las {{hora}}, {{equipo}}",
@@ -606,11 +633,11 @@
       "calidadHora": "Hora del equipo",
       "calidad": {
         "synced": "Sincronizada",
-        "backfilled": "Recuperada del buffer",
+        "backfilled": "Enviada con retraso",
         "unsynced": "Sin sincronizar"
       },
       "recibida": "Recibida",
-      "retraso": "{{s}} s después de capturarse",
+      "retraso": "{{s}} s de retraso",
       "secuencia": "Secuencia y arranque",
       "origen": "Origen de la clasificación",
       "origenes": {
@@ -619,7 +646,12 @@
         "dato_insuficiente": "Datos insuficientes",
         "fallo_sensor": "Falla de sensor"
       },
-      "puertaAbiertaDuracion": "Abierta {{duracion}}"
+      "puertaAbiertaDuracion": "Puerta abierta {{duracion}}",
+      "puertaAbierta": "Puerta abierta",
+      "tempAmbiente": "Temp. ambiente",
+      "humedad": "Humedad",
+      "tecnicos": "Datos técnicos",
+      "tecnicosModelo": "Detalles del modelo"
     },
     "rail": {
       "etiqueta": "Contexto del periodo",
@@ -628,18 +660,19 @@
       "porEquipoValor": "mín {{min}} · prom {{prom}} · máx {{max}} °C",
       "porEquipoRegla": "{{equipo}}: última {{ultima}} °C; mínima {{min}} °C; máxima {{max}} °C; rango 2⁠–⁠8 °C",
       "enRango": "{{pct}} en rango",
-      "excursiones": "Excursiones del periodo",
-      "sinExcursiones": "Sin excursiones: todo el periodo en 2⁠–⁠8 °C.",
+      "excursiones": "Fuera de rango",
+      "sinExcursiones": "Ninguna: todo en 2⁠–⁠8 °C.",
       "excursionValor": "{{duracion}} · máx {{max}} °C",
       "verEnTabla": "Ver en la tabla",
       "masExcursiones": "y {{n}} más",
-      "brechas": "Brechas sin datos",
-      "sinBrechas": "Registro continuo, sin brechas.",
+      "brechas": "Huecos sin datos",
+      "sinBrechas": "Sin huecos.",
       "brechaMayor": "Mayor: {{duracion}} ({{fecha}})",
-      "brechasTotal_one": "{{count}} brecha en {{equipo}}",
-      "brechasTotal_other": "{{count}} brechas en {{equipo}}",
-      "bufferAgotado_one": "{{count}} por buffer agotado ({{perdidas}} muestras perdidas)",
-      "bufferAgotado_other": "{{count}} por buffer agotado ({{perdidas}} muestras perdidas)"
+      "brechasTotal_one": "{{count}} hueco en {{equipo}}",
+      "brechasTotal_other": "{{count}} huecos en {{equipo}}",
+      "bufferAgotado_one": "{{count}} por memoria llena ({{perdidas}} datos perdidos)",
+      "bufferAgotado_other": "{{count}} por memoria llena ({{perdidas}} datos perdidos)",
+      "ver": "Ver"
     },
     "vacio": {
       "filtrosTitulo": "Sin lecturas para estos filtros",
@@ -648,14 +681,21 @@
       "sinDatosTitulo": "Aún no hay lecturas registradas",
       "sinDatosDetalle": "Las lecturas aparecerán cuando un equipo transmita.",
       "irMonitoreo": "Ir a Monitoreo",
-      "periodoDetalle": "Periodo consultado: {{periodo}}. Amplía el periodo o elige otro equipo."
+      "periodoDetalle": "Periodo: {{periodo}}. Prueba otro periodo o equipo."
     },
     "periodo": {
       "ultimas24h": "Últimas 24 h"
-    }
+    },
+    "modeloTipo": "Modelo usado",
+    "modelosTipo": {
+      "legado": "Modelo legado (evalúa la lectura actual)",
+      "preventivo": "Modelo preventivo"
+    },
+    "sinHorizonteLegado": "Sin horizonte: el modelo legado evalúa la lectura actual",
+    "horizonteNoConsta": "No consta"
   },
   "alertas": {
-    "actividadEstadisticas": "Actividad reciente y estadísticas",
+    "actividadEstadisticas": "Actividad reciente",
     "titulo": "Alertas",
     "descripcion": "Revisa avisos sobre condiciones que pueden requerir atención.",
     "filtro": {
@@ -664,6 +704,8 @@
       "atendida": "Atendidas",
       "todas": "Todas"
     },
+    "atencionVencida": "Vencida: sin atención por más de {{minutos}} min",
+    "atencionVencidaSinPlazo": "Vencida: sin atención",
     "estadoAlerta": {
       "pendiente": "Pendiente",
       "reconocida": "Reconocida",
@@ -677,8 +719,8 @@
     "guardarAccion": "Guardar acción",
     "guardando": "Guardando…",
     "accionRegistrada": "Acción correctiva registrada.",
-    "atendidaPorOtraSesion": "Mientras la tenías abierta, ya la atendió otra persona. Su acción está en la cronología.",
-    "conflictoEstado": "Esta alerta ya fue actualizada por otra persona. La lista se refrescó con su estado actual.",
+    "atendidaPorOtraSesion": "Ya la atendió otra persona. Su acción está abajo.",
+    "conflictoEstado": "Esta alerta ya fue actualizada por otra persona.",
     "sinAlertas": "Todavía no hay alertas registradas.",
     "sinPendientes": "No hay alertas pendientes.",
     "sinRevisadas": "No hay alertas marcadas como reconocidas.",
@@ -696,10 +738,10 @@
     "rectificada": "Rectificada",
     "rectificaA": "Rectifica la acción del {{fecha}}",
     "motivo": "Motivo",
-    "rectificarAyuda": "La acción original no se modifica: se agrega una nueva versión con su motivo. Corrige la decisión, la acción o la justificación; lo que no cambies se conserva.",
+    "rectificarAyuda": "La acción original se conserva. Se guarda una versión corregida.",
     "nuevaDescripcion": "Descripción corregida",
     "motivoRectificacion": "Motivo de la rectificación",
-    "motivoRectificacionAyuda": "Entre 10 y 500 caracteres. Quedará en el historial junto a la corrección.",
+    "motivoRectificacionAyuda": "Mínimo 10 caracteres.",
     "guardarRectificacion": "Guardar rectificación",
     "errorRectificacion": {
       "conflicto": "Otra persona ya rectificó esta acción. La cronología se actualizó.",
@@ -707,42 +749,42 @@
       "error": "No se pudo guardar la rectificación. Inténtalo de nuevo."
     },
     "sinAcciones": "Sin acciones correctivas registradas todavía.",
-    "verificarCadenaEquipo": "Verificar cadena del equipo",
+    "verificarCadenaEquipo": "Verificar integridad del registro",
     "fecha": "Fecha",
     "mensaje": "Mensaje",
     "estado": "Estado",
     "acciones": "Acciones",
     "soloFarmaceutico": "Solo el personal farmacéutico puede reconocer una alerta.",
     "filtroEstado": "Filtrar alertas por estado de seguimiento",
-    "descripcionAccionPlaceholder": "Ej.: se reubicaron los viales y se ajustó el termostato a 5 °C",
+    "descripcionAccionPlaceholder": "Ej.: viales movidos a otro refrigerador",
     "descripcionAccionAyuda": "Describe qué se hizo para responder a la alerta. Quedará en el historial.",
     "etiquetaDecision": "Decisión adoptada",
-    "decisionPlaceholder": "Ej.: inmovilizar el lote hasta evaluar su estabilidad",
+    "decisionPlaceholder": "Ej.: retener el lote",
     "etiquetaJustificacion": "Justificación",
-    "justificacionPlaceholder": "Ej.: la temperatura superó 8 °C durante 40 minutos",
+    "justificacionPlaceholder": "Ej.: 40 min sobre 8 °C",
     "etiquetaAccion": "Acción realizada",
-    "incidentesOperativos": "Incidentes operativos",
-    "incidentesOperativosDetalle": "Sin datos del nodo y, durante una rotación de credencial por compromiso, monitoreo suspendido o excursiones de origen no verificado. No son las alertas térmicas registradas.",
+    "incidentesOperativos": "Incidentes de equipos",
+    "incidentesOperativosDetalle": "Fallas del equipo, no de temperatura: sin datos, sensor dañado o monitoreo pausado.",
     "incidenteEstado": {
       "activo": "Activo",
       "resuelto": "Recuperado"
     },
-    "incidenteDetectado": "Detectado {{fecha}} (umbral {{segundos}} s)",
-    "incidenteUltimoReporte": "último dato {{fecha}}",
+    "incidenteDetectado": "Desde {{fecha}}",
+    "incidenteUltimoReporte": "Último dato: {{fecha}}",
     "incidenteRecuperado": "Recuperado {{fecha}}",
     "incidenteNotificado": "Aviso enviado {{fecha}}",
     "incidenteSinAviso": "Sin aviso enviado",
     "incidenteTipo": {
       "sin_datos": "Sin datos",
-      "monitoreo_suspendido": "Monitoreo suspendido por rotación",
-      "excursion_no_verificada": "Excursión crítica (origen no verificado)",
-      "sensor_fault": "Falla del sensor de temperatura",
-      "colision_clave": "Colisión de identidad de lecturas"
+      "monitoreo_suspendido": "Monitoreo pausado (cambio de clave)",
+      "excursion_no_verificada": "Fuera de rango sin verificar",
+      "sensor_fault": "Falla del sensor",
+      "colision_clave": "Dos equipos con la misma identidad"
     },
     "incidenteAbierto": "Abierto {{fecha}}",
     "incidenteTemperatura": "{{temperatura}} °C",
-    "historica": "Histórica",
-    "historicaAyuda": "Se detectó con lecturas diferidas del buffer del nodo: la excursión ocurrió antes de que llegaran.",
+    "historica": "Detectada tarde",
+    "historicaAyuda": "Los datos llegaron con retraso: ocurrió antes.",
     "pico": "Pico",
     "duracion": "Duración",
     "inicioExcursion": "Inicio de la excursión",
@@ -752,34 +794,34 @@
       "no_entregada": "Correo no entregado",
       "pendiente": "Correo pendiente",
       "notificadaAyuda": "El aviso por correo salió el {{fecha}}",
-      "reintentandoAyuda": "El proveedor de correo falló; el sistema reintenta ({{intentos}} intento(s)).",
-      "no_entregadaAyuda": "Se agotaron los intentos: avise por otro medio.",
+      "reintentandoAyuda": "Falló el envío; se reintenta ({{intentos}} intento(s)).",
+      "no_entregadaAyuda": "No se pudo enviar: avisa por otro medio.",
       "pendienteAyuda": "Aún no se intentó el envío."
     },
     "actualizado": "Actualizado {{hora}}",
     "sinConexionVivo": "Sin conexión en vivo · actualizado {{hora}}",
     "resumen": {
       "titulo": "Resumen de alertas",
-      "criticasAbiertas": "Críticas abiertas",
+      "criticasAbiertas": "Críticas sin atender",
       "incidentesActivos": "Incidentes activos",
       "atendidas7d": "Atendidas en 7 días",
       "atencionMedia": "Atención media (7 días)",
       "noDisponible": "No disponible",
-      "verIncidentes_one": "{{count}} incidente activo: ver incidentes",
-      "verIncidentes_other": "{{count}} incidentes activos: ver incidentes"
+      "verIncidentes_one": "Ver {{count}} incidente activo",
+      "verIncidentes_other": "Ver {{count}} incidentes activos"
     },
     "guia": {
-      "criticas_one": "1 excursión crítica sin atender desde {{fecha}}",
-      "criticas_other": "{{count}} excursiones críticas sin atender; la más antigua desde {{fecha}}",
-      "pendientes_one": "1 alerta pendiente desde {{fecha}}",
-      "pendientes_other": "{{count}} alertas pendientes; la más antigua desde {{fecha}}",
-      "incidentes_one": "Sin alertas pendientes · 1 equipo con incidente operativo activo",
-      "incidentes_other": "Sin alertas pendientes · {{count}} equipos con incidente operativo activo",
-      "revisadas_one": "Sin pendientes · 1 alerta reconocida espera su acción correctiva",
-      "revisadas_other": "Sin pendientes · {{count}} alertas reconocidas esperan su acción correctiva",
-      "enOrden": "Todo en orden · última alerta atendida {{hace}}",
-      "enOrdenSinHistorial": "Todo en orden · sin alertas abiertas",
-      "error": "No pudimos calcular el resumen; la lista sigue disponible."
+      "criticas_one": "1 crítica sin atender desde {{fecha}}",
+      "criticas_other": "{{count}} críticas sin atender desde {{fecha}}",
+      "pendientes_one": "1 pendiente desde {{fecha}}",
+      "pendientes_other": "{{count}} pendientes desde {{fecha}}",
+      "incidentes_one": "Sin pendientes · 1 equipo con incidente",
+      "incidentes_other": "Sin pendientes · {{count}} equipos con incidente",
+      "revisadas_one": "1 reconocida espera su acción correctiva",
+      "revisadas_other": "{{count}} reconocidas esperan su acción correctiva",
+      "enOrden": "Todo en orden · última atendida {{hace}}",
+      "enOrdenSinHistorial": "Todo en orden",
+      "error": "Resumen no disponible."
     },
     "filtroConteo_one": "1 alerta",
     "filtroConteo_other": "{{count}} alertas",
@@ -795,9 +837,9 @@
     "registrarAccionA": "Registrar acción correctiva para la alerta de {{equipo}} del {{fecha}}",
     "cronologiaA": "Ver cronología de atención: {{equipo}}, {{fecha}}",
     "sinPico": "Sin pico registrado",
-    "errorRevisar": "No se pudo marcar la alerta de {{equipo}} como reconocida. Inténtalo de nuevo.",
-    "refrescoError": "No se pudo actualizar la lista. Se muestran los datos de las {{hora}}.",
-    "limiteResultados": "Se muestran las {{limite}} alertas más recientes de este filtro. Para periodos anteriores usa Reportes.",
+    "errorRevisar": "No se pudo reconocer la alerta de {{equipo}}. Inténtalo de nuevo.",
+    "refrescoError": "No se pudo actualizar. Datos de las {{hora}}.",
+    "limiteResultados": "Solo las {{limite}} más recientes. Para más, usa Reportes.",
     "cerrarAviso": "Cerrar aviso",
     "anuncio": {
       "revisada": "Alerta de {{equipo}} marcada como reconocida.",
@@ -809,12 +851,12 @@
       "tabCronologia": "Cronología",
       "evidencia": "Evidencia de la excursión",
       "reglaPico": "Pico de {{valor}} frente al rango 2⁠–⁠8 °C",
-      "sinEvidencia": "Esta alerta es anterior al registro de evidencia (pico, duración e inicio).",
+      "sinEvidencia": "Sin datos de pico ni duración.",
       "camposObligatorios": "Los tres campos son obligatorios y quedan en el registro.",
       "faltan": "Falta completar: {{campos}}.",
       "atajo": "Ctrl + Enter para guardar",
       "registrada": "Registrada",
-      "errorGuardar": "No se pudo guardar la acción. Tu texto se conserva; inténtalo de nuevo.",
+      "errorGuardar": "No se pudo guardar. Tu texto se conserva.",
       "verCronologia": "Ver cronología",
       "verHistorial": "Ver en Historial",
       "cargandoCronologia": "Cargando cronología…",
@@ -823,17 +865,17 @@
       "descripcionVacia": "La descripción corregida no puede quedar vacía.",
       "rectificacionGuardada": "Rectificación guardada.",
       "inicio": "Inicio",
-      "sinCambios": "Cambia la decisión, la acción o la justificación: una rectificación sin cambios no se registra.",
+      "sinCambios": "Cambia algún campo para rectificar.",
       "decisionVacia": "La decisión corregida no puede quedar vacía.",
       "justificacionVacia": "La justificación corregida no puede quedar vacía.",
-      "errorProhibido": "Tu rol no puede registrar acciones correctivas: las registra el personal farmacéutico. Tu texto se conserva.",
+      "errorProhibido": "Solo el químico farmacéutico registra acciones. Tu texto se conserva.",
       "ahora": "Ahora {{valor}}",
       "faltanCorto_one": "Falta 1 campo",
       "faltanCorto_other": "Faltan {{count}} campos"
     },
     "vacio": {
       "enOrdenTitulo": "Todo en orden",
-      "enOrdenDetalle": "No hay alertas pendientes de reconocimiento.",
+      "enOrdenDetalle": "No hay alertas pendientes.",
       "ultimaAtendida": "Última atendida: {{equipo}} · {{fecha}}",
       "verAtendidas": "Ver atendidas",
       "verRevisadas_one": "Ver 1 reconocida sin acción",
@@ -841,9 +883,9 @@
       "verPendientes": "Ver pendientes",
       "verTodas": "Ver todas",
       "irMonitoreo": "Ir a Monitoreo",
-      "todasDetalle": "Cuando un equipo salga del rango 2⁠–⁠8 °C, la alerta aparecerá aquí.",
-      "incidentes_one": "1 equipo tiene un incidente operativo activo (no es una alerta térmica).",
-      "incidentes_other": "{{count}} equipos tienen un incidente operativo activo (no son alertas térmicas)."
+      "todasDetalle": "Aparecerán aquí si un equipo sale de 2⁠–⁠8 °C.",
+      "incidentes_one": "1 equipo con incidente activo",
+      "incidentes_other": "{{count}} equipos con incidente activo"
     },
     "rail": {
       "region": "Contexto operativo",
@@ -859,8 +901,8 @@
       "resumenCinta": "{{equipo}}: {{criticas}} tramos críticos, {{preventivos}} preventivos y {{sinDatos}} sin datos en 24 h",
       "incidentesActivos_one": "1 activo",
       "incidentesActivos_other": "{{count}} activos",
-      "incidentesVacio": "Sin incidentes operativos recientes.",
-      "incidentesError": "No pudimos cargar los incidentes operativos.",
+      "incidentesVacio": "Sin incidentes recientes.",
+      "incidentesError": "No se pudieron cargar los incidentes.",
       "verTodos": "Ver los {{count}}",
       "verMenos": "Ver menos",
       "queSon": "¿Qué son?",
@@ -875,13 +917,13 @@
       "lectura": "lectura {{hace}}"
     },
     "guiaAtencion": {
-      "titulo": "Cómo se atiende una alerta",
+      "titulo": "Cómo atender una alerta",
       "revisar": "Reconocer",
-      "revisarDetalle": "El químico farmacéutico confirma que la vio; pasa a Reconocidas.",
-      "registrar": "Registrar la acción correctiva",
-      "registrarDetalle": "Decisión adoptada, acción ejecutada y justificación (BPA). Si la alerta seguía pendiente, también queda reconocida.",
-      "verificar": "Verificar el retorno",
-      "verificarDetalle": "Comprueba que el equipo volvió a 2⁠–⁠8 °C.",
+      "revisarDetalle": "Confirma que la viste.",
+      "registrar": "Registrar la acción",
+      "registrarDetalle": "Qué decidiste, qué hiciste y por qué.",
+      "verificar": "Verificar",
+      "verificarDetalle": "Revisa que el equipo volvió a 2⁠–⁠8 °C.",
       "irHistorial": "Ver Historial"
     },
     "demo": {
@@ -894,18 +936,19 @@
     },
     "nuevaDecision": "Decisión corregida",
     "nuevaJustificacion": "Justificación corregida",
-    "reconocidaConAccion": "Reconocida al registrar la acción correctiva",
-    "enlaceNoEncontrado": "No encontramos la alerta del enlace entre las 200 más recientes. Puedes consultarla en Reportes."
+    "reconocidaConAccion": "Reconocida al registrar la acción",
+    "enlaceNoEncontrado": "No encontramos esa alerta. Búscala en Reportes.",
+    "incidenteDesde": "desde {{hace}}"
   },
   "trazabilidad": {
     "titulo": "Integridad del historial",
-    "descripcion": "Revisa si lecturas y acciones muestran modificaciones posteriores.",
+    "descripcion": "Comprueba que los registros no se modificaron.",
     "verificar": "Revisar integridad",
     "verificando": "Verificando…",
     "cadenaIntegra": "No se detectaron cambios",
-    "cadenaIntegraDetalle": "La verificación no detectó modificaciones posteriores en los {{n}} registros revisados.",
+    "cadenaIntegraDetalle": "{{n}} registros revisados.",
     "cadenaRota": "Alteración detectada",
-    "cadenaRotaDetalle": "Se detectó una diferencia en el registro #{{n}}. Avisa al administrador y conserva la información para su revisión.",
+    "cadenaRotaDetalle": "El registro #{{n}} cambió después de guardarse. Avisa al administrador.",
     "evento": "Evento",
     "fecha": "Fecha",
     "hash": "Sello digital",
@@ -914,7 +957,7 @@
     "registroN": "Registro N",
     "selloCompartido": "Sello digital → sello anterior",
     "registroSiguiente": "Registro N+1",
-    "cadenaExplicacion": "ColdCare revisa las lecturas y acciones relacionadas. Si detecta un cambio posterior, señala el registro que requiere revisión.",
+    "cadenaExplicacion": "Compara cada registro con su sello. Si algo cambió, lo señala.",
     "mostrarSellos": "Mostrar detalles técnicos de los sellos",
     "ocultarSellos": "Ocultar detalles técnicos de los sellos",
     "selloAyuda": "Detalle técnico de verificación criptográfica del registro",
@@ -922,15 +965,15 @@
     "tipoEvento": "Tipo de evento",
     "todosEventos": "Todos",
     "cadenaComprometida": "Se detectó una inconsistencia en el historial",
-    "cadenaComprometidaDetalle": "Revisa el registro señalado y conserva la información para su investigación.",
+    "cadenaComprometidaDetalle": "Pulsa «Revisar integridad» para ubicar el registro.",
     "aislar": "Aislar registro corrupto",
     "aislando": "Aislando…",
     "registroAfectado": "Registro afectado",
     "hashEsperado": "Sello recalculado",
     "hashAlmacenado": "Sello almacenado",
     "posterioresAfectados": "Registros posteriores afectados",
-    "rupturaAislada": "Ruptura aislada: la cadena vuelve a ser verificable",
-    "rupturaAisladaDetalle": "{{n}} alteración(es) histórica(s) aislada(s) por un administrador. La cadena es íntegra desde el {{fecha}}",
+    "rupturaAislada": "Cambio aislado por un administrador",
+    "rupturaAisladaDetalle": "{{n}} cambio(s) aislado(s). Íntegro desde el {{fecha}}.",
     "tipoDiscrepancia": "Tipo de discrepancia",
     "discrepancia_payload_alterado": "Contenido modificado después de registrarse",
     "discrepancia_enlace_roto": "Enlace con el registro anterior roto",
@@ -938,20 +981,29 @@
     "discrepancia_lectura_difiere_de_cadena": "La lectura guardada difiere de la registrada en la cadena",
     "discrepancia_lectura_ausente": "Falta la lectura que registra la cadena (borrada o modificada)",
     "discrepancia_lectura_sin_eslabon": "Lectura sin registro en la cadena de trazabilidad",
+    "discrepancia_campos_no_encadenados": "Registro antiguo: algunos campos no se pueden comprobar",
     "discrepanciaOtra": "Discrepancia: {{tipo}}",
     "totalRupturas": "Rupturas detectadas",
     "posterioresConsistentes": "Posteriores que siguen enlazados",
     "posterioresConsistentesValor": "{{c}} de {{n}}",
     "alcanceVerificacion": "Esta verificación comprueba la consistencia de la cadena de trazabilidad y detecta las alteraciones identificables bajo el mecanismo de encadenamiento y las condiciones de seguridad empleados; de existir una ruptura, informa en qué punto ocurrió. En los eslabones v1/v2 (SHA-256 sin clave), una reescritura completa de la cadena con recálculo de todos los hashes posteriores podría no detectarse; en los v3 (HMAC-SHA256), la protección supone que la clave se mantenga secreta. El resultado no equivale a inmutabilidad, no certifica por sí mismo toda la historia del dato y no constituye una certificación sanitaria, regulatoria ni de conformidad DIGEMID sobre la conservación de los medicamentos.",
-    "confirmarAislar": "Se marcará este registro como aislado y quedará excluido de la cadena verificable. La acción queda auditada y no se puede deshacer.",
-    "verificarSegmento": "Verificar por dispositivo y periodo",
-    "verificarSegmentoBoton": "Verificar segmento",
-    "desdeAyuda": "Obligatorio. Sin hora, cuenta desde las 00:00 del día.",
-    "hastaOpcional": "Opcional. Sin hora, hasta el final del día; vacío, hasta ahora.",
-    "rangoInvalido": "El rango seleccionado no es válido: \"desde\" no puede ser posterior a \"hasta\".",
+    "alcanceLineas": {
+      "detecta": "Detecta cambios en los registros con el sellado usado.",
+      "sinClave": "Sello v1/v2 (sin clave): una reescritura completa podría no detectarse.",
+      "conClave": "Sello v3 (con clave): protege mientras la clave siga secreta.",
+      "noInmutable": "No equivale a inmutabilidad ni certifica toda la historia del dato.",
+      "noCertifica": "No es una certificación sanitaria, regulatoria ni de DIGEMID."
+    },
+    "detallesTecnicos": "Detalles técnicos",
+    "confirmarAislar": "El registro saldrá de la revisión. Queda auditado y no se puede deshacer.",
+    "verificarSegmento": "Revisar un equipo por fechas",
+    "verificarSegmentoBoton": "Revisar periodo",
+    "desdeAyuda": "Obligatorio.",
+    "hastaOpcional": "Opcional. Vacío: hasta ahora.",
+    "rangoInvalido": "«Desde» no puede ser posterior a «Hasta».",
     "segmentoIntegro": "No se detectaron cambios en el periodo",
     "segmentoRoto": "Se detectó un cambio en el periodo",
-    "segmentoResumen": "{{n}} bloques verificados para {{device}}.",
+    "segmentoResumen": "{{n}} registros revisados de {{device}}.",
     "integro": "Revisado",
     "corrupto": "Revisar",
     "eventos": {
@@ -975,6 +1027,7 @@
       "EMISION_CREDENCIAL_DISPOSITIVO": "Credencial emitida",
       "ROTACION_CREDENCIAL_DISPOSITIVO": "Credencial rotada",
       "REVOCACION_CREDENCIAL_DISPOSITIVO": "Credencial revocada",
+      "OPERACION_CREDENCIAL_DISPOSITIVO": "Operación de credencial en la consola",
       "BROKER_CONSOLA_CONFIRMADA": "Operación del broker confirmada",
       "BROKER_OPERACION_PENDIENTE": "Operación del broker pendiente",
       "BROKER_OPERACION_SINCRONIZADA": "Operación del broker sincronizada",
@@ -1007,7 +1060,7 @@
     "simularDemo": "Simular inconsistencia (demo)",
     "rail": "Verificación y contexto",
     "errorVerificar": "No se pudo completar la verificación. Intenta de nuevo.",
-    "limiteVerificaciones": "Alcanzaste el límite de verificaciones por minuto. Espera un momento.",
+    "limiteVerificaciones": "Demasiadas revisiones seguidas. Espera un minuto.",
     "diferencia": "Los sellos difieren desde el carácter {{n}}.",
     "veredicto": {
       "etiqueta": "Estado de la cadena",
@@ -1041,18 +1094,19 @@
       "noConcluido": "Verificación del periodo no concluida",
       "corruptas_one": "{{count}} corrupta.",
       "corruptas_other": "{{count}} corruptas.",
-      "noVerificables_one": "{{count}} no verificable (falta la clave).",
-      "noVerificables_other": "{{count}} no verificables (falta la clave).",
+      "noVerificables_one": "{{count}} no verificable.",
+      "noVerificables_other": "{{count}} no verificables.",
       "idRegistro": "ID del registro",
       "idLectura": "ID de la lectura",
       "camposDiscrepantes": "Campos que difieren: {{campos}}",
+      "camposNoVerificables": "Campos no verificables: {{campos}}",
       "primeraLecturaSinEslabon": "Primera lectura sin registro en la cadena: {{id}}",
       "integra": "Íntegra",
       "corrupta": "Corrupta",
       "noVerificable": "No verificable"
     },
     "composicion": {
-      "titulo": "Composición de la cadena",
+      "titulo": "Registros por tipo",
       "filtrar": "Ver solo «{{tipo}}»"
     },
     "filtro": {
@@ -1085,22 +1139,22 @@
     },
     "resumenPayload": {
       "lectura": "{{temp}} °C · {{riesgo}}",
-      "verificacion": "{{device}} · {{resultado}} · {{n}} bloques"
+      "verificacion": "{{device}} · {{resultado}} · {{n}} registros"
     },
     "vacio": {
       "filtrosTitulo": "Sin registros para este filtro",
-      "filtrosDetalle": "Elige otro tipo de evento o quita el filtro de equipo."
+      "filtrosDetalle": "Elige otro tipo o quita el filtro de equipo."
     },
     "noConcluida": "Verificación no concluida",
-    "noConcluidaDetalle_one": "{{count}} registro sellado con clave (v3) no se pudo verificar porque la clave no está disponible. El resultado no se informa como íntegro ni como alterado.",
-    "noConcluidaDetalle_other": "{{count}} registros sellados con clave (v3) no se pudieron verificar porque la clave no está disponible. El resultado no se informa como íntegro ni como alterado.",
+    "noConcluidaDetalle_one": "{{count}} registro no se pudo revisar: falta la clave de sellado.",
+    "noConcluidaDetalle_other": "{{count}} registros no se pudieron revisar: falta la clave de sellado.",
     "cadena": {
       "etiqueta": "Cadena",
       "todas": "Todas las cadenas",
       "sistema": "Sistema (usuarios y bitácora)",
       "opcion_one": "{{cadena}} · {{count}} registro",
       "opcion_other": "{{cadena}} · {{count}} registros",
-      "ayuda": "Elige la cadena de un equipo o la del sistema para verificarla completa desde su primer registro.",
+      "ayuda": "Elige un equipo o el sistema para revisarlo completo.",
       "verificada": "Cadena verificada",
       "mecanismo": "Mecanismo de sellado",
       "mecanismoSinClave": "SHA-256 sin clave (v1/v2)",
@@ -1108,43 +1162,43 @@
       "sinRegistros": "La cadena «{{cadena}}» no tiene registros que verificar.",
       "sistemaCorto": "Sistema"
     },
-    "aislarNoConcluida": "No se puede aislar: la verificación de esa cadena no concluyó (falta la clave de sellado).",
+    "aislarNoConcluida": "No se puede aislar: falta la clave de sellado de esa cadena.",
     "horaDesde": "Hora de inicio (opcional)",
     "horaHasta": "Hora de fin (opcional)"
   },
   "reportes": {
     "titulo": "Reportes de monitoreo",
-    "descripcion": "Consulta y descarga lecturas, alertas y acciones para revisiones internas.",
-    "rango": "Periodo del reporte",
+    "descripcion": "Descarga lecturas, alertas y acciones de un periodo.",
+    "rango": "Periodo",
     "desde": "Desde",
     "hasta": "Hasta",
-    "dispositivo": "Código del refrigerador (opcional)",
+    "dispositivo": "Equipo (opcional)",
     "codigoEquipoEjemplo": "Ej.: FARM-01-CDL",
     "generar": "Generar reporte",
     "generando": "Generando…",
-    "truncadoTitulo": "Reporte incompleto: se alcanzó el límite de {{limite}} registros por tipo.",
-    "truncadoDetalle": "Faltan registros de: {{colecciones}}. Acorta el periodo o filtra por un equipo para obtenerlo completo. Los archivos CSV y JSON llevan «parcial» en el nombre.",
+    "truncadoTitulo": "Reporte incompleto: límite de {{limite}} registros por tipo.",
+    "truncadoDetalle": "Faltan {{colecciones}}. Acorta el periodo o elige un equipo. Los CSV y JSON dicen «parcial».",
     "descargarCsv": "Descargar hoja de cálculo (CSV)",
     "descargarJson": "Descargar datos técnicos (JSON)",
-    "notaFormatos": "El archivo CSV facilita la revisión e impresión. El JSON conserva los datos técnicos, incluidos los sellos de verificación.",
+    "notaFormatos": "CSV para hoja de cálculo. JSON con datos técnicos y sellos de verificación.",
     "resumen": "Resumen del periodo",
     "lecturas": "Lecturas",
     "alertas": "Alertas",
-    "registrosTrazabilidad": "Registros de trazabilidad",
+    "registrosTrazabilidad": "Registros de integridad",
     "sinReporte": "Aún no hay un reporte generado.",
     "errorGenerar": "No se pudo generar el reporte.",
     "descargarPdf": "Descargar PDF",
     "generandoPdf": "Generando PDF…",
-    "notaPdf": "El PDF reúne información del periodo y el resultado de la revisión de integridad. Puede servir como apoyo para revisiones internas; no reemplaza registros ni documentos oficiales.",
+    "notaPdf": "Sirve para revisiones internas. No reemplaza documentos oficiales.",
     "errorRangoInvertido": "La fecha inicial es posterior a la final. Corrige el periodo.",
-    "errorPeriodoExcesivo": "El periodo no puede superar {{max}} días. Divide el reporte en tramos.",
-    "errorCuota": "Demasiados reportes seguidos. Espera un minuto antes de volver a generar.",
+    "errorPeriodoExcesivo": "Máximo {{max}} días por reporte.",
+    "errorCuota": "Demasiados reportes seguidos. Espera un minuto.",
     "periodoDias_one": "Periodo seleccionado: {{count}} día.",
     "periodoDias_other": "Periodo seleccionado: {{count}} días.",
-    "sinReporteDetalle": "Elige el periodo y genera el reporte para ver el resumen. Incluye lecturas, alertas y registros de trazabilidad, y se descarga en PDF, CSV o JSON.",
+    "sinReporteDetalle": "Elige el periodo y genera el reporte.",
     "incluyeLecturas": "Lecturas del periodo",
     "incluyeAlertas": "Alertas registradas",
-    "incluyeTrazabilidad": "Registros de trazabilidad",
+    "incluyeTrazabilidad": "Registros de integridad",
     "formatosDisponibles": "Formatos disponibles",
     "presets": {
       "etiqueta": "Periodo rápido",
@@ -1155,7 +1209,7 @@
     "cambiarPeriodo": "Cambiar periodo",
     "todosLosEquipos": "Todos los equipos",
     "queIncluye": "Qué incluye",
-    "vistaDesactualizada": "La vista previa muestra {{periodo}}. Genera el reporte para ver el periodo editado.",
+    "vistaDesactualizada": "Muestra {{periodo}}. Genera de nuevo para actualizar.",
     "tiempoEnRango": "Tiempo en 2⁠–⁠8 °C",
     "tramos": {
       "enRango": "En rango",
@@ -1164,7 +1218,7 @@
     },
     "tramoValor": "{{tramo}} {{porcentaje}} · {{duracion}}",
     "barraTiempoAria": "Tiempo en 2⁠–⁠8 °C: {{enRango}}. Fuera de rango: {{fuera}}. Sin datos: {{sinDatos}}.",
-    "calculoParcial": "Calculado solo con los datos recibidos: {{desde}} – {{hasta}}.",
+    "calculoParcial": "Solo con datos recibidos: {{desde}} – {{hasta}}.",
     "curvaTitulo": "Temperatura interna",
     "curvaResumen": "Mín. {{minimo}} · Prom. {{promedio}} · Máx. {{maximo}}",
     "curvaAria": "Temperatura interna del periodo: mínima {{minimo}}, promedio {{promedio}}, máxima {{maximo}}.",
@@ -1180,28 +1234,36 @@
     "masEquipos_one": "y {{count}} equipo más",
     "masEquipos_other": "y {{count}} equipos más",
     "sinLecturas": "No hay lecturas en este periodo.",
-    "sinLecturasDetalle": "Prueba con un periodo más amplio o revisa el código del equipo.",
+    "sinLecturasDetalle": "Prueba un periodo más amplio o revisa el equipo.",
     "usar30": "Usar 30 días",
-    "generadoAnuncio": "Reporte generado: {{lecturas}} lecturas, {{alertas}} alertas y {{registros}} registros de trazabilidad.",
+    "generadoAnuncio": "Reporte generado: {{lecturas}} lecturas, {{alertas}} alertas y {{registros}} registros de integridad.",
     "descargas": "Descargas",
     "curvaLeyenda": "Equipos en la curva",
     "ubicacionPeriodo": "Ubicación del sensor en el periodo",
+    "alertasPeriodo": {
+      "titulo": "Alertas del periodo",
+      "horaCaptura": "Hora de captura",
+      "horaRegistro": "Hora de registro",
+      "nivel": "Nivel de riesgo",
+      "estado": "Estado",
+      "sinCaptura": "Sin hora de captura",
+      "nota": "Ordenadas por la hora de captura de su lectura inicial, la que las ubica en el periodo del reporte."
+    },
     "ubicacionSinDato": "Sin ubicación registrada",
     "ubicacionCambio": "{{anterior}} → {{nuevo}} desde {{fecha}}",
     "ubicacionInstalador": "Instalado por {{nombre}}",
-    "ubicacionHistorial_one": "{{count}} cambio en el historial de configuración",
-    "ubicacionHistorial_other": "{{count}} cambios en el historial de configuración",
-    "ubicacionPosteriores_one": "{{count}} cambio posterior al periodo",
-    "ubicacionPosteriores_other": "{{count}} cambios posteriores al periodo"
+    "ubicacionHistorial_one": "{{count}} cambio en total",
+    "ubicacionHistorial_other": "{{count}} cambios en total",
+    "ubicacionPosteriores_one": "{{count}} después del periodo",
+    "ubicacionPosteriores_other": "{{count}} después del periodo"
   },
   "auditoria": {
     "titulo": "Bitácora de auditoría",
-    "descripcion": "Acciones críticas registradas en el sistema",
     "filtros": "Filtros",
     "fecha": "Fecha",
     "accion": "Acción",
     "accionPlaceholder": "Ej.: LOGIN_FALLIDO",
-    "ayudaAccion": "Código exacto de la acción; elige uno de la lista.",
+    "ayudaAccion": "Elige una acción de la lista.",
     "recurso": "Recurso",
     "usuario": "Usuario",
     "usuarioId": "ID de usuario",
@@ -1212,9 +1274,9 @@
     "totalEventos": "Acciones registradas",
     "fallidos": "Fallidas o denegadas",
     "bloqueos": "Bloqueos temporales",
-    "alcancePanel": "Supervisión y evidencia técnica de los controles registrados. No constituye una certificación de seguridad ni la confirmación de un ataque.",
-    "bloqueosTemporales_one": "{{count}} bloqueo temporal de acceso registrado. Esto no confirma un ataque.",
-    "bloqueosTemporales_other": "{{count}} bloqueos temporales de acceso registrados. Esto no confirma un ataque.",
+    "alcancePanel": "Registro de controles. No certifica seguridad ni confirma ataques.",
+    "bloqueosTemporales_one": "{{count}} bloqueo temporal de acceso registrado.",
+    "bloqueosTemporales_other": "{{count}} bloqueos temporales de acceso registrados.",
     "ip": "IP de origen",
     "sinRegistros": "Todavía no hay acciones registradas.",
     "eventos": {
@@ -1299,14 +1361,13 @@
       "SESION_RECHAZADA": "Sesión rechazada",
       "EXPORTAR_BITACORA": "Bitácora exportada"
     },
-    "meta": "{{n}} acciones · {{desde}} – {{hasta}}",
     "buscarAccion": "Buscar acción",
     "usuariosDistintos": "Usuarios distintos",
     "sinUsuario": "Sin sesión",
     "guia": {
-      "sinFallos": "Sin intentos fallidos ni denegados en las acciones cargadas.",
-      "fallidos_one": "{{count}} acción fallida o denegada; revisa su origen en el detalle.",
-      "fallidos_other": "{{count}} acciones fallidas o denegadas; revisa su origen en el detalle."
+      "sinFallos": "Sin intentos fallidos ni denegados.",
+      "fallidos_one": "{{count}} acción fallida o denegada. Ábrela para ver el detalle.",
+      "fallidos_other": "{{count}} acciones fallidas o denegadas. Ábrelas para ver el detalle."
     },
     "resultados": {
       "exitoso": "Exitoso",
@@ -1317,13 +1378,13 @@
     "filtroResultado": {
       "etiqueta": "Resultado",
       "todas": "Todos",
-      "ayuda": "Consulta en el servidor solo las acciones con ese resultado."
+      "ayuda": "Busca en el servidor solo ese resultado."
     },
     "filtroIp": {
       "etiqueta": "IP de origen",
       "placeholder": "Ej.: 203.0.113.7",
-      "ayuda": "Consulta en el servidor las acciones registradas desde esa IP, no solo las filas cargadas.",
-      "invalida": "Escribe una dirección IPv4 o IPv6 completa, sin máscara (p. ej. 203.0.113.7 o 2001:db8::1)."
+      "ayuda": "Busca en el servidor las acciones desde esa IP.",
+      "invalida": "Escribe una IP válida (IPv4 o IPv6), sin máscara."
     },
     "chip": {
       "accion": "Acción: {{valor}}",
@@ -1347,7 +1408,7 @@
       "exitosas": "Exitosas",
       "fallidas": "Fallidas o denegadas",
       "barra": "{{dia}}: {{total}} acciones, {{fallidas}} fallidas o denegadas. Filtrar este día.",
-      "base": "Según las {{n}} acciones cargadas",
+      "base": "Según {{n}} acciones cargadas",
       "semana": "Del {{desde}} al {{hasta}}"
     },
     "dia": {
@@ -1394,18 +1455,18 @@
     },
     "vacio": {
       "filtrosTitulo": "Sin acciones para estos filtros",
-      "filtrosDetalle": "Prueba con otro periodo o quita un filtro.",
-      "sinDatosDetalle": "Las acciones de acceso, usuarios y equipos aparecerán aquí.",
+      "filtrosDetalle": "Prueba otro periodo o quita un filtro.",
+      "sinDatosDetalle": "Aquí verás accesos y cambios de usuarios y equipos.",
       "actualizar": "Actualizar",
-      "categoriaDetalle": "Ninguna acción cargada pertenece a esa categoría. Elige otra o muestra todas."
+      "categoriaDetalle": "Ninguna acción de esa categoría. Elige otra."
     },
     "errorFiltros": "Revisa los filtros: el usuario debe ser su identificador completo (UUID) y el periodo, válido.",
-    "usuarioAyuda": "Identificador completo del usuario (UUID). «Ver solo este usuario», en el detalle de una fila, lo rellena.",
+    "usuarioAyuda": "ID completo del usuario (UUID). «Ver solo este usuario» lo completa.",
     "exportando": "Exportando…",
-    "exportarAyuda": "El servidor exporta la bitácora con los filtros de periodo, usuario, acción y resultado (hasta 10 000 filas); la categoría no se aplica. La exportación queda registrada en la bitácora.",
+    "exportarAyuda": "Exporta hasta 10 000 filas con los filtros aplicados, salvo la categoría. Queda registrado.",
     "exportarCuota": "Alcanzaste el límite de exportaciones por minuto. Espera un momento.",
     "exportarError": "No pudimos exportar la bitácora. Intenta de nuevo.",
-    "limiteLista": "Se muestran las {{n}} acciones más recientes. Acota el periodo o exporta el CSV (hasta 10 000 filas).",
+    "limiteLista": "Se muestran las {{n}} más recientes. Acota el periodo o exporta el CSV.",
     "kpi": {
       "fallidos": "Fallidas",
       "denegados": "Denegadas"
@@ -1417,10 +1478,9 @@
     "conAcceso": "Con acceso",
     "administradores": "Administradores activos",
     "sinAcceso": "Sin acceso",
-    "ultimoAdmin": "Es el último administrador activo: el sistema quedaría sin administración.",
-    "errorRbac": "No se puede: es tu propia cuenta o el sistema quedaría sin un administrador activo.",
-    "titulo": "Usuarios y roles",
-    "descripcion": "Controla quién accede al sistema y qué puede hacer según su rol",
+    "ultimoAdmin": "Es el último administrador activo.",
+    "errorRbac": "No se puede: es tu cuenta o el último administrador.",
+    "titulo": "Usuarios",
     "nuevo": "Nuevo usuario",
     "nombre": "Nombre completo",
     "email": "Correo electrónico",
@@ -1437,7 +1497,7 @@
     "inactivo": "Inactivo",
     "desactivar": "Desactivar",
     "motivo": "Motivo",
-    "confirmarDesactivar": "¿Desactivar a {{nombre}}? No podrá iniciar sesión y su identidad se ocultará en reportes (derecho al olvido, Ley N.° 29733). El historial de auditoría permanece intacto.",
+    "confirmarDesactivar": "¿Desactivar a {{nombre}}? No podrá ingresar y su nombre se ocultará en reportes.",
     "desactivadoOk": "Usuario desactivado correctamente.",
     "motivos": {
       "renuncia": "Renuncia",
@@ -1448,45 +1508,43 @@
     "desactivarA": "Desactivar a {{nombre}}",
     "cambiarRol": "Cambiar rol",
     "cambiarRolA": "Cambiar rol de {{nombre}}",
-    "confirmarCambiarRol": "¿Cambiar el rol de {{nombre}}? El cambio tendrá efecto de inmediato y se aplicarán los permisos del nuevo rol.",
+    "confirmarCambiarRol": "¿Cambiar el rol de {{nombre}}? Aplica de inmediato.",
     "rolActualizadoOk": "Rol actualizado correctamente.",
     "nuevoRol": "Rol nuevo",
     "cambiando": "Guardando…",
     "restablecerPassword": "Restablecer contraseña",
     "reactivar": "Reactivar",
     "passwordTemporalTitulo": "Contraseña temporal",
-    "passwordTemporalDetalle": "Entrégala a {{nombre}} por un canal seguro. Se muestra una sola vez y deberá cambiarla al ingresar.",
-    "restablecerConfirmar": "Se cerrarán las sesiones abiertas de {{nombre}} y su contraseña actual dejará de valer.",
-    "reactivarConfirmar": "{{nombre}} volverá a tener acceso con una contraseña temporal.",
+    "passwordTemporalDetalle": "Entrégala a {{nombre}} de forma segura. Se muestra una sola vez.",
+    "restablecerConfirmar": "Se cerrarán las sesiones abiertas de {{nombre}}. Recibirá una contraseña temporal.",
+    "reactivarConfirmar": "{{nombre}} volverá a ingresar con una contraseña temporal.",
     "copiar": "Copiar",
     "copiado": "Copiado",
     "confirmar": "Confirmar",
-    "meta_one": "{{count}} cuenta",
-    "meta_other": "{{count}} cuentas",
     "guiaPendientes_one": "{{count}} persona aún no elige su contraseña.",
     "guiaPendientes_other": "{{count}} personas aún no eligen su contraseña.",
-    "guiaTodoEnOrden": "Todas las cuentas activas tienen contraseña propia.",
+    "guiaTodoEnOrden": "Todas las cuentas activas tienen contraseña.",
     "pendientePassword": "Contraseña pendiente",
     "motivoFecha": "{{motivo}} · {{fecha}}",
     "rielEtiqueta": "Contexto de las cuentas",
     "rielPorRol": "Cuentas activas por rol",
     "rielPendientes": "Contraseña pendiente",
     "rielPendientesVacio": "Ninguna cuenta pendiente.",
-    "rielPendientesAyuda": "Si su código venció, puede pedir uno nuevo en «¿Olvidaste tu contraseña?». También puedes restablecer su contraseña.",
+    "rielPendientesAyuda": "Si su código venció, restablece su contraseña.",
     "rielSinAccesoVacio": "Ninguna cuenta desactivada.",
-    "nuevoDescripcion": "Recibirá un correo para activar su cuenta y elegir su contraseña.",
-    "emailAyuda": "Será su usuario. Ahí recibirá el código de activación.",
+    "nuevoDescripcion": "Le llegará un correo para activar su cuenta.",
+    "emailAyuda": "Será su usuario para ingresar.",
     "rolAyuda": {
-      "administrador": "Gestiona usuarios, equipos y toda la información.",
-      "farmaceutico": "Atiende alertas, registra acciones y genera reportes.",
-      "tecnico": "Revisa el monitoreo, las alertas y el historial de los equipos.",
-      "auditor": "Solo consulta: reportes, métricas y bitácora."
+      "administrador": "Gestiona usuarios y equipos.",
+      "farmaceutico": "Atiende alertas y genera reportes.",
+      "tecnico": "Revisa temperaturas, alertas e historial.",
+      "auditor": "Solo consulta reportes y registros."
     },
     "passwordProvisional": "Contraseña provisional",
-    "passwordProvisionalAyuda": "Al menos 10 caracteres, con letras y números. Solo hace falta si el correo no llega: al activar su cuenta, la persona elige la suya.",
+    "passwordProvisionalAyuda": "Mínimo 10 caracteres, con letras y números. Se usa si no llega el correo.",
     "generarPassword": "Generar",
     "passwordGenerada": "Contraseña generada y visible.",
-    "errorPolitica": "La contraseña no cumple la política: al menos 10 caracteres, con letras y números.",
+    "errorPolitica": "Usa al menos 10 caracteres, con letras y números.",
     "exito": {
       "titulo": "Cuenta creada para {{nombre}}",
       "pasoCorreo": "Correo enviado",
@@ -1494,17 +1552,16 @@
       "pasoCodigo": "Escribe el código",
       "pasoElegir": "Elige su contraseña",
       "vence48": "Vence en 48 h",
-      "conCorreo": "Enviamos a {{email}} un código de activación. Vence en 48 horas.",
-      "sinCorreo": "El servidor no tiene el correo configurado. Entrega la contraseña provisional por un canal seguro; deberá cambiarla al ingresar.",
-      "desconocido": "Si el correo está habilitado, {{email}} recibirá un código de activación válido por 48 horas. Si no le llega, entrégale la contraseña provisional.",
-      "codigoVencido": "Si el código vence, puede pedir uno nuevo en «¿Olvidaste tu contraseña?»."
+      "conCorreo": "Enviamos a {{email}} un código de activación. Vence en 48 h.",
+      "sinCorreo": "El servidor no tiene el correo configurado. Entrega la contraseña provisional en persona.",
+      "desconocido": "Si el correo está habilitado, le llegará un código de activación. Si no, entrégale la contraseña provisional.",
+      "codigoVencido": "Si el código vence, puede pedir otro al iniciar sesión."
     },
     "crearOtro": "Crear otro",
     "listo": "Listo",
-    "grupoCuenta": "Cuenta",
-    "grupoRiesgo": "Zona de riesgo",
     "administradoresCorto": "Admins activos",
-    "todosEstados": "Todos los estados"
+    "todosEstados": "Todos los estados",
+    "columnaNombre": "Nombre"
   },
   "privacidad": {
     "titulo": "Aviso de privacidad",
@@ -1525,13 +1582,14 @@
     "activo": "Activo",
     "inactivo": "Dado de baja",
     "darDeBaja": "Dar de baja",
-    "sinDispositivos": "No hay dispositivos registrados.",
-    "confirmarBaja": "¿Dar de baja el dispositivo {{id}}? El histórico de lecturas y trazabilidad permanece intacto.",
+    "sinDispositivos": "No hay equipos registrados.",
+    "confirmarBaja": "¿Dar de baja {{id}}? Sus lecturas pasadas se conservan.",
     "motivo": "Motivo de baja",
-    "descripcionBaja": "Descripción (opcional)",
-    "deviceIdReemplazo": "Código del equipo de reemplazo (opcional)",
+    "descripcionBaja": "Detalle (opcional)",
+    "deviceIdReemplazo": "Equipo que lo reemplaza (opcional)",
     "deviceIdReemplazoPlaceholder": "esp32-nuevo",
-    "bajaExitosa": "Dispositivo dado de baja correctamente.",
+    "bajaExitosa": "Equipo dado de baja.",
+    "bajaBrokerIncompleto": "Equipo dado de baja, pero falta retirar su acceso en la consola.",
     "procesando": "Procesando…",
     "confirmar": "Confirmar",
     "motivos": {
@@ -1553,8 +1611,8 @@
     "calibrarA": "Registrar calibración del dispositivo {{id}}",
     "registrarCalibracion": "Registrar calibración",
     "fechaVencimiento": "Vencimiento del certificado",
-    "vencimientoInvalido": "El vencimiento debe ser posterior a la fecha de calibración.",
-    "margenAvisoAyuda": "El aviso se calcula desde la fecha del certificado (1 a 365 días).",
+    "vencimientoInvalido": "Debe vencer después de la fecha de calibración.",
+    "margenAvisoAyuda": "Entre 1 y 365 días.",
     "fechaCalibracion": "Fecha de calibración",
     "numeroCertificado": "N.° de certificado",
     "validaHasta": "Certificado válido hasta",
@@ -1565,30 +1623,30 @@
     "editarInstalacionA": "Editar instalación del dispositivo {{id}}",
     "editarInstalacion": "Ubicación e instalación",
     "fechaInstalacion": "Fecha de instalación",
-    "instalacionAviso": "Un cambio de ubicación queda registrado en el historial; la ubicación anterior no se pierde.",
+    "instalacionAviso": "El cambio queda en el historial.",
     "instalacionGuardada": "Instalación actualizada correctamente.",
     "editarResponsableA": "Editar responsable del dispositivo {{id}}",
     "editarResponsable": "Responsable de notificaciones",
     "responsableNombre": "Nombre",
     "responsableEmail": "Correo electrónico",
-    "responsableAviso": "Este contacto recibe por correo los avisos de excursión crítica y de ausencia de datos del equipo.",
+    "responsableAviso": "Esta persona recibe por correo los avisos del equipo.",
     "responsableGuardado": "Responsable actualizado correctamente.",
     "verHistorialA": "Ver historial de configuración del dispositivo {{id}}",
     "historialConfiguracion": "Historial de configuración",
     "sinHistorial": "Sin cambios registrados todavía.",
     "nuevoEquipo": "Registrar equipo",
     "nombreEquipo": "Nombre del equipo",
-    "registroAyuda": "El código identifica al nodo ESP32. Debe ser único y no cambia al reemplazar sensores.",
-    "codigoUnicoAyuda": "Usa letras, números y guiones; este identificador aparece en cada lectura como device_id.",
-    "equipoRegistrado": "Equipo registrado con su credencial. Cópiela ahora: no se volverá a mostrar.",
+    "registroAyuda": "El código identifica al equipo y no se repite.",
+    "codigoUnicoAyuda": "Letras, números y guiones.",
+    "equipoRegistrado": "Equipo registrado.",
     "codigoDuplicado": "Ese código ya está registrado.",
-    "sensores": "Sensores instalados",
+    "sensores": "Sensores",
     "opcional": "opcional",
-    "resumenIoT": "Resumen operativo IoT",
+    "resumenIoT": "Resumen de equipos",
     "equiposRegistrados": "Equipos registrados",
     "sinDatos": "Sin datos",
     "fallasSensor": "Fallas de sensor",
-    "bufferPendiente": "Lecturas en buffer",
+    "bufferPendiente": "Lecturas guardadas",
     "estadoOperativo": {
       "OPERATIVO": "Operativo",
       "SIN_DATOS": "Sin datos",
@@ -1616,79 +1674,79 @@
       "error": "Error de sincronización",
       "revocada": "Revocada"
     },
-    "rotarCredencial": "Rotar credencial",
+    "rotarCredencial": "Cambiar clave",
     "rotarCredencialA": "Solicitar rotación de credencial del equipo {{id}}",
-    "revocarCredencial": "Revocar credencial",
+    "revocarCredencial": "Anular clave",
     "revocarCredencialA": "Revocar credencial MQTT del equipo {{id}}",
-    "credencialRevocada": "Credencial revocada: el sistema ya no acepta las lecturas del nodo; el broker retiró su usuario y cerró su sesión.",
-    "credencialRevocadaBrokerIncompleto": "Credencial revocada en el sistema, pero el broker no completó la revocación.",
-    "credencialRevocadaBrokerSinDetalle": "Revise la consola de EMQX: retire el usuario {{id}}, expulse su sesión y confirme la operación en el sistema.",
+    "credencialRevocada": "Clave anulada. El sistema ya no acepta lecturas de este equipo.",
+    "credencialRevocadaBrokerIncompleto": "Clave anulada en el sistema, pero falta retirarla en la consola.",
+    "credencialRevocadaBrokerSinDetalle": "En la consola EMQX: retira el usuario {{id}}, cierra su sesión y confírmalo aquí.",
     "probarIoT": "Probar el equipo",
     "probarIoTA": "Abrir escenarios de prueba IoT para {{id}}",
-    "simulacionSoloDemo": "{{id}} · Escenarios locales de ejemplo. No contactan ESP32, MQTT ni EMQX.",
-    "escenarioSinDatos": "Simular falta de datos",
-    "escenarioBuffer": "Simular lecturas pendientes",
-    "escenarioPerdida": "Simular buffer lleno y pérdida",
-    "escenarioSensor": "Simular falla DS18B20",
-    "escenarioRecuperacion": "Simular recuperación y ACK",
-    "escenarioAplicado": "Escenario aplicado a datos demo.",
+    "simulacionSoloDemo": "{{id}} · Solo demostración. No afecta equipos reales.",
+    "escenarioSinDatos": "Dejar sin datos",
+    "escenarioBuffer": "Guardar lecturas sin enviar",
+    "escenarioPerdida": "Llenar la memoria",
+    "escenarioSensor": "Falla del sensor",
+    "escenarioRecuperacion": "Recuperar la conexión",
+    "escenarioAplicado": "Listo. Se aplicó a los datos de demostración.",
     "registroEquipo": "Registro de equipo",
     "registrarEquipo": "Registrar",
     "codigoDeEquipo": "Código del equipo",
     "rangoBuffer": "Periodo en cola: {{desde}} – {{hasta}}",
     "ultimoReporte": "Último reporte",
     "motivoCredencial": "Motivo",
-    "motivoCredencialAyuda": "Queda registrado en la auditoría (máx. 200 caracteres).",
-    "rotarCredencialDescripcion": "Se emitirá un token nuevo para {{id}} y el anterior dejará de valer.",
-    "revocarCredencialDescripcion": "¿Revocar la credencial MQTT de {{id}}? El dispositivo perderá acceso hasta recibir una credencial nueva.",
-    "tokenTitulo": "Nuevo token del dispositivo",
-    "tokenAdvertencia": "Cópialo ahora y grábalo en el nodo: no se volverá a mostrar y el sistema solo conserva su huella.",
-    "copiarToken": "Copiar token",
-    "tokenCopiado": "Token copiado",
-    "credencialRotada": "Credencial rotada.",
-    "sesionBrokerCerrada": "El broker cerró la sesión anterior del dispositivo.",
-    "sesionBrokerNoCerrada": "El broker no confirmó el cierre de la sesión anterior: revísalo en EMQX.",
-    "sesionBrokerSinApi": "API del broker no configurada: la sesión anterior se cerrará cuando el dispositivo reconecte.",
-    "codigoInvalido": "Código no válido: usa solo letras, números, guion o guion bajo (máx. 50).",
+    "motivoCredencialAyuda": "Queda en la auditoría. Máximo 200 caracteres.",
+    "rotarCredencialDescripcion": "Se creará una clave nueva para {{id}}. La anterior dejará de servir.",
+    "revocarCredencialDescripcion": "{{id}} no podrá enviar lecturas hasta tener una clave nueva.",
+    "tokenTitulo": "Clave nueva del equipo",
+    "tokenAdvertencia": "Cópiala y cárgala en el equipo. No se volverá a mostrar.",
+    "copiarToken": "Copiar clave",
+    "tokenCopiado": "Clave copiada",
+    "credencialRotada": "Clave cambiada.",
+    "sesionBrokerCerrada": "Se cerró la sesión anterior del equipo.",
+    "sesionBrokerNoCerrada": "No se confirmó el cierre de la sesión anterior. Revísalo en la consola.",
+    "sesionBrokerSinApi": "La sesión anterior se cerrará cuando el equipo se reconecte.",
+    "codigoInvalido": "Código no válido: letras, números, guion o guion bajo (máx. 50).",
     "mesesVigencia": "Vigencia del certificado (meses)",
-    "mesesVigenciaAyuda": "El sistema calcula la próxima calibración a partir de la fecha y la vigencia (1 a 60 meses).",
+    "mesesVigenciaAyuda": "Entre 1 y 60 meses.",
     "brokerPendiente": {
-      "aprovisionar": "Pendiente en el broker: crear usuario o cambiar su contraseña",
-      "retirar": "Pendiente en el broker: retirar usuario",
-      "expulsar_sesion": "Pendiente en el broker: expulsar la sesión abierta del nodo"
+      "aprovisionar": "Falta crear su acceso en la consola",
+      "retirar": "Falta retirar su acceso en la consola",
+      "expulsar_sesion": "Falta cerrar su sesión en la consola"
     },
-    "brokerPendienteOtra": "Pendiente en el broker: {{operacion}}",
+    "brokerPendienteOtra": "Pendiente en la consola: {{operacion}}",
     "brokerPendienteDesde": "Pendiente desde {{fecha}}",
     "confirmarBroker": "Confirmar en la consola",
     "confirmarBrokerDescripcion": {
-      "aprovisionar": "Confirme que creó o actualizó el usuario {{id}} con el token vigente en la consola de EMQX.",
-      "retirar": "Confirme que retiró el usuario {{id}} de la consola de EMQX.",
-      "expulsar_sesion": "El broker no cerró la sesión abierta de {{id}}. Confirme para reintentar la expulsión de la sesión de {{id}}."
+      "aprovisionar": "¿Ya creaste el acceso de {{id}} en la consola EMQX?",
+      "retirar": "¿Ya retiraste el acceso de {{id}} en la consola EMQX?",
+      "expulsar_sesion": "La sesión de {{id}} sigue abierta. Confirma para reintentar cerrarla."
     },
-    "confirmarBrokerDescripcionOtra": "Confirme que completó en la consola de EMQX la operación pendiente de {{id}}.",
+    "confirmarBrokerDescripcionOtra": "¿Ya completaste en la consola EMQX lo pendiente de {{id}}?",
     "notaBroker": "Nota (opcional)",
-    "brokerConfirmado": "Operación en el broker confirmada y registrada en la auditoría.",
-    "telemetriaRetenida": "Telemetría retenida",
+    "brokerConfirmado": "Confirmado. Quedó registrado en la auditoría.",
+    "telemetriaRetenida": "Lecturas en espera",
     "telemetriaRetenidaAyuda": "Rotación por compromiso: el sistema no registra lecturas del equipo hasta que confirme la consola y el nodo demuestre que tiene la credencial nueva. El nodo las guarda y las reenvía después; mientras tanto, una lectura fuera de 2-8 °C genera una alerta de origen no verificado.",
     "causaRotacion": "Causa",
     "causasRotacion": {
-      "preventiva": "Preventiva (programada o por procedimiento)",
-      "compromiso": "Compromiso (el token anterior pudo filtrarse)"
+      "preventiva": "De rutina",
+      "compromiso": "Por seguridad (la clave pudo filtrarse)"
     },
     "causaRotacionAyuda": {
-      "preventiva": "El equipo sigue reportando mientras se actualiza la consola del broker.",
-      "compromiso": "Desde la rotación, el sistema retiene la telemetría del equipo: quien tenga el token anterior no puede aportar lecturas. La retención termina cuando, con la consola confirmada, el nodo demuestra que tiene la credencial nueva; entonces reenvía lo que guardó."
+      "preventiva": "El equipo sigue enviando lecturas.",
+      "compromiso": "Las lecturas quedan en espera hasta que el equipo use la clave nueva."
     },
-    "posesionPendiente": "Esperando prueba de posesión",
-    "posesionPendienteAyuda": "Consola confirmada. La retención termina cuando el nodo firma el desafío con la credencial nueva; si la consola no se cambió, el nodo no puede hacerlo y la retención sigue.",
-    "reenviarDesafio": "Reenviar desafío",
-    "reenviarDesafioAyuda": "Tras corregir la contraseña en la consola: expulsa la sesión del nodo para que entre con la credencial nueva y le reenvía el desafío.",
-    "desafioReenviado": "Desafío reenviado: el nodo se reconectará y deberá probar la credencial nueva.",
+    "posesionPendiente": "Esperando que el equipo use la clave nueva",
+    "posesionPendienteAyuda": "La consola ya está confirmada. Falta que el equipo se conecte con la clave nueva.",
+    "reenviarDesafio": "Volver a verificar",
+    "reenviarDesafioAyuda": "Reconecta el equipo para que pruebe la clave nueva.",
+    "desafioReenviado": "Listo. El equipo se reconectará para verificar la clave.",
     "grupoEquipo": "Equipo",
     "grupoSeguridad": "Seguridad",
     "grupoDemo": "Demostración",
-    "bufferLocal": "Buffer local",
-    "periodoCola": "Periodo en cola",
+    "bufferLocal": "Lecturas guardadas",
+    "periodoCola": "Periodo guardado",
     "telemetria": "Telemetría",
     "lista": {
       "etiqueta": "Equipos de medición",
@@ -1699,18 +1757,17 @@
       "buscarMarcador": "Buscar equipo",
       "conteoUno": "{{n}} equipo",
       "conteoVarios": "{{n}} equipos",
-      "sinResultados": "Ningún equipo coincide con el filtro.",
+      "sinResultados": "Ningún equipo coincide.",
       "limpiarFiltros": "Limpiar filtros",
-      "vacioDetalle": "Registra el primer nodo ESP32 para empezar a vigilar su refrigerador.",
-      "pasosTitulo": "Cómo se incorpora un equipo",
-      "paso1": "Registra el código único del nodo.",
-      "paso2": "Copia su token: se muestra una sola vez.",
-      "paso3": "Crea el usuario en la consola del broker y confírmalo aquí.",
+      "vacioDetalle": "Registra el primero para vigilar su refrigerador.",
+      "pasosTitulo": "Pasos",
+      "paso1": "Registra el código del equipo.",
+      "paso2": "Copia su clave: se muestra una vez.",
+      "paso3": "Crea su acceso en la consola y confírmalo aquí.",
       "sinLectura": "Sin lectura todavía",
       "lecturaDe": "Lectura de las {{hora}}",
       "dadoDeBajaEl": "Dado de baja el {{fecha}}",
       "reemplazaA": "Reemplazo: {{id}}",
-      "fueraDeServicio": "Fuera de servicio",
       "filtro": {
         "todos": "Todos",
         "atencion": "Con atención",
@@ -1730,41 +1787,40 @@
       "sin_datos_desde": "Sin datos desde {{hora}}",
       "sin_conexion": "Sin conexión",
       "falla_sensor": "Falla de sensor",
-      "retenida": "Telemetría retenida",
-      "esperando": "Esperando primer reporte",
+      "retenida": "Lecturas en espera",
+      "esperando": "Esperando la primera lectura",
       "baja": "Dado de baja"
     },
     "accionFila": {
       "confirmar": "Confirmar",
       "confirmarA": "Confirmar en la consola: {{id}}",
       "confirmando": "Confirmando…",
-      "reenviar": "Reenviar",
-      "reenviarA": "Reenviar desafío: {{id}}",
-      "reenviando": "Reenviando…",
+      "reenviar": "Verificar",
+      "reenviarA": "Volver a verificar: {{id}}",
+      "reenviando": "Verificando…",
       "calibrar": "Calibrar",
       "calibrarA": "Registrar calibración: {{id}}"
     },
     "menu": {
-      "grupoIrA": "Ir a",
       "calibracion": "Calibración",
-      "ubicacion": "Ubicación y responsable",
-      "configuracion": "Configuración y cambios",
-      "seguridad": "Seguridad y credencial"
+      "ubicacion": "Ubicación",
+      "configuracion": "Cambios",
+      "seguridad": "Seguridad"
     },
     "tira": {
       "enLinea": "{{n}} en línea",
       "deBaja": "{{n}} de baja",
       "calibracion": "Por calibrar",
-      "consola": "Consola pendiente",
-      "fraseNormal": "Todos los equipos reportan con normalidad · {{n}} en línea",
-      "fraseRetenida": "{{id}}: telemetría retenida hasta confirmar la consola",
+      "consola": "Pendientes en la consola",
+      "fraseNormal": "Todos los equipos reportan bien · {{n}} en línea",
+      "fraseRetenida": "{{id}}: lecturas en espera por cambio de clave",
       "fraseSinDatos": "{{n}} de {{total}} equipos sin datos desde las {{hora}}",
       "fraseSinDatosSinHora": "{{n}} de {{total}} equipos sin datos",
       "fraseFallaUno": "{{id}} tiene una falla de sensor",
       "fraseFallaVarios": "{{n}} equipos con falla de sensor",
       "fraseCalibracion": "Calibración vencida en {{id}}",
-      "fraseConsolaUno": "1 operación pendiente en la consola del broker",
-      "fraseConsolaVarios": "{{n}} operaciones pendientes en la consola del broker",
+      "fraseConsolaUno": "1 tarea pendiente en la consola",
+      "fraseConsolaVarios": "{{n}} tareas pendientes en la consola",
       "vencidas_one": "{{count}} vencida",
       "vencidas_other": "{{count}} vencidas"
     },
@@ -1775,10 +1831,10 @@
       "venceHoy": "vence hoy",
       "vencioHace": "venció hace {{dias}} días",
       "sinCertificado": "Sin certificado",
-      "buffer": "Buffer local (LittleFS)",
+      "buffer": "Lecturas guardadas en el equipo",
       "bufferPendientes": "{{n}} / {{max}} pendientes",
-      "sinEstadoNodo": "Sin estado del nodo",
-      "sincronizado": "Sincronizado {{fecha}}",
+      "sinEstadoNodo": "Sin dato",
+      "sincronizado": "Enviadas {{fecha}}",
       "sinActivos": "No hay equipos activos."
     },
     "detalle": {
@@ -1787,25 +1843,24 @@
       "noEncontradoTitulo": "No encontramos el equipo {{id}}",
       "noEncontradoDetalle": "Revisa el código o vuelve a la lista de equipos.",
       "volverLista": "Volver a equipos",
-      "fueraDeServicio": "Equipo fuera de servicio: se muestra su último dato.",
       "guia": {
         "normal": "Temperatura dentro de 2⁠–⁠8 °C · reporta cada {{s}} s",
-        "sin_datos": "Sin datos desde {{hora}} · el nodo guarda {{n}} lecturas en su buffer",
-        "sin_conexion": "Sin conexión desde {{hora}}",
-        "retenida": "Telemetría retenida: confirma la consola y espera la prueba de posesión.",
-        "falla_sensor": "Falla de sensor: revisa el {{sensor}}.",
-        "critico": "Fuera de 2⁠–⁠8 °C: revisa la alerta pendiente.",
+        "sin_datos": "Desde {{hora}} · {{n}} lecturas guardadas en el equipo",
+        "sin_conexion": "Desde {{hora}}",
+        "retenida": "Confirma en la consola y espera al equipo.",
+        "falla_sensor": "Revisa el sensor {{sensor}}.",
+        "critico": "Revisa la alerta pendiente.",
         "preventivo": "Cerca del límite de 2⁠–⁠8 °C.",
-        "esperando": "Esperando el primer reporte del nodo.",
+        "esperando": "Esperando la primera lectura.",
         "baja": "Dado de baja el {{fecha}}."
       }
     },
     "tabs": {
       "monitoreo": "Monitoreo",
-      "historial": "Historial",
+      "historial": "Lecturas",
       "calibracion": "Calibración",
-      "ubicacion": "Ubicación y responsable",
-      "configuracion": "Configuración y cambios",
+      "ubicacion": "Ubicación",
+      "configuracion": "Cambios",
       "seguridad": "Seguridad"
     },
     "monitoreo": {
@@ -1813,8 +1868,8 @@
       "extremos24h": "Mín {{min}} · Máx {{max}} en 24 h",
       "equipo": "Equipo",
       "conexion": "Conexión",
-      "brechas": "Brechas de telemetría",
-      "brecha": "{{desde}} – {{hasta}} · {{n}} muestras perdidas",
+      "brechas": "Lecturas perdidas",
+      "brecha": "{{desde}} – {{hasta}} · {{n}} perdidas",
       "ultimas24h": "Últimas 24 h",
       "cintaNoDisponible": "Historial de 24 h no disponible.",
       "ahora": "ahora",
@@ -1846,19 +1901,19 @@
       "avisoDesde": "Aviso desde {{fecha}}",
       "anteriores": "Calibraciones anteriores",
       "sinAnteriores": "Sin calibraciones anteriores",
-      "queRegistrar": "Ten a mano el certificado del laboratorio, la fecha, el vencimiento y el margen de aviso."
+      "queRegistrar": "Ten a mano el certificado del laboratorio."
     },
     "ubicacionTab": {
       "editar": "Editar",
       "editarUbicacionA": "Editar ubicación de {{id}}",
       "editarResponsableA": "Editar responsable de {{id}}",
       "cambios": "Cambios de ubicación y responsable",
-      "sinResponsable": "Sin responsable registrado: los avisos de excursión crítica no tendrán destinatario.",
+      "sinResponsable": "Sin responsable: nadie recibirá los avisos por correo.",
       "instaladoPor": "Instalado por",
       "instaladorSinNombre": "Usuario {{id}}…",
       "responsableInstalacion": "Responsable de la instalación",
       "opcional": "(opcional)",
-      "responsableInstalacionAyuda": "Quien hizo la instalación física (p. ej. el técnico). Si lo dejas vacío, queda como responsable quien registra el cambio."
+      "responsableInstalacionAyuda": "Quien instaló el equipo. Si queda vacío, quedas tú."
     },
     "configuracionTab": {
       "nodo": "Nodo",
@@ -1889,34 +1944,30 @@
       "sensores_habilitados": "Sensores habilitados"
     },
     "seguridadTab": {
-      "actualizadaEl": "Actualizada el {{fecha}}",
-      "consola": "Consola del broker",
-      "sinPendientes": "Sin operaciones pendientes en la consola.",
+      "actualizadaEl": "Cambiada el {{fecha}}",
+      "consola": "Consola EMQX",
+      "sinPendientes": "Nada pendiente en la consola.",
       "ultimaConfirmacion": "Última confirmación: {{fecha}}",
-      "tokenListo": "Listo, ya lo guardé",
-      "zonaRiesgo": "Zona de riesgo",
-      "zonaRiesgoDetalle": "Acciones que cortan el monitoreo del equipo. Quedan en la auditoría.",
-      "revocarFila": "Revocar credencial MQTT",
-      "revocarBoton": "Revocar credencial…",
-      "yaRevocada": "Credencial revocada el {{fecha}}.",
+      "tokenListo": "Listo, ya la guardé",
+      "zonaRiesgo": "Acciones de riesgo",
+      "zonaRiesgoDetalle": "Detienen el monitoreo del equipo.",
+      "revocarFila": "Anular la clave",
+      "revocarBoton": "Anular clave…",
+      "yaRevocada": "Clave anulada el {{fecha}}.",
       "bajaFila": "Dar de baja el equipo",
-      "bajaFilaDetalle": "El histórico de lecturas y trazabilidad se conserva.",
+      "bajaFilaDetalle": "Las lecturas pasadas se conservan.",
       "bajaBoton": "Dar de baja…",
-      "yaDadoDeBaja": "Dado de baja el {{fecha}} · {{motivo}}"
+      "yaDadoDeBaja": "Dado de baja el {{fecha}} · {{motivo}}",
+      "revocarFilaDetalle": "El equipo deja de enviar lecturas."
     },
     "registro": {
       "paso": "Paso {{n}} de 2",
       "pasoDatos": "Datos del equipo",
-      "pasoCredencial": "Credencial",
+      "pasoCredencial": "Clave",
       "irAlEquipo": "Ir al equipo"
     },
     "simulador": {
-      "estadoActual": "Estado actual",
-      "ayudaSinDatos": "El nodo deja de reportar; aparece «Sin datos» tras el umbral.",
-      "ayudaBuffer": "El nodo acumula lecturas en LittleFS.",
-      "ayudaPerdida": "El buffer se llena y se registra una brecha.",
-      "ayudaSensor": "El DS18B20 deja de medir.",
-      "ayudaRecuperacion": "El nodo reenvía lo pendiente y recibe el ACK."
+      "estadoActual": "Estado actual"
     },
     "tendencia": {
       "sube": "Sube {{valor}} °C/h",
@@ -1928,7 +1979,7 @@
       "titulo": "Actividad reciente",
       "tituloEquipo": "Actividad del equipo",
       "verAlertas": "Ver alertas",
-      "vacio": "Sin alertas ni incidentes en los últimos 7 días.",
+      "vacio": "Sin alertas en los últimos 7 días.",
       "error": "No pudimos cargar la actividad reciente.",
       "recuperado": "Recuperado: {{tipo}}",
       "duracion": "duró {{duracion}}",
@@ -1943,12 +1994,15 @@
       "vigenteDesde": "Vigente desde el {{desde}} (actual)"
     },
     "brokerPendienteMotivo": {
-      "modo_manual": "Motivo: el broker se administra a mano (EMQX Serverless).",
-      "api_broker_error": "Motivo: la API del broker rechazó la operación; revise la instancia.",
-      "api_broker_sin_configurar": "Motivo: la API del broker no está configurada en el backend.",
-      "esperando_relevo": "Motivo: el token nuevo debe cargarse primero en el nodo (mqtt_relevo); al confirmar con él, el sistema lo carga en el broker."
+      "modo_manual": "La consola se maneja a mano.",
+      "api_broker_error": "La consola rechazó la operación.",
+      "api_broker_sin_configurar": "La conexión con la consola no está configurada.",
+      "esperando_relevo": "Primero carga la clave nueva en el equipo y escríbela aquí."
     },
-    "tokenRelevo": "Token cargado en el nodo como relevo"
+    "tokenRelevo": "Clave cargada en el equipo",
+    "lecturasEnEsperaAyuda": "La clave cambió por seguridad. Las lecturas esperan a que el equipo use la nueva.",
+    "claveEquipo": "Clave del equipo",
+    "sensorPuerta": "Sensor de puerta (MC-38)"
   },
   "comunes": {
     "ayudaPantalla": "Acerca de {{pagina}}",
@@ -2019,45 +2073,45 @@
   },
   "metricasIA": {
     "titulo": "Cómo se comporta el clasificador",
-    "descripcion": "Revisa ejemplos de cómo el modelo asigna un nivel de riesgo a cada lectura.",
+    "descripcion": "Resultados del modelo con casos de prueba. No muestra temperaturas.",
     "resumenTitulo": "Resultado de la evaluación",
     "f1Ponderado": "F1 ponderado",
-    "definicionF1": "Resume cómo el modelo identifica las situaciones y evita clasificaciones incorrectas, considerando cuántos casos hay de cada tipo.",
+    "definicionF1": "Resume aciertos y errores del modelo en cada tipo de caso.",
     "criterioSuperado": "Alcanza el criterio de evaluación.",
     "criterioNoAlcanzado": "No alcanza el criterio de evaluación.",
-    "avisoDatosNoReportables": "Muestra ilustrativa con datos sintéticos. No representa una evaluación validada ni sirve para afirmar el desempeño real del clasificador.",
+    "avisoDatosNoReportables": "Datos sintéticos de ejemplo: no muestran el desempeño real.",
     "muestraIlustrativa": "Valor ilustrativo, no reportable",
     "estadoNoVerificado": "Evaluación no verificada.",
-    "contextoNoVerificado": "Falta confirmar el origen de los datos y la evidencia del conjunto evaluado. No se compara con el umbral.",
-    "contextoUmbral": "El criterio del prototipo es {{umbral}} o más. Este resultado no indica el estado actual del refrigerador.",
+    "contextoNoVerificado": "No se compara con el criterio.",
+    "contextoUmbral": "Criterio del prototipo: {{umbral}} o más. No indica el estado actual del refrigerador.",
     "exactitudGeneral": "Clasificaciones correctas",
-    "definicionExactitud": "Proporción de casos evaluados que el modelo clasificó correctamente.",
+    "definicionExactitud": "Porcentaje de casos clasificados correctamente.",
     "deteccionCriticas": "Detección de excursiones críticas",
     "definicionDeteccionCritica": "Porcentaje de casos reales de excursión crítica que el modelo identificó.",
     "casosEvaluados": "Casos evaluados",
-    "notaEvaluacion": "Resultados del clasificador en un conjunto de prueba. No son mediciones de temperatura ni actividad diaria de la botica.",
+    "notaEvaluacion": "Casos de prueba: no son mediciones de temperatura de tu botica.",
     "detalleTitulo": "Resultados y método",
     "porClase": "Resultados por tipo de situación",
     "porClaseAyuda": "Compara cómo clasificó cada nivel de riesgo en los casos evaluados.",
     "situacion": "Situación",
-    "definicionesTabla": "Precisión: de los casos que el modelo asignó a una situación, cuántos correspondían. Detección: de los casos reales de esa situación, cuántos identificó. F1 resume ambas medidas. Casos evaluados indica el número usado para cada fila.",
+    "definicionesTabla": "Precisión: de los casos que el modelo asignó a una situación, cuántos acertó. Detección: de los casos reales, cuántos encontró. F1 combina ambas.",
     "precision": "Precisión",
     "deteccion": "Detección",
     "comoSeEvaluo": "Cómo se evaluó",
-    "comoSeEvaluoAyuda": "El promedio se calculó en {{folds}} particiones separadas por escenario.",
+    "comoSeEvaluoAyuda": "Promedio de {{folds}} particiones separadas por escenario.",
     "promedioF1": "Promedio de F1 ponderado",
     "variacionReportada": "Variación entre resultados (desviación estándar informada): ± {{variacion}}.",
     "particiones": "Organización de los datos",
     "agrupadasPorEscenario": "Lecturas agrupadas por escenario",
-    "agrupacionAyuda": "Cada partición reúne lecturas de escenarios distintos para comparar el desempeño.",
+    "agrupacionAyuda": "Cada partición reúne lecturas de escenarios distintos.",
     "resultadosPorParticion": "Resultado de cada partición",
     "particionNumero": "Partición {{numero}}",
     "registrosConjunto": "Casos usados",
     "particionMuestrasValor": "{{entrenamiento}} para preparar el modelo · {{prueba}} para evaluarlo",
     "totalRegistros": "Total en el conjunto de datos: {{total}}",
-    "variablesTitulo": "Variables consideradas por el modelo",
-    "variablesAyuda": "Importancia informada para cada variable; consulta estos datos después de los resultados.",
-    "notaImportancias": "El porcentaje compara la importancia informada para cada variable. No indica por sí solo una causa ni la probabilidad de una situación.",
+    "variablesTitulo": "Datos que usa el modelo",
+    "variablesAyuda": "Peso de cada dato en la clasificación.",
+    "notaImportancias": "El peso no indica una causa ni una probabilidad.",
     "barraImportancia": "{{variable}}: importancia informada {{valor}}",
     "nombreModelo": "Tipo de modelo",
     "version": "Versión del modelo",
@@ -2066,8 +2120,8 @@
     "huellaConjunto": "Huella del conjunto de datos",
     "huellaModelo": "Huella del modelo",
     "noDisponible": "No disponible",
-    "notaReproducibilidad": "Estos datos ayudan a identificar la evaluación. Una semilla o una huella, por sí solas, no garantizan que el entrenamiento pueda repetirse exactamente.",
-    "notaUsoProfesional": "Estas métricas evalúan un clasificador. Para atender una alerta, sigue el procedimiento de tu farmacia; este resultado no sustituye la revisión profesional.",
+    "notaReproducibilidad": "Sirven para identificar la evaluación; no garantizan repetir el entrenamiento.",
+    "notaUsoProfesional": "Ante una alerta, sigue el procedimiento de tu farmacia.",
     "errorCarga": "No pudimos cargar los resultados del modelo. Inténtalo nuevamente.",
     "reintentar": "Volver a intentar",
     "variables": {
@@ -2082,7 +2136,8 @@
       "hora_evento": "Hora del evento",
       "estado_conectividad_online": "Estado de conexión del equipo"
     },
-    "reglaIndependiente": "Random Forest clasifica Normal o Riesgo preventivo. La excursión crítica se confirma por la regla independiente de 2⁠–⁠8 °C; no es una probabilidad del modelo.",
+    "reglaIndependiente": "El modelo solo separa «{{normal}}» y «{{preventivo}}». «{{critico}}» lo decide la regla 2⁠–⁠8 °C.",
+    "queSignifica": "¿Qué significa?",
     "meta": "{{modelo}} · versión {{version}} · entrenado el {{fecha}}",
     "ilustrativo": "Ilustrativo",
     "umbralCriterio": "Criterio del prototipo",
@@ -2096,8 +2151,8 @@
     "porClaseTabla": "Tabla de resultados por tipo de situación",
     "versiones": {
       "titulo": "Versiones del modelo",
-      "descripcion": "Versiones aprobadas del Random Forest con su huella SHA-256 y sus metadatos de reproducibilidad. Solo la versión activa clasifica en producción.",
-      "soloLectura": "Solo lectura. Registrar, activar y desactivar versiones corresponde al administrador.",
+      "descripcion": "Solo la versión activa clasifica las lecturas.",
+      "soloLectura": "Solo lectura: las gestiona el administrador.",
       "registrar": "Registrar versión",
       "lista": "Versiones registradas del modelo",
       "vacio": "No hay versiones registradas. Ninguna versión aprobada clasifica en producción.",
@@ -2230,8 +2285,8 @@
       "continuaMonitoreo": "La ingesta de lecturas, la regla de 2⁠–⁠8 °C, las alertas críticas y el historial siguen operando.",
       "disponible": {
         "titulo": "Modelo disponible.",
-        "detalle": "El artefacto se cargó y superó la verificación de integridad.",
-        "detalleVersion": "La versión {{version}} se cargó y superó la verificación de integridad."
+        "detalle": "Cargado y verificado.",
+        "detalleVersion": "Versión {{version}} cargada y verificada."
       },
       "no_entrenado": {
         "titulo": "Modelo no entrenado.",
@@ -2260,8 +2315,8 @@
       "enSombra": "Modo sombra",
       "fueraDeOperacion": "Fuera de operación",
       "demostracion": "Demostración",
-      "detalleOperativa": "Modelo preventivo {{version}}: es la versión activa y aprobada del registro. El riesgo efectivo puede mostrarse como Riesgo preventivo y abrir alertas preventivas.",
-      "detalleSombra": "Registra predicciones como evidencia, pero no decide el riesgo ni abre alertas preventivas.",
+      "detalleOperativa": "Versión {{version}} activa y aprobada. Puede abrir alertas preventivas.",
+      "detalleSombra": "Solo registra predicciones; no decide el riesgo ni abre alertas preventivas.",
       "porQue": "¿Por qué?",
       "reglaDecide": "Hoy el estado lo define el rango 2⁠–⁠8 °C.",
       "versionRegistro": "Versión activa del registro: {{version}}",
@@ -2282,27 +2337,27 @@
     }
   },
   "sesion": {
-    "porExpirar": "Tu sesión expirará en {{restante}}. Guarda lo que estés haciendo."
+    "porExpirar": "Tu sesión se cerrará en {{restante}}."
   },
   "guia": {
     "farmacia": {
       "pasos": {
         "monitoreo": {
           "titulo": "Revisa el equipo",
-          "descripcion": "Comprueba su temperatura y la hora de la última lectura en Monitoreo."
+          "descripcion": "Mira su temperatura y la hora de la última lectura."
         },
         "alerta": {
           "titulo": "Atiende una alerta",
-          "descripcion": "En Alertas pendientes, selecciona Atender junto al equipo."
+          "descripcion": "En Alertas pendientes, pulsa Atender."
         },
         "historial": {
           "titulo": "Consulta las lecturas anteriores",
-          "descripcion": "En Consultas, elige Historial y filtra por equipo y fecha."
+          "descripcion": "En Consultas, abre Historial y filtra por equipo."
         }
       },
       "alertas": {
-        "revisar": "Selecciona Atender en la bandeja de Monitoreo para ver la temperatura y cuándo ocurrió la alerta.",
-        "registrar": "Puedes reconocer la alerta antes de actuar. Al terminar, registra la decisión, lo que hiciste y la justificación."
+        "revisar": "Pulsa Atender para ver la temperatura y la hora.",
+        "registrar": "Reconoce la alerta y anota qué hiciste y por qué."
       }
     },
     "eyebrow": "Ayuda de ColdCare",
@@ -2323,15 +2378,15 @@
     "pasos": {
       "monitoreo": {
         "titulo": "Revisa Monitoreo",
-        "descripcion": "Consulta la lectura más reciente y el estado del equipo."
+        "descripcion": "Mira la última lectura y el estado del equipo."
       },
       "alerta": {
         "titulo": "Si aparece un aviso",
-        "descripcion": "Abre Alertas para revisar el nivel indicado y cuándo ocurrió."
+        "descripcion": "Abre Alertas y revisa el nivel y la hora."
       },
       "historial": {
         "titulo": "Consulta qué ocurrió",
-        "descripcion": "Usa Historial para revisar lecturas de otro momento o fecha."
+        "descripcion": "Usa Historial para ver lecturas de otro día."
       }
     },
     "estadosTitulo": "Lee la temperatura y su estado",
@@ -2339,92 +2394,92 @@
     "estados": {
       "normal": {
         "titulo": "Dentro del rango",
-        "descripcion": "La lectura está dentro del rango que muestra el equipo."
+        "descripcion": "La lectura está dentro del rango."
       },
       "preventivo": {
         "titulo": "Riesgo preventivo",
-        "descripcion": "La lectura se acerca a uno de los límites; revisa antes de que salga del rango.",
-        "fueraDeOperacion": "Fuera de operación en este sistema: no hay un modelo preventivo aprobado y activo. El estado se decide con la regla de 2⁠–⁠8 °C y no se generan alertas preventivas.",
-        "condicional": "Solo aparece cuando el sistema tiene activo un modelo preventivo aprobado; si no, el estado se decide con la regla de 2⁠–⁠8 °C.",
+        "descripcion": "La lectura se acerca a uno de los límites.",
+        "fueraDeOperacion": "Fuera de operación en este sistema; no se generan alertas preventivas.",
+        "condicional": "Solo aparece cuando el sistema tiene activo un modelo preventivo aprobado.",
         "insignia": "Fuera de operación"
       },
       "critico": {
         "titulo": "Excursión crítica",
-        "descripcion": "La lectura salió del rango permitido. Revisa el refrigerador y sigue el procedimiento de tu farmacia."
+        "descripcion": "La lectura salió del rango permitido. Revisa el refrigerador."
       },
       "sinDatos": {
         "titulo": "Sin datos",
-        "descripcion": "El equipo no envió lecturas a tiempo. No es una excursión: revisa su conexión."
+        "descripcion": "El equipo no envió lecturas. No es una excursión: revisa la conexión."
       }
     },
     "rangoNota": "Consulta en Monitoreo el rango permitido para el equipo y compara la lectura con su fecha y hora.",
     "alertaEyebrow": "Ante un aviso",
-    "alertaTitulo": "Revisa la situación y deja constancia",
+    "alertaTitulo": "Qué hacer ante una alerta",
     "alertaDescripcion": "La alerta muestra el nivel de riesgo y la lectura relacionada. El registro de una acción deja constancia de la respuesta.",
     "alertaPasos": {
       "revisar": {
         "titulo": "Revisa la lectura",
-        "descripcion": "Abre la alerta y comprueba temperatura, fecha y hora."
+        "descripcion": "Abre la alerta: temperatura, fecha y hora."
       },
       "actuar": {
         "titulo": "Revisa el refrigerador",
-        "descripcion": "Sigue el procedimiento de conservación de tu farmacia."
+        "descripcion": "Sigue el procedimiento de tu farmacia."
       },
       "registrar": {
         "titulo": "Registra la respuesta",
-        "descripcion": "Si tu rol lo permite, marca la alerta como reconocida y anota la acción realizada."
+        "descripcion": "Reconoce la alerta y anota la acción."
       }
     },
-    "alertaPermisos": "El personal farmacéutico reconoce la alerta y registra la acción correctiva; el personal técnico consulta la alerta y su cronología. Auditoría es de solo lectura.",
-    "ejemploTitulo": "Ejemplo ilustrativo · rango de 2⁠–⁠8 °C",
-    "ejemplo": "4,3 °C está dentro del rango. Una lectura de 8,4 °C está fuera: revisa la alerta, aplica el procedimiento de tu farmacia y registra la respuesta.",
+    "alertaPermisos": "Registra el químico farmacéutico. Técnico y auditor solo consultan.",
+    "ejemploTitulo": "Ejemplo ilustrativo · rango 2⁠–⁠8 °C",
+    "ejemplo": "8,4 °C está fuera del rango: revisa, actúa y registra.",
     "pantallasTitulo": "Encuentra una pantalla",
-    "pantallasDescripcion": "Los enlaces disponibles se adaptan a tu rol.",
+    "pantallasDescripcion": "Solo ves las pantallas de tu rol.",
     "grupos": {
-      "vigilar": "Revisar condiciones",
-      "consultar": "Consultar registros y resultados",
-      "administrar": "Administrar equipos y personas"
+      "vigilar": "Vigilar",
+      "consultar": "Consultar",
+      "administrar": "Administrar"
     },
     "pantallas": {
       "monitoreo": {
         "titulo": "Monitoreo",
-        "descripcion": "Consulta la temperatura más reciente, el estado del equipo y las lecturas recientes."
+        "descripcion": "Temperatura actual y estado del equipo."
       },
       "alertas": {
         "titulo": "Alertas",
-        "descripcion": "Revisa avisos, su nivel de riesgo y el momento en que ocurrieron."
+        "descripcion": "Avisos, su nivel y cuándo ocurrieron."
       },
       "historial": {
         "titulo": "Historial",
-        "descripcion": "Busca lecturas por equipo, nivel de riesgo y periodo."
+        "descripcion": "Lecturas por equipo y fecha."
       },
       "integridad": {
         "titulo": "Integridad de registros",
-        "descripcion": "Revisa si hay diferencias en registros relacionados; no sustituye documentos oficiales."
+        "descripcion": "Comprueba que los registros no cambiaron."
       },
       "reportes": {
         "titulo": "Reportes de monitoreo",
-        "descripcion": "Consulta o descarga un resumen de lecturas, alertas y acciones del periodo."
+        "descripcion": "Resumen del periodo para ver o descargar."
       },
       "metricas": {
         "titulo": "Cómo se comporta el clasificador",
-        "descripcion": "Consulta la evaluación del modelo; no muestra las temperaturas actuales."
+        "descripcion": "Evaluación del modelo. No muestra temperaturas."
       },
       "auditoria": {
         "titulo": "Bitácora de auditoría",
-        "descripcion": "Consulta qué acciones quedaron registradas y quién las realizó."
+        "descripcion": "Quién hizo qué y cuándo."
       },
       "usuarios": {
         "titulo": "Usuarios y roles",
-        "descripcion": "Administra el acceso del personal y los permisos de cada rol."
+        "descripcion": "Acceso y rol de cada persona."
       },
       "dispositivos": {
         "titulo": "Equipos de medición",
-        "descripcion": "Consulta conexión, ubicación y fechas de calibración de los equipos."
+        "descripcion": "Conexión, ubicación y calibración."
       },
       "estadoServicio": {
         "titulo": "Estado del servicio",
-        "descripcion": "Comprueba la base de datos, MQTT, el arranque, el proxy, los respaldos y el modelo de IA."
+        "descripcion": "Base de datos, mensajería, respaldos y modelo."
       }
     },
     "conceptosTitulo": "Palabras útiles",
@@ -2432,38 +2487,38 @@
     "conceptos": {
       "rango": {
         "titulo": "Rango permitido",
-        "descripcion": "Límites de temperatura configurados para revisar la conservación en un equipo."
+        "descripcion": "Límites de temperatura; referencia 2⁠–⁠8 °C."
       },
       "preventivo": {
-        "titulo": "Riesgo preventivo",
-        "descripcion": "Aviso de que la lectura se acerca a un límite, aunque todavía esté dentro del rango."
+        "titulo": "A punto de salir del rango",
+        "descripcion": "Riesgo preventivo: la lectura se acerca a un límite."
       },
       "excursion": {
-        "titulo": "Excursión crítica",
-        "descripcion": "Periodo en que la temperatura estuvo fuera del rango permitido."
+        "titulo": "Fuera de rango",
+        "descripcion": "Excursión crítica: la temperatura salió del rango."
       },
       "integridad": {
         "titulo": "Integridad de registros",
-        "descripcion": "Revisión que puede señalar diferencias posteriores en lecturas y acciones relacionadas."
+        "descripcion": "Señala registros modificados."
       },
       "bpa": {
         "titulo": "BPA",
-        "descripcion": "Buenas Prácticas de Almacenamiento. La lista de ColdCare apoya controles internos, pero no certifica su cumplimiento."
+        "descripcion": "Buenas Prácticas de Almacenamiento. ColdCare no certifica su cumplimiento."
       }
     },
     "preguntasTitulo": "Dudas frecuentes",
     "preguntas": {
       "alerta": {
         "titulo": "¿Una alerta confirma que un medicamento se dañó?",
-        "respuesta": "No. ColdCare muestra lecturas y estados del refrigerador; no determina por sí solo la condición de un medicamento. Sigue el procedimiento de tu farmacia."
+        "respuesta": "No. Muestra la temperatura del refrigerador, no el estado del medicamento."
       },
       "integridad": {
         "titulo": "¿La revisión de integridad reemplaza documentos oficiales?",
-        "respuesta": "No. Puede ayudar a detectar diferencias en los registros, pero no reemplaza la revisión profesional ni los documentos oficiales."
+        "respuesta": "No. Ayuda a detectar cambios, pero no reemplaza documentos oficiales."
       },
       "metricas": {
         "titulo": "¿Las métricas muestran la temperatura actual?",
-        "respuesta": "No. Resumen cómo se evaluó el clasificador con casos de prueba; no muestran la temperatura ni las alertas actuales."
+        "respuesta": "No. Resumen una evaluación con casos de prueba."
       }
     },
     "nota": "Las pantallas disponibles dependen de tu rol. Las acciones de escritura también respetan los permisos del sistema.",
@@ -2494,7 +2549,7 @@
     "pasoDe": "Paso {{actual}} de {{total}} · {{nombre}}",
     "activacion": {
       "titulo": "Activa tu cuenta",
-      "subtitulo": "Escribe tu correo y te enviaremos un código de activación.",
+      "subtitulo": "Te enviaremos un código para activarla.",
       "tituloCodigo": "Activa tu cuenta",
       "subtituloCodigo": "Escribe el código del correo de bienvenida enviado a <email>{{email}}</email> y crea tu contraseña. Vale 48 horas.",
       "subtituloCodigoNuevo": "Si <email>{{email}}</email> corresponde a una cuenta, te llegará un código para activarla. Vale 10 minutos.",
@@ -2513,7 +2568,7 @@
     "irLogin": "Ir a iniciar sesión",
     "recuperacion": {
       "titulo": "Recuperar contraseña",
-      "subtitulo": "Te enviaremos un código de 6 dígitos para que crees una contraseña nueva.",
+      "subtitulo": "Te enviaremos un código de 6 dígitos.",
       "tituloCodigo": "Crea tu nueva contraseña",
       "subtituloCodigo": "Si <email>{{email}}</email> tiene una cuenta activa, recibirás un código válido por 10 minutos.",
       "boton": "Guardar contraseña",
@@ -2524,19 +2579,19 @@
   },
   "restablecerContrasena": {
     "titulo": "Restablecer contraseña",
-    "subtitulo": "Define una nueva contraseña segura para acceder al monitoreo térmico.",
+    "subtitulo": "Elige una contraseña nueva.",
     "passwordNueva": "Nueva contraseña",
     "passwordConfirmacion": "Confirmar contraseña",
     "requisitos": "Mínimo 10 caracteres, con letras y números.",
     "boton": "Actualizar contraseña",
     "actualizando": "Actualizando contraseña…",
     "exitoTitulo": "Contraseña actualizada",
-    "exitoMensaje": "Tu contraseña ha sido actualizada exitosamente. Puedes ingresar de inmediato con tus nuevas credenciales.",
+    "exitoMensaje": "Ya puedes ingresar con tu nueva contraseña.",
     "irLogin": "Iniciar sesión",
     "errorCoincidencia": "Las contraseñas no coinciden.",
     "tokenInvalido": "El enlace de recuperación no es válido o ha expirado.",
     "solicitarNuevo": "Solicitar nuevo enlace",
-    "tokenInvalidoDetalle": "El enlace caducó o ya se usó. Solicita uno nuevo para continuar.",
+    "tokenInvalidoDetalle": "Pide uno nuevo para continuar.",
     "politica": {
       "corta": "La contraseña debe tener al menos 10 caracteres.",
       "sin_letras_y_digitos": "La contraseña debe combinar letras y números.",
@@ -2553,7 +2608,7 @@
     "titulo": "Cambiar contraseña",
     "subtitulo": "Elige una contraseña que solo tú conozcas.",
     "actual": "Contraseña actual",
-    "temporal": "Tu contraseña es temporal: la asignó un administrador. Cámbiala para continuar.",
+    "temporal": "Tu contraseña es temporal. Cámbiala para continuar.",
     "boton": "Guardar contraseña",
     "errorActualVacia": "Ingresa tu contraseña actual.",
     "errorActual": "La contraseña actual no es correcta.",
@@ -2564,11 +2619,11 @@
   "avisosTiempoReal": {
     "region": "Avisos en tiempo real",
     "cerrar": "Cerrar aviso",
-    "alerta": "Nueva alerta térmica en {{device}}.",
+    "alerta": "Nueva alerta en {{device}}.",
     "recuperacion": "{{device}} volvió al rango seguro.",
-    "desconexion": "{{device}} se desconectó del broker.",
-    "buffer_80": "El buffer local de {{device}} supera el 80 %.",
-    "buffer_saturado": "El buffer local de {{device}} se saturó: puede haber lecturas perdidas.",
+    "desconexion": "{{device}} perdió la conexión.",
+    "buffer_80": "{{device}} acumula muchas lecturas sin enviar.",
+    "buffer_saturado": "{{device}} no pudo guardar todas las lecturas: pueden faltar datos.",
     "registros_en_cuarentena": "{{device}} apartó registros en cuarentena (contenido en conflicto).",
     "wifi_reconexion_prolongada": "{{device}} se reconectó a la red tras un periodo prolongado sin conexión.",
     "conmutacion_respaldo": "{{device}} funciona con la alimentación de respaldo.",
@@ -2583,14 +2638,14 @@
     "ota_rechazada": "{{device}} rechazó la orden de actualización.",
     "ota_fallida": "{{device}} no pudo instalar la actualización {{version}}.",
     "ota_revertida": "{{device}} volvió a la versión {{version}}: la actualización no superó el arranque.",
-    "excursion_no_verificada": "Excursión crítica de origen no verificado en {{device}}: {{temperatura}} °C. Compruebe el refrigerador con el termómetro de respaldo.",
+    "excursion_no_verificada": "Fuera de rango sin verificar en {{device}}: {{temperatura}} °C. Comprueba con el termómetro de respaldo.",
     "monitoreo_suspendido": "Monitoreo de {{device}} suspendido: rotación de credencial por compromiso.",
-    "sensor_fault": "El sensor de temperatura de {{device}} falla: no se conoce la temperatura interior.",
+    "sensor_fault": "Falla el sensor de temperatura de {{device}}.",
     "colision_clave": "{{device}} envió una lectura con una identidad ya usada y valores distintos.",
     "posesion_verificada": "{{device}} probó la credencial nueva: se reanuda el registro.",
     "posesion_firma_invalida": "{{device}} sigue con el token anterior: el broker aún lo acepta. Cambie la contraseña en la consola y use «Reenviar desafío».",
     "titulo": {
-      "critico": "Alerta crítica",
+      "critico": "Atención",
       "aviso": "Aviso",
       "ok": "Confirmado"
     },
@@ -2636,8 +2691,8 @@
     "equipos": "Equipos",
     "estado": {
       "normal": "Normal",
-      "riesgo_preventivo": "Preventivo",
-      "excursion_critica": "Crítico",
+      "riesgo_preventivo": "A punto de salir del rango",
+      "excursion_critica": "Fuera de rango",
       "sin_clasificacion_ia": "Sin clasificación IA",
       "falla_sensor": "Falla de sensor",
       "sin_datos": "Sin datos",
@@ -2706,7 +2761,7 @@
     "volver": "Volver a ColdCare",
     "etiqueta": "Código de verificación",
     "titulo": "Tu código de ColdCare",
-    "subtitulo": "Cópialo y pégalo en la pantalla de ColdCare que te lo pidió.",
+    "subtitulo": "Cópialo para entrar.",
     "codigoLector": "Código: {{digitos}}",
     "copiar": "Copiar código",
     "copiado": "Código copiado",
@@ -2715,13 +2770,13 @@
     "seguridad": "No compartas este código con nadie.",
     "invalido": {
       "titulo": "Este enlace no trae un código válido",
-      "mensaje": "Ábrelo de nuevo desde el correo de ColdCare o escribe el código que aparece en el mensaje.",
+      "mensaje": "Ábrelo otra vez desde el correo o escribe el código a mano.",
       "irLogin": "Volver a ColdCare"
     }
   },
   "configuracionEquipos": {
     "titulo": "Historial de configuración",
-    "descripcion": "Cambios del hardware con su autor y su vigencia. Solo lectura.",
+    "descripcion": "Quién cambió qué y cuándo. Solo lectura.",
     "chipCategoria": "Categoría: {{valor}}",
     "chipPeriodo": "Periodo: {{valor}}",
     "filtro": {
@@ -2744,7 +2799,7 @@
     "resultados_other": "{{count}} cambios",
     "noEncontrado": "No encontramos el equipo «{{equipo}}».",
     "sinEquipos": "Aún no hay equipos con historial",
-    "sinEquiposDetalle": "Cuando se registre un equipo, sus cambios de configuración aparecerán aquí.",
+    "sinEquiposDetalle": "Aquí verás los cambios de cada equipo.",
     "vacioFiltros": "Sin cambios para estos filtros.",
     "resumen": {
       "etiqueta": "Resumen del historial",
@@ -2755,11 +2810,11 @@
     "rail": {
       "etiqueta": "Alcance del historial",
       "soloLectura": "Solo lectura",
-      "soloLecturaDetalle": "Este historial no se puede editar ni borrar: cada cambio de configuración agrega una entrada nueva con el valor anterior, el nuevo, quién lo hizo y cuándo.",
+      "soloLecturaDetalle": "No se puede editar ni borrar: cada cambio agrega una entrada nueva.",
       "telemetria": "Telemetría intacta",
-      "telemetriaDetalle": "Un cambio de configuración no recalcula ni reescribe las lecturas ya registradas ni sus sellos de integridad.",
+      "telemetriaDetalle": "Un cambio no recalcula ni reescribe las lecturas ya registradas.",
       "rango": "Rango 2⁠–⁠8 °C fijo",
-      "rangoDetalle": "El rango térmico objetivo de 2 a 8 °C es un parámetro de la investigación: no forma parte de la configuración editable del hardware."
+      "rangoDetalle": "El rango 2⁠–⁠8 °C es fijo: no forma parte de la configuración editable."
     },
     "cambiosRegistrados": "Cambios registrados"
   },
@@ -2780,13 +2835,13 @@
     },
     "vacio": {
       "titulo": "Sin estado del servicio",
-      "detalle": "El servidor respondió sin datos de estado. Vuelve a consultar en unos segundos."
+      "detalle": "El servidor respondió sin datos. Vuelve a consultar en unos segundos."
     },
     "general": {
       "etiqueta": "Estado general",
       "ok": "Operativo",
       "degradado": "Degradado",
-      "guiaOk": "El almacenamiento de datos y el servicio de conexión de los equipos responden.",
+      "guiaOk": "Base de datos y conexión de equipos funcionan.",
       "guiaDegradado": "Degradado por: {{motivos}}.",
       "guiaDegradadoSinMotivo": "El servidor informa un estado degradado.",
       "motivos": {
@@ -2805,14 +2860,13 @@
       "alDia": "Al día",
       "pendientes": "Pendientes",
       "migracionesPendientes": "Migraciones pendientes",
-      "pendientesAyuda": "La base no está en la última migración del código desplegado: el pre-deploy «alembic upgrade head» no se aplicó.",
-      "sinDatoAyuda": "El servidor no informó la revisión aplicada o la del código desplegado.",
+      "pendientesAyuda": "La base no está al día: el pre-deploy «alembic upgrade head» no se aplicó.",
+      "sinDatoAyuda": "El servidor no informó la revisión aplicada ni la del código.",
       "revisionAplicada": "Revisión aplicada",
       "revisionCodigo": "Última del código desplegado"
     },
     "mqtt": {
       "titulo": "MQTT",
-      "descripcion": "Ingesta de telemetría de los equipos.",
       "conectado": "Conectado",
       "desconectado": "Desconectado",
       "deshabilitado": "Deshabilitado",
@@ -2828,11 +2882,10 @@
         "sin_configurar": "Sin configurar",
         "error": "Con error"
       },
-      "brokerApiErrorAyuda": "La verificación de la API del broker al arrancar falló: degrada el estado del servicio."
+      "brokerApiErrorAyuda": "La verificación de la API del broker al arrancar falló. Degrada el servicio."
     },
     "arranque": {
       "titulo": "Arranque",
-      "descripcion": "Comando con el que arrancó el proceso del servidor.",
       "lanzador": "Lanzador",
       "sinLanzador": "Sin registrar",
       "workers": "Procesos (workers)",
@@ -2842,29 +2895,27 @@
       "variosConsumidores": "Varios consumidores",
       "ok": "Arrancó con {{lanzador}} y 1 worker: un solo consumidor MQTT.",
       "ayudaSinBloque": "El servidor no informa con qué comando arrancó.",
-      "ayudaSinLanzador": "El proceso no arrancó con {{lanzador}}: el comando de arranque configurado en la plataforma puede ser otro.",
+      "ayudaSinLanzador": "El proceso no arrancó con {{lanzador}}. Revisa el comando de arranque.",
       "ayudaOtroLanzador": "El proceso arrancó con «{{actual}}», no con {{lanzador}}.",
       "ayudaWorkers": "Con {{n}} workers habría {{n}} consumidores MQTT procesando la misma telemetría.",
       "ayudaSinWorkers": "El servidor no informó cuántos procesos (workers) tiene."
     },
     "proxy": {
       "titulo": "Proxy",
-      "descripcion": "Lo que el servidor ve detrás del proxy de la plataforma.",
       "correcto": "Correcto",
       "revisar": "Revisar",
       "esquema": "Esquema recibido",
       "xff": "Recibe X-Forwarded-For",
       "ipPublica": "IP de cliente pública",
       "noDeterminable": "No determinable",
-      "privacidad": "La IP del cliente no se muestra: es la dirección pública de quien consulta.",
-      "ayudaHttp": "El servidor recibe las peticiones como http: el proxy no reenvía X-Forwarded-Proto o no está entre los proxies de confianza (FORWARDED_ALLOW_IPS).",
-      "ayudaSinXff": "La petición no trae X-Forwarded-For: el servidor no puede saber la IP real del cliente.",
-      "ayudaIpPrivada": "El servidor ve una IP interna, probablemente la del proxy y no la del navegador.",
+      "privacidad": "La IP del cliente no se muestra por privacidad.",
+      "ayudaHttp": "El servidor recibe http: el proxy no envía X-Forwarded-Proto o no es de confianza (FORWARDED_ALLOW_IPS).",
+      "ayudaSinXff": "Sin X-Forwarded-For: no se conoce la IP real del cliente.",
+      "ayudaIpPrivada": "Se ve una IP interna, probablemente la del proxy.",
       "proxiesConfianza": "Proxies de confianza (FORWARDED_ALLOW_IPS)"
     },
     "notificaciones": {
       "titulo": "Notificaciones por correo",
-      "descripcion": "Cola y envío de los avisos por correo.",
       "worker": "Proceso de envío",
       "activo": "Activo",
       "detenido": "Detenido",
@@ -2872,7 +2923,6 @@
     },
     "vigilancia": {
       "titulo": "Vigilancia de equipos sin datos",
-      "descripcion": "Detecta equipos que dejaron de enviar lecturas.",
       "estado": "Vigilante",
       "activa": "Activa",
       "detenida": "Detenida",
@@ -2881,7 +2931,6 @@
     },
     "respaldos": {
       "titulo": "Respaldos",
-      "descripcion": "Resultado del respaldo programado de la base de datos.",
       "estado": "Estado",
       "estados": {
         "al_dia": "Al día",
@@ -2891,18 +2940,18 @@
         "sin_pasada": "Sin revisar",
         "sin_respaldos": "Sin respaldos"
       },
-      "sinVigilancia": "El servidor no está revisando el resultado del respaldo programado.",
+      "sinVigilancia": "El servidor no revisa el respaldo programado.",
       "ultimoCompletado": "Último respaldo completado",
       "ninguno": "Ninguno registrado",
       "ultimaPasada": "Última revisión del vigilante",
       "alerta": {
         "fallido": "El último respaldo programado falló.",
-        "vencido": "El respaldo programado está vencido: no hay un respaldo completado dentro del plazo.",
+        "vencido": "El respaldo programado está vencido.",
         "accion": "Revisa el servicio programado de respaldo (cron).",
         "ultimo": "Último respaldo completado: {{fecha}}"
       },
-      "sinPasada": "El vigilante aún no completa ninguna revisión (recién arrancó o su primera pasada falló). Si sigue así, revisa el registro del servidor.",
-      "sinRespaldos": "No hay ningún respaldo completado y el servidor no tiene un plazo máximo configurado (RESPALDO_MAX_ANTIGUEDAD_HORAS en 0): no avisará si el respaldo programado nunca corre."
+      "sinPasada": "El vigilante aún no completa ninguna revisión. Si sigue así, revisa el registro del servidor.",
+      "sinRespaldos": "No hay respaldos y no hay plazo máximo (RESPALDO_MAX_ANTIGUEDAD_HORAS = 0): no habrá aviso si nunca corre."
     },
     "modeloIA": {
       "titulo": "Modelo de IA",
@@ -2935,7 +2984,7 @@
         "activo": "activo",
         "desactivado": "desactivado"
       },
-      "rechazadoAyuda": "Un artefacto rechazado degrada el estado del servicio; las lecturas siguen clasificándose con la regla de 2⁠–⁠8 °C."
+      "rechazadoAyuda": "Un artefacto rechazado degrada el servicio. Las lecturas se clasifican con la regla 2⁠–⁠8 °C."
     },
     "tira": {
       "consumidorUnico": "Consumidor único",

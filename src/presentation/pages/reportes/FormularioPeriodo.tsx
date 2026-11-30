@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileText } from 'lucide-react'
 
 import { fechaCorta } from '@/lib/formato'
 import { cn } from '@/lib/utils'
@@ -113,7 +112,6 @@ export function FormularioPeriodo(
               className="col-span-2 w-full max-sm:h-11 md:col-span-1 md:w-auto"
               disabled={generando || rangoInvalido}
             >
-              <FileText />
               <span key={generando ? 'on' : 'off'} className="animate-(--animate-swap)">
                 {generando ? t('reportes.generando') : t('reportes.generar')}
               </span>

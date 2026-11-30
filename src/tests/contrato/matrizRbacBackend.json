@@ -1,0 +1,528 @@
+{
+  "_origen": "Copia de MATRIZ_ESPERADA en Backend/tests/integration/test_hu41_rbac_matriz.py (rama fix/cumplimiento-2026-11-29, commit 65babed). Roles EXPLÍCITOS: el administrador tiene acceso implícito a todo (rbac.verificar_permiso). 'PUBLICO' y 'AUTENTICADO' como en el backend. Si el backend cambia la matriz, regenerar esta copia.",
+  "matriz": [
+    {
+      "metodo": "GET",
+      "ruta": "/api/alertas",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/alertas/{alerta_id}/revisar",
+      "roles": [
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/alertas/{alerta_id}/acciones-correctivas",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/alertas/{alerta_id}/acciones-correctivas",
+      "roles": [
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/alertas/acciones-correctivas/{accion_id}/rectificar",
+      "roles": [
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/auditoria",
+      "roles": [
+        "administrador",
+        "auditor"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/auditoria/exportar",
+      "roles": [
+        "administrador",
+        "auditor"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/login",
+      "roles": "PUBLICO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/login/verificar",
+      "roles": "PUBLICO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/login/reenviar",
+      "roles": "PUBLICO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/google",
+      "roles": "PUBLICO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/sse-ticket",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/privacidad/aceptar",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/privacidad/rechazar",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/logout",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/cambiar-password",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/recuperar-password",
+      "roles": "PUBLICO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/auth/restablecer-password",
+      "roles": "PUBLICO"
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/checklist-bpa",
+      "roles": [
+        "administrador",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/checklist-bpa",
+      "roles": [
+        "administrador",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/checklist-bpa/historial",
+      "roles": [
+        "administrador",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/dispositivos",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/dispositivos",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/dispositivos/estado-operativo",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/dispositivos/incidentes",
+      "roles": [
+        "administrador",
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/dispositivos/calibracion/estado",
+      "roles": [
+        "administrador",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/dispositivos/{device_id}/calibracion",
+      "roles": [
+        "administrador",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/dispositivos/{device_id}/baja",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/dispositivos/{device_id}/credenciales/rotar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/dispositivos/{device_id}/credenciales/revocar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/dispositivos/{device_id}/instalacion",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/dispositivos/{device_id}/responsable",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/dispositivos/{device_id}/broker/confirmar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/dispositivos/{device_id}/credenciales/reenviar-desafio",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/dispositivos/{device_id}/intervalo",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/dispositivos/{device_id}/sensores",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/dispositivos/{device_id}/historial-configuracion",
+      "roles": [
+        "administrador",
+        "auditor"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/firmware/releases",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/firmware/releases",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/firmware/despliegues",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/firmware/despliegues/{despliegue_id}/ejecutar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/ia/modelo",
+      "roles": [
+        "auditor",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/ia/clasificar",
+      "roles": [
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/ia/modelo/versiones",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/ia/modelo/versiones",
+      "roles": [
+        "administrador",
+        "auditor"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/ia/modelo/versiones/{version}/activar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/ia/modelo/versiones/{version}/desactivar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/ia/inferencia/{lectura_id}",
+      "roles": [
+        "auditor",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/ia/inferencia/{lectura_id}",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/api/ia/inferencia/{lectura_id}",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/ia/inferencia/{lectura_id}",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "DELETE",
+      "ruta": "/api/ia/inferencia/{lectura_id}",
+      "roles": "AUTENTICADO"
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/ia/preventivo",
+      "roles": [
+        "administrador",
+        "auditor",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/ia/preventivo/predicciones",
+      "roles": [
+        "auditor",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/lecturas",
+      "roles": [
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/lecturas",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/lecturas/{lectura_id}",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/lecturas/serie",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/reportes/bpa",
+      "roles": [
+        "auditor",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/reportes/bpa/pdf",
+      "roles": [
+        "administrador",
+        "auditor",
+        "farmaceutico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/sse/lecturas",
+      "roles": "PUBLICO"
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/trazabilidad",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/trazabilidad/verificar",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/trazabilidad/verificar-dispositivo",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/trazabilidad/estado",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/trazabilidad/cadenas",
+      "roles": [
+        "auditor",
+        "farmaceutico",
+        "tecnico"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/trazabilidad/corrupcion/{registro_id}/aislar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/usuarios",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/api/usuarios",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/usuarios/{usuario_id}/desactivar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/api/usuarios/{usuario_id}/rol",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/usuarios/{usuario_id}/reactivar",
+      "roles": [
+        "administrador"
+      ]
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/api/usuarios/{usuario_id}/restablecer-password",
+      "roles": [
+        "administrador"
+      ]
+    }
+  ]
+}

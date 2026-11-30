@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { estadoCredencial, MOTIVOS_BAJA, revocacionCompletaEnBroker, type Dispositivo, type MotivoBaja } from '@/domain/entities/Dispositivo'
+import {
+  bajaCompletaEnBroker,
+  estadoCredencial,
+  MOTIVOS_BAJA,
+  revocacionCompletaEnBroker,
+  type Dispositivo,
+  type MotivoBaja,
+} from '@/domain/entities/Dispositivo'
 import { fechaCorta, fechaHora } from '@/lib/formato'
 import { Button } from '../../../components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../../components/ui/dialog'
@@ -36,7 +43,7 @@ export function ZonaRiesgo({ dispositivo, alRevocar }: { dispositivo: Dispositiv
                 ? t('dispositivos.seguridadTab.yaRevocada', {
                     fecha: dispositivo.mqtt_credencial_actualizada_en ? fechaHora(dispositivo.mqtt_credencial_actualizada_en) : '—',
                   })
-                : t('dispositivos.revocarCredencialDescripcion', { id: dispositivo.id })}
+                : t('dispositivos.seguridadTab.revocarFilaDetalle')}
             </p>
           </div>
           {!revocada && (
@@ -177,10 +184,13 @@ function DialogoBaja({ abierto, dispositivo, alCerrar }: { abierto: boolean; dis
   const [form, setForm] = useState(FORM_BAJA_INICIAL)
   const [enviando, setEnviando] = useState(false)
   const [mensaje, setMensaje] = useState<Mensaje>(null)
+  // HU-44 esc. 3: la baja quedó hecha, pero el broker no retiró la credencial o no expulsó la sesión.
+  const [avisoBroker, setAvisoBroker] = useState<string | null>(null)
 
   const cerrar = () => {
     setForm(FORM_BAJA_INICIAL)
     setMensaje(null)
+    setAvisoBroker(null)
     alCerrar()
   }
 
@@ -188,11 +198,17 @@ function DialogoBaja({ abierto, dispositivo, alCerrar }: { abierto: boolean; dis
     evento.preventDefault()
     setEnviando(true)
     setMensaje(null)
+    setAvisoBroker(null)
     const resultado = await darDeBaja(dispositivo.id, form.motivo, form.descripcion, form.reemplazo)
     setEnviando(false)
-    if (resultado === 'ok') {
-      setMensaje({ tipo: 'ok', texto: t('dispositivos.bajaExitosa') })
-      window.setTimeout(cerrar, 1000)
+    if (typeof resultado === 'object') {
+      if (bajaCompletaEnBroker(resultado.broker)) {
+        setMensaje({ tipo: 'ok', texto: t('dispositivos.bajaExitosa') })
+        window.setTimeout(cerrar, 1000)
+      } else {
+        // Sin cierre automático: el pendiente debe leerse y atenderse.
+        setAvisoBroker(resultado.broker?.mensaje_broker || t('dispositivos.credencialRevocadaBrokerSinDetalle', { id: dispositivo.id }))
+      }
     } else {
       setMensaje({ tipo: 'error', texto: t('comunes.error') })
     }
@@ -227,9 +243,15 @@ function DialogoBaja({ abierto, dispositivo, alCerrar }: { abierto: boolean; dis
             />
           </div>
           <MensajeFormulario mensaje={mensaje} />
+          {avisoBroker && (
+            <div role="alert" className="rounded-(--radius-field) bg-warning-100 px-3 py-2 text-meta text-warning-700">
+              <p className="font-semibold">{t('dispositivos.bajaBrokerIncompleto')}</p>
+              <p className="mt-1">{avisoBroker}</p>
+            </div>
+          )}
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={cerrar} disabled={enviando}>{t('usuarios.cancelar')}</Button>
-            <Button type="submit" variant="danger" disabled={enviando}>
+            <Button variant="ghost" onClick={cerrar} disabled={enviando}>{t(avisoBroker ? 'comunes.cerrar' : 'usuarios.cancelar')}</Button>
+            <Button type="submit" variant="danger" disabled={enviando || avisoBroker !== null}>
               {enviando ? t('dispositivos.procesando') : t('dispositivos.confirmar')}
             </Button>
           </div>

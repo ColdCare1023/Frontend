@@ -118,6 +118,34 @@ export interface CredencialRotada {
   sesion_broker_cerrada: boolean | null
   /** HU-44: rotación por compromiso pendiente en la consola: la telemetría se retiene. */
   telemetria_retenida?: boolean
+  /** HU-44 esc. 3 (aditivos): pendiente en el broker, resultado global y evento unificado. */
+  broker_pendiente?: OperacionBroker | null
+  broker_pendiente_motivo?: string | null
+  resultado_broker?: ResultadoBroker | null
+  evento_id?: string | null
+}
+
+/** HU-44 esc. 3: resultado de una rotación o revocación en el broker (evento OPERACION_CREDENCIAL_DISPOSITIVO). */
+export type ResultadoBroker = 'sincronizado' | 'broker_pendiente' | 'error'
+
+/**
+ * HU-44 esc. 3: la baja también revoca la credencial. Campos aditivos de
+ * `DispositivoBajaResponse` con lo que hizo el broker; ausentes en backends
+ * anteriores.
+ */
+export interface ResultadoBajaBroker {
+  credencial_broker_retirada?: boolean | null
+  sesion_broker_cerrada?: boolean | null
+  broker_pendiente?: OperacionBroker | null
+  mensaje_broker?: string | null
+  resultado_broker?: ResultadoBroker | null
+  evento_id?: string | null
+}
+
+/** Solo «sincronizado» es éxito; sin `resultado_broker` (backend anterior) no se sabe y se conserva el aviso de siempre. */
+export function bajaCompletaEnBroker(baja: ResultadoBajaBroker | null | undefined): boolean {
+  if (!baja?.resultado_broker) return true
+  return baja.resultado_broker === 'sincronizado'
 }
 
 /**
@@ -135,6 +163,9 @@ export interface RevocacionCredencial {
   broker_pendiente_motivo?: string | null
   /** Instrucción del backend cuando el broker no completó la revocación. */
   mensaje_broker?: string | null
+  /** HU-44 esc. 3: resultado global; ausente en backends anteriores. */
+  resultado_broker?: ResultadoBroker | null
+  evento_id?: string | null
 }
 
 /**
@@ -142,6 +173,7 @@ export interface RevocacionCredencial {
  * la credencial y no dejó la sesión abierta. Sin cuerpo no se sabe: no lo está.
  */
 export function revocacionCompletaEnBroker(revocacion: RevocacionCredencial | null | undefined): boolean {
+  if (revocacion?.resultado_broker) return revocacion.resultado_broker === 'sincronizado'
   return revocacion?.credencial_broker_retirada === true && revocacion.sesion_broker_cerrada !== false
 }
 

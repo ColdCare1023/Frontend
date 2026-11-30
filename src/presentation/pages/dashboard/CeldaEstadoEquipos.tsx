@@ -1,18 +1,18 @@
 import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleCheck, Hourglass, Info, ShieldAlert, TriangleAlert, WifiOff } from 'lucide-react'
+import { Info } from 'lucide-react'
 
 import { brechasRecientes, umbralSilencioSegundos, type Dispositivo } from '@/domain/entities/Dispositivo'
-import { porcentajeConDatos, tramosDisponibilidad, type EstadoTramo } from '@/domain/value-objects/Disponibilidad'
-import { fechaHora, hora } from '@/lib/formato'
+import { tramosDisponibilidad, type EstadoTramo } from '@/domain/value-objects/Disponibilidad'
+import { fechaHora, fechaHoraCompacta } from '@/lib/formato'
 import { clsx } from 'clsx'
 import { Badge } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
 import { tonoDesdeRiesgo } from '../../components/ui/estado-tonos'
-import { textoRangoBuffer, textosBrecha } from './bufferNodo'
+import { textosBrecha } from './bufferNodo'
 import { CintaDisponibilidad } from './CintaDisponibilidad'
 import { FONDO_TRAMO } from './utilidades'
-import { ordenarEquipos, rangoEquipo, tieneIncidencia } from './equipos'
+import { ordenarEquipos, tieneIncidencia } from './equipos'
 import { useMinuto, useVencido } from '../../hooks/useReloj'
 
 const ORDEN_LEYENDA: readonly EstadoTramo[] = ['operativo', 'sin_datos', 'perdida', 'falla_sensor', 'suspendido', 'sin_registro']
@@ -23,16 +23,10 @@ export interface TemperaturaEquipo {
   riesgo: Parameters<typeof tonoDesdeRiesgo>[0]
 }
 
-/** Badge del estado operativo con el texto de siempre. */
+/** Badge del estado operativo. El umbral en segundos vive en la ficha técnica. */
 export function BadgeEstadoOperativo({ equipo }: { equipo: Dispositivo }) {
   const { t } = useTranslation()
-  const incidenteActivo = equipo.incidencias_operativas?.find((i) => i.estado === 'activo' && i.tipo === 'sin_datos')
-  if (equipo.estado_operativo === 'SIN_DATOS')
-    return (
-      <Badge variant="nodata">
-        {t('dashboard.estadoSinDatos', { segundos: incidenteActivo?.umbral_silencio_segundos ?? umbralSilencioSegundos(equipo) })}
-      </Badge>
-    )
+  if (equipo.estado_operativo === 'SIN_DATOS') return <Badge variant="nodata">{t('dashboard.estadoSinDatos')}</Badge>
   if (equipo.estado_operativo === 'FALLA_SENSOR') return <Badge variant="critical">{t('dispositivos.estadoOperativo.FALLA_SENSOR')}</Badge>
   if (equipo.estado_operativo === 'MONITOREO_SUSPENDIDO')
     return (
@@ -47,8 +41,11 @@ export function BadgeEstadoOperativo({ equipo }: { equipo: Dispositivo }) {
   )
 }
 
-/** Un único aviso por fila, por prioridad (TA). El panel muestra todos. */
-function AvisoFila({ equipo, porcentaje }: { equipo: Dispositivo; porcentaje: number | null }) {
+/**
+ * Un único aviso por fila, por prioridad (TA). El panel muestra todos. Una
+ * fila sana no lleva texto: la insignia «Operativo» y la cinta ya lo dicen.
+ */
+function AvisoFila({ equipo, conUltimaLectura }: { equipo: Dispositivo; conUltimaLectura: boolean }) {
   const { t } = useTranslation()
   const incidentes = equipo.incidencias_operativas ?? []
   const excursion = incidentes.find((i) => i.estado === 'activo' && i.tipo === 'excursion_no_verificada')
@@ -62,10 +59,11 @@ function AvisoFila({ equipo, porcentaje }: { equipo: Dispositivo; porcentaje: nu
       </span>
     )
   const silencio = incidentes.find((i) => i.estado === 'activo' && i.tipo === 'sin_datos')
-  if (silencio)
+  // Con la última lectura y su hora a la vista, «sin reportes desde» la repetiría.
+  if (silencio && !conUltimaLectura)
     return (
       <span role="status" className="font-medium text-nodata-700">
-        {t('dashboard.alertaSilencio', { fecha: fechaHora(silencio.detectado_en), segundos: silencio.umbral_silencio_segundos })}
+        {t('dashboard.alertaSilencio', { fecha: fechaHoraCompacta(silencio.detectado_en) })}
       </span>
     )
   const buffer = equipo.buffer_littlefs
@@ -81,40 +79,15 @@ function AvisoFila({ equipo, porcentaje }: { equipo: Dispositivo; porcentaje: nu
   }
   if (buffer && (buffer.perdidas ?? 0) > 0)
     return <span className="font-medium text-warning-700">{t('dispositivos.perdidas', { n: buffer.perdidas })}</span>
-  if (buffer && buffer.pendientes > 0) {
-    const rango = textoRangoBuffer(buffer, t)
+  if (buffer && buffer.pendientes > 0)
+    return <span className="nums text-muted">{t('dashboard.porEnviar', { count: buffer.pendientes })}</span>
+  if (equipo.estado_operativo === 'SIN_DATOS' && !conUltimaLectura)
     return (
       <span className="text-muted">
-        {t('dispositivos.bufferLittlefs', { n: buffer.pendientes, max: buffer.limite })}
-        {rango && ` · ${rango}`}
+        {equipo.ultimo_reporte_en ? t('dashboard.ultimoDatoOperativo', { fecha: fechaHoraCompacta(equipo.ultimo_reporte_en) }) : t('dashboard.nuncaReporto')}
       </span>
     )
-  }
-  if (equipo.estado_operativo === 'SIN_DATOS')
-    return (
-      <span className="text-muted">
-        {equipo.ultimo_reporte_en ? t('dashboard.ultimoDatoOperativo', { fecha: fechaHora(equipo.ultimo_reporte_en) }) : t('dashboard.nuncaReporto')}
-      </span>
-    )
-  return (
-    <span className="nums text-faint">
-      {[
-        porcentaje !== null ? t('dashboard.disponibilidad', { porcentaje }) : null,
-        equipo.ultimo_reporte_en ? t('dashboard.ultimoReporteCorto', { hora: hora(equipo.ultimo_reporte_en) }) : null,
-      ]
-        .filter(Boolean)
-        .join(' · ')}
-    </span>
-  )
-}
-
-function IconoEquipo({ equipo }: { equipo: Dispositivo }) {
-  const rango = rangoEquipo(equipo)
-  if (rango === 0) return <ShieldAlert aria-hidden className="size-4 shrink-0 text-danger-700" />
-  if (rango === 1) return <Hourglass aria-hidden className="size-4 shrink-0 text-nodata-700" />
-  if (rango === 2 || rango === 3) return <TriangleAlert aria-hidden className="size-4 shrink-0 text-warning-700" />
-  if (rango === 4) return <WifiOff aria-hidden className="size-4 shrink-0 text-subtle" />
-  return <CircleCheck aria-hidden className="size-4 shrink-0 text-success-700" />
+  return null
 }
 
 const FilaEquipo = memo(function FilaEquipo({
@@ -124,8 +97,11 @@ const FilaEquipo = memo(function FilaEquipo({
   ahora,
   onElegir,
   onVerDetalles,
+  nombreRepetido,
 }: {
   equipo: Dispositivo
+  /** Otro equipo se llama igual: solo entonces el código técnico ayuda a distinguirlos. */
+  nombreRepetido: boolean
   seleccionado: boolean
   temperatura: TemperaturaEquipo | undefined
   ahora: number
@@ -135,7 +111,6 @@ const FilaEquipo = memo(function FilaEquipo({
   const { t } = useTranslation()
   const nombre = equipo.nombre?.trim() || equipo.id
   const tramos = useMemo(() => tramosDisponibilidad(equipo, ahora), [equipo, ahora])
-  const porcentaje = porcentajeConDatos(tramos)
   const valor = temperatura?.valor ?? null
   const vencida = useVencido(temperatura?.timestamp, umbralSilencioSegundos(equipo))
   const historica = vencida || equipo.estado_operativo === 'SIN_DATOS' || equipo.estado_operativo === 'MONITOREO_SUSPENDIDO' || equipo.estado_conectividad !== 'online'
@@ -150,7 +125,6 @@ const FilaEquipo = memo(function FilaEquipo({
       {/* Nombre a todo lo ancho y en hasta dos líneas (sin «Cámara fría de
           va…»): la cifra y la Regla S van apiladas a la derecha. */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <IconoEquipo equipo={equipo} />
         <button
           type="button"
           onClick={() => onElegir(equipo.id)}
@@ -160,7 +134,7 @@ const FilaEquipo = memo(function FilaEquipo({
           <span className="w-full [overflow-wrap:anywhere] text-body font-medium text-foreground" title={nombre}>
             {nombre}
           </span>
-          {nombre !== equipo.id && <span className="codigo w-full [overflow-wrap:anywhere] text-meta text-muted">{equipo.id}</span>}
+          {nombre !== equipo.id && nombreRepetido && <span className="codigo w-full [overflow-wrap:anywhere] text-meta text-muted">{equipo.id}</span>}
         </button>
         {!historica && valor !== null && (
           <span className="nums whitespace-nowrap text-body font-semibold text-foreground">{valor.toFixed(1)} °C</span>
@@ -178,14 +152,14 @@ const FilaEquipo = memo(function FilaEquipo({
       {historica && valor !== null && (
         <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-meta text-muted">
           {t('dashboard.ultimaLecturaHora')} <span className="nums whitespace-nowrap">{valor.toFixed(1)} °C</span>
-          {temperatura?.timestamp && <time dateTime={temperatura.timestamp}>{fechaHora(temperatura.timestamp)}</time>}
+          {temperatura?.timestamp && <time className="nums" dateTime={temperatura.timestamp}>{fechaHoraCompacta(temperatura.timestamp)}</time>}
         </p>
       )}
       <CintaDisponibilidad tramos={tramos} equipo={nombre} className="mt-2" />
       {/* Un aviso, dos líneas como máximo (tres a 1024–1279, donde la columna es
           estrecha): la frase completa está en el panel de detalle. */}
       <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-meta">
-        <BadgeEstadoOperativo equipo={equipo} /> <AvisoFila equipo={equipo} porcentaje={porcentaje} />
+        <BadgeEstadoOperativo equipo={equipo} /> <AvisoFila equipo={equipo} conUltimaLectura={historica && valor !== null} />
       </p>
     </li>
   )
@@ -231,16 +205,15 @@ export const CeldaEstadoEquipos = memo(function CeldaEstadoEquipos({
   return (
     <section
       aria-labelledby="estado-equipos-titulo"
-      className="superficie col-span-4 flex min-h-0 min-w-0 flex-col p-4 sm:col-span-8 lg:col-span-4 lg:h-[360px] xl:p-5"
+      className="flex min-h-0 min-w-0 flex-col lg:max-h-[360px]"
     >
-      <div>
-        <h2 id="estado-equipos-titulo" className="text-title text-foreground">
+      <div className="px-2">
+        <h2 id="estado-equipos-titulo" className="text-body font-semibold text-foreground">
           {t('dashboard.estadoIoTTitulo')}
         </h2>
         <p className="nums text-meta text-faint">
           {ordenados.length > 0 ? t('dashboard.equiposResumen', { count: ordenados.length, problemas }) : t('dashboard.esperandoDatos')}
         </p>
-        <p className="sr-only">{t('dashboard.estadoIoTDetalle')}</p>
       </div>
       {ordenados.length > 0 && (
         <>
@@ -249,6 +222,7 @@ export const CeldaEstadoEquipos = memo(function CeldaEstadoEquipos({
               <FilaEquipo
                 key={equipo.id}
                 equipo={equipo}
+                nombreRepetido={ordenados.some((otro) => otro.id !== equipo.id && otro.nombre?.trim() === equipo.nombre?.trim())}
                 seleccionado={equipo.id === deviceId}
                 temperatura={temperaturas[equipo.id]}
                 ahora={ahora}

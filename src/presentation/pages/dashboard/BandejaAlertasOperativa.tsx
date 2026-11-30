@@ -1,19 +1,21 @@
 import { useCallback, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bell, Check, ChevronRight, OctagonAlert, TriangleAlert } from 'lucide-react'
+import { Check, OctagonAlert, TriangleAlert } from 'lucide-react'
 
 import type { useAlertasPendientes } from '@/application/hooks/useAlertasPendientes'
 import { LIMITE_ALERTAS } from '@/application/hooks/useAlertas'
 import { useAuthStore } from '@/application/stores/authStore'
 import type { AlertaTermica } from '@/domain/entities/AlertaTermica'
-import { tienePermiso } from '@/domain/value-objects/Rol'
 import { fechaHoraCompacta } from '@/lib/formato'
 import { Button } from '../../components/ui/button'
 import { formatearTemperatura } from '../../components/ui/formato-cifra'
+import { MarcaAtencionVencida } from '../alertas/MarcaAtencionVencida'
 import { PanelAlerta } from '../alertas/PanelAlerta'
 import { puedeRectificarAccion, type BorradorAccion } from '../alertas/tipos'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
-const FILAS_INICIALES = 3
+// Dos filas a la vista: la más urgente y la siguiente; el resto, a un clic.
+const FILAS_INICIALES = 2
 
 interface Props {
   bandeja: ReturnType<typeof useAlertasPendientes>
@@ -23,7 +25,7 @@ interface Props {
 export function BandejaAlertasOperativa({ bandeja, nombres }: Props) {
   const { t } = useTranslation()
   const usuario = useAuthStore((s) => s.usuario)
-  const puedeAtender = usuario !== null && tienePermiso(usuario.rol, ['farmaceutico'])
+  const puedeAtender = puedeAccion(usuario?.rol, 'reconocerAlerta')
   const tituloId = useId()
   const cabecera = useRef<HTMLHeadingElement>(null)
   const origen = useRef<HTMLButtonElement | null>(null)
@@ -56,6 +58,7 @@ export function BandejaAlertasOperativa({ bandeja, nombres }: Props) {
             {alerta.temperatura_pico != null && <span className="nums">· {formatearTemperatura(alerta.temperatura_pico)}</span>}
             {fecha && <time className="nums" dateTime={fecha}>· {fechaHoraCompacta(fecha)}</time>}
             {alerta.estado === 'reconocida' && <span>· {t('alertas.estadoAlerta.reconocida')}</span>}
+            <MarcaAtencionVencida alerta={alerta} prefijo="· " />
           </p>
         </div>
         <Button
@@ -64,7 +67,6 @@ export function BandejaAlertasOperativa({ bandeja, nombres }: Props) {
         >
           {t(puedeAtender ? 'dashboard.bandejaAtender' : 'comunes.verDetalleFila')}
           <span className="sr-only"> — {equipo}{fecha && `, ${fechaHoraCompacta(fecha)}`}</span>
-          <ChevronRight aria-hidden className="size-3.5" />
         </Button>
       </li>
     )
@@ -73,7 +75,7 @@ export function BandejaAlertasOperativa({ bandeja, nombres }: Props) {
   return (
     <section aria-labelledby={tituloId} className="min-w-0">
       <h2 id={tituloId} ref={cabecera} tabIndex={-1} className="flex items-center gap-2 text-title font-semibold text-foreground">
-        <Bell aria-hidden className="size-4 shrink-0 text-muted" /> {t('dashboard.alertasTitulo')}
+        {t('dashboard.alertasTitulo')}
         {bandeja.estado === 'listo' && lista.length > 0 && <span className="nums text-meta font-medium text-muted">({lista.length}{limite ? '+' : ''})</span>}
       </h2>
       {bandeja.estado === 'cargando' && <p role="status" className="mt-2 text-meta text-muted">{t('app.cargando')}</p>}

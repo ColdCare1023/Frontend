@@ -31,6 +31,29 @@ export interface AlertaTermica {
   // `notificacion_intentos` cuenta los intentos, fallidos incluidos.
   notificada_en?: string | null
   notificacion_intentos?: number
+  // HU-38 esc. 3 (aditivo, solo en el reporte BPA): hora de CAPTURA de la
+  // lectura inicial, la que ancla la alerta en el periodo del reporte. Puede
+  // ser muy anterior a `created_at` si la lectura llegó diferida del buffer.
+  capturada_en?: string | null
+  // HU-21 esc. 3: sigue sin atención (no atendida) más allá del tiempo
+  // operativo configurado (ALERTA_SIN_ATENCION_MINUTOS). Ausentes en backends
+  // anteriores: entonces no se marca nada.
+  atencion_vencida?: boolean
+  atencion_vence_en?: string | null
+  sin_atencion_minutos?: number | null
+}
+
+/**
+ * HU-21 esc. 3: la alerta lleva más que el tiempo operativo sin atención. Usa
+ * la marca del backend y, con la pestaña abierta, también vence al pasar
+ * `atencion_vence_en` sin esperar a releer el listado. Una atendida nunca
+ * está vencida; sin campos (backend anterior), tampoco.
+ */
+export function atencionVencida(alerta: AlertaTermica, ahora: number = Date.now()): boolean {
+  if (alerta.estado === 'atendida') return false
+  if (alerta.atencion_vencida === true) return true
+  const vence = alerta.atencion_vence_en ? Date.parse(alerta.atencion_vence_en) : Number.NaN
+  return Number.isFinite(vence) && ahora >= vence
 }
 
 /** Intentos tras los cuales el backend deja de reintentar el correo

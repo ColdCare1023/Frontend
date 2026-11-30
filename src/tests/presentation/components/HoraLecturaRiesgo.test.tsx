@@ -49,7 +49,7 @@ describe('RiskBadge (HU-34 esc. 4)', () => {
     const { rerender } = render(<RiskBadge nivel="normal" />)
     expect(screen.getByText('Normal')).toBeInTheDocument()
     rerender(<RiskBadge nivel="excursion_critica" />)
-    expect(screen.getByText('Excursión crítica')).toBeInTheDocument()
+    expect(screen.getByText('Fuera de rango')).toBeInTheDocument()
     rerender(<RiskBadge nivel={null} />)
     expect(screen.getByText('—')).toBeInTheDocument()
   })

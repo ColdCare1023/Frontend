@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { olvidarClasificacionPreventiva } from '@/application/hooks/useClasificacionPreventiva'
 import { useAuthStore } from '@/application/stores/authStore'
 import type { Rol } from '@/domain/value-objects/Rol'
+import es from '@/infrastructure/i18n/locales/es.json'
 import { GuiaPage } from '@/presentation/pages/GuiaPage'
 import { esperarMicrotasks, instalarAdaptadorFalso } from '../../ayudas'
 
@@ -44,7 +45,8 @@ describe('GuiaPage', () => {
   it('explica los estados térmicos con lenguaje del dominio', () => {
     montar()
 
-    expect(screen.getAllByText('Excursión crítica').length).toBeGreaterThan(0)
+    // Mismas etiquetas que el monitoreo (riesgo.*), no un texto propio de la guía.
+    expect(screen.getAllByText(es.riesgo.excursion_critica).length).toBeGreaterThan(0)
     expect(screen.getByText(/la lectura salió del rango permitido/i)).toBeInTheDocument()
     expect(screen.getByText(/ejemplo ilustrativo/i)).toBeInTheDocument()
   })

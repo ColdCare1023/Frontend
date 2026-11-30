@@ -2,7 +2,7 @@ import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router'
-import { ArrowRight, ChevronLeft, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ChevronLeft } from 'lucide-react'
 
 import { useAuthStore } from '@/application/stores/authStore'
 import { cn } from '@/lib/utils'
@@ -83,10 +83,8 @@ export function GuiaPage({ integrada = false, navegacion }: PropsGuia = {}) {
 
   return (
     <div>
-      {!integrada && <PageHeader
-        titulo={t('guia.titulo')}
-        meta={rol ? t('guia.metaRol', { rol: t(`roles.${rol}`) }) : undefined}
-      />}
+      {/* Sin meta de rol: «Encontrar una pantalla» ya dice que se adapta al rol. */}
+      {!integrada && <PageHeader titulo={t('guia.titulo')} />}
       <div className="superficie mx-auto max-w-4xl divide-y divide-border">
         <div className="min-w-0">
           <nav aria-label={t('guia.navegacion')} className="p-3 sm:px-5">
@@ -124,11 +122,7 @@ export function GuiaPage({ integrada = false, navegacion }: PropsGuia = {}) {
                 <h2 id={`guia-titulo-${id}`} tabIndex={-1} className="mt-1 text-title text-foreground outline-none scroll-mt-24">
                   {t(TITULO_PASO[id])}
                 </h2>
-                {id !== 'conceptos' && (
-                  <p className="mt-1 max-w-[68ch] text-body text-muted">
-                    {t(id === 'inicio' ? 'guia.inicioDescripcion' : id === 'estados' ? 'guia.estadosDescripcion' : id === 'alertas' ? 'guia.alertaDescripcion' : 'guia.pantallasDescripcion')}
-                  </p>
-                )}
+                {id === 'pantallas' && <p className="mt-1 text-body text-muted">{t('guia.pantallasDescripcion')}</p>}
                 <div className="mt-4">
                   <ContenidoPaso paso={id} rol={rol} navegacion={navegacion} />
                 </div>
@@ -164,12 +158,6 @@ export function GuiaPage({ integrada = false, navegacion }: PropsGuia = {}) {
         </div>
         <SeccionDetalle className="mx-3 sm:mx-5" titulo={t('guia.preguntasTitulo')} open={ancla === 'guia-preguntas-titulo' || undefined}>
           <PreguntasFrecuentes />
-        </SeccionDetalle>
-        <SeccionDetalle className="mx-3 sm:mx-5" titulo={t('lectura.alcance')}>
-          <p className="flex items-start gap-2 text-meta text-muted">
-            <ShieldCheck aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            {t('guia.nota')}
-          </p>
         </SeccionDetalle>
       </div>
     </div>

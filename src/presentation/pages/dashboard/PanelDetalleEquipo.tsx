@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, CalendarPlus, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
 import { registrarCalibracionDispositivo } from '@/application/hooks/useCalibracion'
 import { brechasRecientes, CAPACIDAD_BUFFER_LITTLEFS, INTERVALO_REPORTE_POR_DEFECTO, estadoCalibracion, umbralSilencioSegundos, type Dispositivo } from '@/domain/entities/Dispositivo'
@@ -93,11 +93,10 @@ export function PanelDetalleEquipo({
                 className="mr-auto inline-flex min-h-10 items-center gap-1 text-body font-medium text-primary-text hover:underline"
               >
                 {t('dashboard.gestionarEnDispositivos')}
-                <ArrowRight aria-hidden className="size-4" />
               </Link>
             )}
             <Button variant="primary" size="sm" className="h-auto min-h-10 whitespace-normal [overflow-wrap:anywhere]" onClick={() => onMostrar(equipo.id)}>
-              {t('dashboard.mostrarEnMonitoreo', { equipo: equipo.nombre || equipo.id })}
+              {t('dashboard.verEnMonitoreo')}
             </Button>
           </SidePanelFooter>
         </SidePanelContent>
@@ -147,7 +146,7 @@ function DetalleEquipo({
         )}
         {silencio && (
           <p className="font-medium text-warning-700">
-            {t('dashboard.alertaSilencio', { fecha: fechaHora(silencio.detectado_en), segundos: silencio.umbral_silencio_segundos })}
+            {t('dashboard.alertaSilencio', { fecha: fechaHora(silencio.detectado_en) })}
           </p>
         )}
         {equipo.estado_operativo === 'SIN_DATOS' && !equipo.ultimo_reporte_en && <p>{t('dashboard.nuncaReporto')}</p>}
@@ -174,9 +173,9 @@ function DetalleEquipo({
                 etiqueta={t('dashboard.bufferAnillo', { n: pendientes.toLocaleString(), max: limite.toLocaleString() })}
               />
               <div className="space-y-1">
-                <p className="nums text-foreground">{t('dispositivos.bufferLittlefs', { n: pendientes, max: limite })}</p>
+                <p className="nums text-foreground">{t('dashboard.bufferPendientes', { n: pendientes.toLocaleString(), max: limite.toLocaleString() })}</p>
                 {rango && <p className="nums" data-testid="panel-buffer-rango">{rango}</p>}
-                <p className={buffer.perdidas > 0 ? 'font-semibold text-warning-700' : undefined}>{t('dispositivos.perdidas', { n: buffer.perdidas ?? 0 })}</p>
+                {(buffer.perdidas ?? 0) > 0 && <p className="font-semibold text-warning-700">{t('dispositivos.perdidas', { n: buffer.perdidas })}</p>}
                 {(buffer.cuarentena ?? 0) > 0 && <p className="nums">{t('dashboard.bufferCuarentena', { n: buffer.cuarentena })}</p>}
               </div>
             </div>
@@ -248,7 +247,6 @@ function DetalleEquipo({
                   setRegistrando(true)
                 }}
               >
-                <CalendarPlus aria-hidden />
                 {t('dispositivos.registrarCalibracion')}
               </Button>
               {aviso && <MensajeFormulario mensaje={{ tipo: 'ok', texto: aviso }} />}

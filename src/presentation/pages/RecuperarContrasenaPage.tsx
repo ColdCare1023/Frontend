@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Trans, useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Info, Loader2, Mail, RotateCw } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, CircleAlert, Info, Loader2, RotateCw } from 'lucide-react'
 
 import { useCuentaRegresiva } from '@/application/hooks/useCuentaRegresiva'
 import { codigoCompleto, codigoDesdeEnlace } from '@/domain/value-objects/codigoVerificacion'
@@ -265,7 +265,6 @@ export function RecuperarContrasenaPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="recuperar-email">{t('recuperarContrasena.email')}</Label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" aria-hidden />
                     <Input
                       ref={refEmail}
                       id="recuperar-email"
@@ -276,7 +275,7 @@ export function RecuperarContrasenaPage() {
                       onChange={(e) => setEmail(e.target.value)}
                       aria-invalid={aviso?.tipo === 'error' || undefined}
                       aria-describedby="recuperar-aviso"
-                      className="h-12 rounded-[10px] pl-10 text-[15px]"
+                      className="h-12 rounded-[10px] text-[15px]"
                       required
                     />
                   </div>
@@ -284,7 +283,6 @@ export function RecuperarContrasenaPage() {
                 <AvisoFormulario id="recuperar-aviso" aviso={aviso} />
                 <BotonPrincipal cargando={cargando} textoCargando={t('recuperarContrasena.enviando')}>
                   <span>{t('recuperarContrasena.enviar')}</span>
-                  <ArrowRight className="size-4" aria-hidden />
                 </BotonPrincipal>
                 <p className="text-center text-xs leading-5 text-faint">{t('recuperarContrasena.notaSeguridad')}</p>
               </form>
@@ -398,7 +396,6 @@ export function RecuperarContrasenaPage() {
                 className="coldcare-primary-action flex h-12 w-full items-center justify-center gap-2 rounded-[10px] px-4 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span>{t('recuperarContrasena.irLogin')}</span>
-                <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
           )}

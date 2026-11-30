@@ -70,10 +70,10 @@ describe('Consultas en el tablero', () => {
   })
 
   it.each([
-    [/Historial Busca/, 'Lecturas de FRIO-1'],
+    [/Historial Lecturas/, 'Lecturas de FRIO-1'],
     [/Reportes de monitoreo/, 'PDF de FRIO-1'],
     [/Integridad de registros/, 'Cadena de prueba'],
-    [/Alertas Revisa/, 'Registro de alertas de prueba'],
+    [/Alertas Avisos/, 'Registro de alertas de prueba'],
   ] as const)('el índice de la guía abre la consulta sin abandonar el equipo', async (nombre, resultado) => {
     const user = userEvent.setup()
     montar('farmaceutico')
@@ -95,7 +95,7 @@ describe('Consultas en el tablero', () => {
     expect(grupo.queryByRole('button', { name: 'Reportes' })).toBeNull()
     expect(grupo.queryByRole('button', { name: /clasificación/i })).toBeNull()
     await userEvent.click(grupo.getByRole('button', { name: 'Guía de uso' }))
-    expect(await screen.findByText(/Abre Alertas para revisar/)).toBeVisible()
+    expect(await screen.findByText(/Abre Alertas y revisa/)).toBeVisible()
     await userEvent.click(screen.getByRole('tab', { name: /Encontrar una pantalla/ }))
     const indice = within(screen.getByRole('tabpanel'))
     expect(indice.queryByRole('button', { name: /Reportes|clasificador/i })).toBeNull()

@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BookOpen } from 'lucide-react'
 
 import { useAuthStore } from '@/application/stores/authStore'
 import { puedeAbrirRuta, ubicarRuta } from '@/presentation/navegacion'
@@ -80,7 +79,6 @@ export function ConsultasFarmacia({ equipoId, rangoCurva }: { equipoId?: string 
     }}>
       <SidePanelTrigger asChild>
         <Button type="button" variant="secondary" size="sm" aria-haspopup="dialog">
-          <BookOpen aria-hidden />
           {t('consultasFarmacia.abrir')}
         </Button>
       </SidePanelTrigger>
@@ -105,11 +103,11 @@ export function ConsultasFarmacia({ equipoId, rangoCurva }: { equipoId?: string 
           </label>
           <div role="group" aria-label={t('consultasFarmacia.elegir')} className="hidden flex-wrap gap-1 sm:flex">
             {permitidas.map(({ ruta, item }) => {
-              const { claveI18n, icono: Icono } = item
+              const { claveI18n } = item
               return (
                 <Button key={ruta} type="button" variant={activa === ruta ? 'secondary' : 'ghost'}
                   size="sm" aria-pressed={activa === ruta} onClick={() => elegir(ruta)}>
-                  <Icono aria-hidden />{t(claveI18n)}
+                  {t(claveI18n)}
                 </Button>
               )
             })}

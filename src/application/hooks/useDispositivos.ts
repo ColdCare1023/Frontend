@@ -5,6 +5,7 @@ import {
   aplicarCambioConectividad,
   type CausaRotacion,
   type CredencialRotada,
+  type ResultadoBajaBroker,
   type RevocacionCredencial,
   type Dispositivo,
   type DispositivoAlta,
@@ -96,15 +97,16 @@ export function useDispositivos() {
       motivo: string,
       descripcion: string | undefined,
       deviceIdReemplazo: string | undefined,
-    ): Promise<'ok' | 'no_encontrado' | 'error'> => {
+    ): Promise<{ estado: 'ok'; broker: ResultadoBajaBroker | null } | 'no_encontrado' | 'error'> => {
       try {
-        await apiClient.post(rutaApi`/api/dispositivos/${deviceId}/baja`, {
+        const { data } = await apiClient.post<ResultadoBajaBroker | undefined>(rutaApi`/api/dispositivos/${deviceId}/baja`, {
           motivo,
           descripcion: descripcion || undefined,
           device_id_reemplazo: deviceIdReemplazo || undefined,
         })
         await consultar()
-        return 'ok'
+        // HU-44 esc. 3: qué hizo el broker con la credencial y la sesión del equipo.
+        return { estado: 'ok', broker: data && typeof data === 'object' ? data : null }
       } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 404) return 'no_encontrado'
         return 'error'

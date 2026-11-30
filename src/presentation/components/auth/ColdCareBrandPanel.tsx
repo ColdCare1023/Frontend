@@ -22,7 +22,7 @@ export function ColdCareBrandPanel({ className = '' }: ColdCareBrandPanelProps) 
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(760px_420px_at_0%_0%,rgb(0_209_255/0.12),transparent_62%),radial-gradient(640px_380px_at_100%_100%,rgb(11_92_255/0.12),transparent_60%)]" />
 
       <div className="relative animate-fade">
-        <ColdCareBrand tone="light" subtitulo={t('login.marcaSubtitulo')} />
+        <ColdCareBrand tone="light" />
       </div>
 
       <div className="relative mt-7 max-w-[620px] lg:mt-auto">

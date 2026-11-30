@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, CircleAlert, Eye, EyeOff, Info, Loader2, Lock, Mail } from 'lucide-react'
+import { CircleAlert, Eye, EyeOff, Info, Loader2 } from 'lucide-react'
 
 import { useAuthStore } from '@/application/stores/authStore'
 import type { DesafioCodigo } from '@/domain/value-objects/codigoVerificacion'
@@ -169,7 +169,6 @@ export function LoginPage() {
                   {t('login.email')}
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" aria-hidden="true" />
                   <Input
                     ref={refEmail}
                     id="login-email"
@@ -181,7 +180,7 @@ export function LoginPage() {
                     aria-invalid={Boolean(
                       error && (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())),
                     )}
-                    className="h-12 rounded-[10px] pl-10 text-[15px]"
+                    className="h-12 rounded-[10px] text-[15px]"
                     required
                   />
                 </div>
@@ -200,14 +199,13 @@ export function LoginPage() {
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" aria-hidden="true" />
                   <Input
                     ref={refPassword}
                     id="login-password"
                     type={mostrarPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     placeholder="••••••••"
-                    className="h-12 rounded-[10px] pl-10 pr-12 text-[15px]"
+                    className="h-12 rounded-[10px] pr-12 text-[15px]"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     required
@@ -247,7 +245,6 @@ export function LoginPage() {
               ) : (
                   <>
                     <span>{t('login.entrar')}</span>
-                    <ArrowRight className="size-4" aria-hidden="true" />
                   </>
                 )}
               </button>

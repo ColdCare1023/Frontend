@@ -1,73 +1,8 @@
-import {
-  BellOff,
-  BellRing,
-  Brain,
-  CalendarClock,
-  ClipboardCheck,
-  ClipboardPen,
-  Cpu,
-  FileText,
-  HardDrive,
-  Hourglass,
-  KeyRound,
-  Link2,
-  ListChecks,
-  MapPin,
-  ScrollText,
-  ShieldAlert,
-  ShieldCheck,
-  Thermometer,
-  UserCheck,
-  UserRound,
-  UserX,
-  Wifi,
-  WifiOff,
-  type LucideIcon,
-} from 'lucide-react'
-
 import type { RegistroTrazabilidad } from '@/domain/entities/RegistroTrazabilidad'
 
 type Traductor = (clave: string, opciones?: Record<string, unknown>) => string
 
-const EXACTOS: Record<string, LucideIcon> = {
-  LECTURA_TERMICA: Thermometer,
-  LECTURA_REGISTRADA: Thermometer,
-  ALERTA_TERMICA: BellRing,
-  ALERTA_CERRADA: BellOff,
-  ACCION_CORRECTIVA: ClipboardCheck,
-  ACCION_CORRECTIVA_RECTIFICADA: ClipboardPen,
-  REPORTE_BPA: FileText,
-  CHECKLIST_BPA: ListChecks,
-  AUDITORIA: ScrollText,
-  AUDIT_LOG: ScrollText,
-  CONECTIVIDAD: Wifi,
-  DISPOSITIVO_OFFLINE: WifiOff,
-  SIN_DATOS: Hourglass,
-  ALTA_DISPOSITIVO: HardDrive,
-  BAJA_HARDWARE: HardDrive,
-  CALIBRACION_SENSORES: CalendarClock,
-  INSTALACION_DISPOSITIVO_ACTUALIZADA: MapPin,
-  RESPONSABLE_DISPOSITIVO_ACTUALIZADO: UserRound,
-  ACEPTACION_PRIVACIDAD: UserCheck,
-  RECHAZO_PRIVACIDAD: UserX,
-  DESACTIVACION_USUARIO: UserX,
-  VERIFICACION_INTEGRIDAD: ShieldCheck,
-  REGISTRO_AISLADO_CORRUPCION: ShieldAlert,
-  CORRUPCION_CADENA_DETECTADA: ShieldAlert,
-}
-
-/**
- * Icono por tipo de evento (DIRECTION §14). Acompaña al nombre y nunca lo
- * sustituye; el color queda solo para el estado. Desconocido → `Link2`.
- */
-export function iconoEvento(tipo: string): LucideIcon {
-  if (EXACTOS[tipo]) return EXACTOS[tipo]
-  if (/_CREDENCIAL_DISPOSITIVO$|^BROKER_/.test(tipo)) return KeyRound
-  if (/^FIRMWARE_/.test(tipo)) return Cpu
-  if (/^MODELO_IA_/.test(tipo)) return Brain
-  return Link2
-}
-
+/** Nombre legible del tipo de evento (sin icono: el texto basta). */
 export function etiquetaEvento(tipo: string, t: Traductor): string {
   return t(`trazabilidad.eventos.${tipo}`, {
     defaultValue: tipo.replaceAll('_', ' ').toLocaleLowerCase().replace(/^\p{L}/u, (l) => l.toLocaleUpperCase()),

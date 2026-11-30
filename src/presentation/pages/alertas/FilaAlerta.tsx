@@ -14,6 +14,7 @@ import { PuntoEstado } from '../../components/ui/estado'
 import { TableCell, TableRow } from '../../components/ui/table'
 import { Tooltip } from '../../components/ui/tooltip'
 import { EvidenciaFila, PicoExcursion } from './EvidenciaAlerta'
+import { MarcaAtencionVencida } from './MarcaAtencionVencida'
 import type { PestanaPanel } from './tipos'
 import { tituloAlerta } from './tituloAlerta'
 
@@ -125,6 +126,7 @@ export const FilaAlerta = memo(function FilaAlerta({
           <time className="nums" dateTime={alerta.created_at ?? undefined} title={fechaHora(alerta.created_at)}>
             {fecha}
           </time>
+          <MarcaAtencionVencida alerta={alerta} />
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-meta text-muted md:hidden">
           {alerta.temperatura_pico != null && <PicoExcursion alerta={alerta} />}

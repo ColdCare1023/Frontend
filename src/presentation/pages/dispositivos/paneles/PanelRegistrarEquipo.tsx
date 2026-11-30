@@ -127,10 +127,9 @@ export function PanelRegistrarEquipo({ abierto, alCambiar }: { abierto: boolean;
               </div>
               <fieldset className="rounded-(--radius-field) border border-border p-3">
                 <legend className="px-1 text-body font-medium">{t('dispositivos.sensores')}</legend>
-                <p className="text-meta text-muted">DS18B20 · SHT31</p>
-                <label className="mt-2 flex min-h-11 items-center gap-2 text-body">
+                <label className="flex min-h-11 items-center gap-2 text-body">
                   <input type="checkbox" checked={form.mc38} onChange={(e) => setForm({ ...form, mc38: e.target.checked })} />
-                  MC-38 · {t('dispositivos.opcional')}
+                  {t('dispositivos.sensorPuerta')} · {t('dispositivos.opcional')}
                 </label>
               </fieldset>
               <MensajeFormulario mensaje={mensaje} />

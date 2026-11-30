@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlaskConical, Refrigerator, SlidersHorizontal } from 'lucide-react'
 
 import { useAlertasPendientes } from '@/application/hooks/useAlertasPendientes'
 import { useEstadoOperativo } from '@/application/hooks/useEstadoOperativo'
@@ -11,7 +10,9 @@ import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import { inicioCalibracionVencida, umbralSilencioSegundos } from '@/domain/entities/Dispositivo'
 import { estadoRiesgoDe } from '@/domain/entities/LecturaTermica'
 import { resumenCombinado } from '@/domain/entities/SerieTermica'
+import { fechaHora } from '@/lib/formato'
 import { cn } from '@/lib/utils'
+import type { PeriodoCurva } from '@/domain/value-objects/PeriodoCurva'
 import { tienePermiso } from '@/domain/value-objects/Rol'
 import { DISPOSITIVO_DEMO } from '@/infrastructure/demo/constantesDemo'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
@@ -35,20 +36,28 @@ import { PanelSimulador } from './dashboard/PanelSimulador'
 import { condicionesLineaEstado } from './dashboard/condicionesLinea'
 import { useEquipoSeleccionado } from './dashboard/useEquipoSeleccionado'
 import { ROLES_SIMULADOR, resumenVentana } from './dashboard/utilidades'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
 export function DashboardPage() {
   const { t } = useTranslation()
   const rol = useAuthStore((s) => s.usuario?.rol)
   const [horasVentana, setHorasVentana] = useState<number>(24)
+  // HU-31 esc. 4: las fechas del panel de filtros (HU-36) fijan un periodo de
+  // la curva; un atajo (1 h / 24 h / 7 d) lo descarta y vuelve a la ventana móvil.
+  const [periodoCurva, setPeriodoCurva] = useState<PeriodoCurva | null>(null)
+  const cambiarVentana = useCallback((horas: number) => {
+    setPeriodoCurva(null)
+    setHorasVentana(horas)
+  }, [])
   // HU-31/HU-33: el dashboard muestra UN refrigerador a la vez. Por defecto,
   // el que reportó más recientemente; con más de uno, se elige en el selector.
   // Un solo sondeo con `todos=true`: el backend devuelve los mismos datos por
   // equipo que sin el parámetro, solo que incluye también los operativos.
   const { equipos, consultar: consultarEstadoOperativo } = useEstadoOperativo(true)
   const { deviceId, elegir: setEquipoElegido } = useEquipoSeleccionado(equipos)
-  const { ultima, serie, sseConectado, motivoDesconexion = null, estadoHistorial, reintentar, cobertura = null, puertaEnVivo = null } = useMonitoreoTermico(horasVentana, deviceId)
+  const { ultima, serie, sseConectado, motivoDesconexion = null, estadoHistorial, reintentar, cobertura = null, puertaEnVivo = null } = useMonitoreoTermico(horasVentana, deviceId, periodoCurva)
   // HU-31: la curva y el resumen de 24 h y 7 d cubren el periodo completo.
-  const { serie: agregada, recargar: recargarSerie } = useSerieTermica(deviceId, horasVentana)
+  const { serie: agregada, recargar: recargarSerie } = useSerieTermica(deviceId, horasVentana, periodoCurva)
   const alertas = useAlertasPendientes()
   const ultimasVivo = useEstadoVivoStore((s) => s.ultimas)
 
@@ -69,7 +78,11 @@ export function DashboardPage() {
     estadoIoTPrincipal?.estado_conectividad === 'offline' ||
     (ultima !== null && vencido)
 
-  const ventana = t(`dashboard.ventanaFrase.${horasVentana}`)
+  const ventana = periodoCurva
+    ? periodoCurva.hasta
+      ? t('dashboard.ventanaFrase.periodo', { desde: fechaHora(periodoCurva.desde), hasta: fechaHora(periodoCurva.hasta) })
+      : t('dashboard.ventanaFrase.periodoAbierto', { desde: fechaHora(periodoCurva.desde) })
+    : t(`dashboard.ventanaFrase.${horasVentana}`)
   const resumen = useMemo(() => (agregada ? resumenCombinado(agregada, serie) : resumenVentana(serie)), [agregada, serie])
   // HU-31: el historial crudo (lista, aperturas) no cubre la ventana.
   const recorte =
@@ -102,7 +115,7 @@ export function DashboardPage() {
   const puedeSimular = MODO_DEMO && rol !== undefined && tienePermiso(rol, ROLES_SIMULADOR)
   const puedeGestionar = rol !== undefined && tienePermiso(rol, [])
   // HU-30: el QF registra la calibración y el margen (el backend lo autoriza).
-  const puedeCalibrar = rol !== undefined && tienePermiso(rol, ['farmaceutico'])
+  const puedeCalibrar = puedeAccion(rol, 'registrarCalibracion')
   // HU-30 esc. 3: la curva del equipo en pantalla marca el tramo con certificado
   // vencido. Primitivos: el sondeo de 15 s no debe reconstruir la curva.
   const calibracionVencidaDesde = estadoIoTPrincipal ? inicioCalibracionVencida(estadoIoTPrincipal) : null
@@ -154,8 +167,9 @@ export function DashboardPage() {
       estadoHistorial={estadoHistorial}
       reintentar={reintentar}
       horasVentana={horasVentana}
-      onCambiarVentana={setHorasVentana}
+      onCambiarVentana={cambiarVentana}
       ventana={ventana}
+      periodo={periodoCurva}
       agregada={agregada}
       resumen={resumen}
       cobertura={cobertura}
@@ -174,14 +188,17 @@ export function DashboardPage() {
         temperatura={datoDesactualizado ? null : ultima?.temperatura_interna}
       />
 
-      <PageHeader
-        eyebrow={t('nav.seccionOperacion')}
-        titulo={t('dashboard.titulo')}
-      >
+      <PageHeader titulo={t('dashboard.titulo')}>
         {/* HU-31 esc. 4: el panel de filtros (HU-36) también cambia el rango de la curva. */}
         <ConsultasFarmacia
           equipoId={deviceId}
-          rangoCurva={{ horas: horasVentana, opciones: OPCIONES_VENTANA_HORAS, onCambiar: setHorasVentana }}
+          rangoCurva={{
+            horas: horasVentana,
+            opciones: OPCIONES_VENTANA_HORAS,
+            onCambiar: cambiarVentana,
+            periodo: periodoCurva,
+            onCambiarPeriodo: setPeriodoCurva,
+          }}
         />
         {puedeSimular && (
           <Button
@@ -191,11 +208,9 @@ export function DashboardPage() {
               recordarOrigen()
               setSimuladorAbierto(true)
             }}
-            aria-label={t('dashboard.simularEtiqueta')}
-            className="max-sm:size-11 max-sm:px-0"
+            aria-haspopup="dialog"
           >
-            <FlaskConical aria-hidden className="size-4" />
-            <span className="max-sm:sr-only">{t('dashboard.simular')}</span>
+            {t('dashboard.simular')}
           </Button>
         )}
       </PageHeader>
@@ -224,20 +239,19 @@ export function DashboardPage() {
 
       <div className="hoja-monitoreo">
         <div id="equipo-monitoreado" tabIndex={-1} className="flex min-w-0 scroll-mt-20 flex-wrap items-center gap-2 border-b border-border px-4 py-2 focus:outline-none sm:px-6">
-          <Refrigerator aria-hidden className="size-4 shrink-0 text-muted" />
           {equipos.length > 1 ? (
             <select aria-label={t('dashboard.equipo')} value={deviceId ?? ''} onChange={(event) => elegir(event.target.value)}
-              className="min-h-10 min-w-0 max-w-full flex-1 cursor-pointer truncate bg-transparent pr-3 text-body font-semibold focus-visible:outline-ring sm:flex-none">
+              className="min-h-11 min-w-0 max-w-full flex-1 cursor-pointer truncate bg-transparent pr-3 text-body font-semibold focus-visible:outline-ring max-sm:basis-full sm:min-h-10 sm:flex-none">
               {equipos.map((equipo) => {
                 const repetido = equipo.nombre && equipos.some((otro) => otro.id !== equipo.id && otro.nombre === equipo.nombre)
                 return <option key={equipo.id} value={equipo.id}>{repetido ? `${equipo.nombre} (${equipo.id})` : equipo.nombre || equipo.id}</option>
               })}
             </select>
-          ) : <span className="min-w-0 flex-1 break-all text-body font-semibold">{estadoIoTPrincipal?.nombre || deviceId || t('dashboard.equipo')}</span>}
+          ) : <span className="min-w-0 flex-1 break-all text-body font-semibold">{estadoIoTPrincipal?.nombre || deviceId || ultima?.device_id || t('dashboard.equipo')}</span>}
           {/* OE2.I3 Tabla 3: la conexión del equipo se ve junto a su nombre. */}
           {estadoIoTPrincipal && <BadgeConectividad estado={estadoIoTPrincipal.estado_conectividad} desde={estadoIoTPrincipal.conectividad_cambiada_en} />}
-          {estadoIoTPrincipal && <Button variant="ghost" size="sm" className="ml-auto max-sm:size-11 max-sm:px-0" onClick={() => verDetalles(estadoIoTPrincipal.id)}>
-            <SlidersHorizontal aria-hidden className="size-4" /> <span className="max-sm:sr-only">{t('dashboard.ficha')}</span>
+          {estadoIoTPrincipal && <Button variant="secondary" size="sm" aria-haspopup="dialog" className="ml-auto" onClick={() => verDetalles(estadoIoTPrincipal.id)}>
+            {t('dashboard.ficha')}
           </Button>}
         </div>
         <div className={cn("grid min-w-0", haySerie && "lg:grid-cols-[minmax(17rem,0.78fr)_minmax(0,1.5fr)]")}>
@@ -263,6 +277,7 @@ export function DashboardPage() {
               desactualizado={datoDesactualizado}
               ventana={ventana}
               horasVentana={horasVentana}
+              periodo={periodoCurva}
               umbralPuertaEquipo={estadoIoTPrincipal?.umbral_puerta_abierta_segundos ?? null}
               recorte={recorte}
               puertaEnVivo={puertaEnVivo && (!ultima || puertaEnVivo.device_id === ultima.device_id) ? puertaEnVivo : null}
@@ -270,11 +285,14 @@ export function DashboardPage() {
           </div>
           <div className="min-w-0 px-4 py-5 sm:px-6">{curva}</div>
         </div>
-        {/* OE2.I3 Fig. 3: tarjeta del equipo y lecturas recientes, lado a lado. */}
+        {/* OE2.I3 Fig. 3: equipos y lecturas recientes, lado a lado; lo técnico del
+            equipo queda plegado debajo de la lista. */}
         <div className="grid min-w-0 border-t border-border lg:grid-cols-2">
-          <div className="min-w-0 space-y-3 border-b border-border px-4 py-5 sm:px-6 lg:border-r lg:border-b-0">
-            <CeldaEquipo deviceId={deviceId} equipo={estadoIoTPrincipal} ultima={ultima} onVerDetalles={verDetalles} />
+          <div className="min-w-0 space-y-4 border-b border-border px-4 py-5 sm:px-6 lg:border-r lg:border-b-0">
             <CeldaEstadoEquipos equipos={flota} deviceId={deviceId} temperaturas={temperaturas} onElegir={mostrarLectura} onVerDetalles={verDetalles} />
+            <div className="border-t border-border px-2 pt-2">
+              <CeldaEquipo deviceId={deviceId} equipo={estadoIoTPrincipal} ultima={ultima} />
+            </div>
           </div>
           <div className="min-w-0 px-4 py-5 sm:px-6">
             <CeldaLecturasRecientes serie={serie} cargando={estadoHistorial === 'cargando'} ventana={ventana} />

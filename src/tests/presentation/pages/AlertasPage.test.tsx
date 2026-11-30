@@ -81,7 +81,7 @@ describe('AlertasPage (RF-09, RF-10, HU-20/21/23/27/41)', () => {
 
     expect(screen.getByText('FARM-01-CDL')).toBeInTheDocument()
     const fila = screen.getByRole('row', { name: /FARM-01-CDL/ })
-    expect(fila).toHaveTextContent('Excursión crítica')
+    expect(fila).toHaveTextContent('Fuera de rango')
     await userEvent.setup().click(within(fila).getByRole('button', { name: /ver cronología/i }))
     expect(within(await screen.findByRole('dialog')).getByRole('heading', { name: /fuera del rango 2-8/i })).toBeVisible()
   })
@@ -195,7 +195,7 @@ describe('AlertasPage (RF-09, RF-10, HU-20/21/23/27/41)', () => {
 
     await userEvent.setup().click(within(fila()).getByRole('button', { name: /reconocer alerta/i }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/no se pudo marcar la alerta de FARM-01-CDL como reconocida/i)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no se pudo reconocer la alerta de FARM-01-CDL/i)
   })
 
   it('informa el 403 al reconocer en vez de un error genérico', async () => {
@@ -234,11 +234,11 @@ describe('AlertasPage (RF-09, RF-10, HU-20/21/23/27/41)', () => {
 
   it('un filtro sin pendientes no declara que todo está en orden mientras falte confirmar el resto', () => {
     montar([])
-    expect(screen.getByText('No hay alertas pendientes de reconocimiento.')).toBeVisible()
+    expect(screen.getByText('No hay alertas pendientes.')).toBeVisible()
     expect(screen.queryByText('Todo en orden')).not.toBeInTheDocument()
-    const actividad = screen.getByText('Actividad reciente y estadísticas').closest('details')
+    const actividad = screen.getByText('Actividad reciente').closest('details')
     expect(actividad).not.toHaveAttribute('open')
-    expect(actividad).toContainElement(screen.getByRole('region', { name: 'Incidentes operativos' }))
+    expect(actividad).toContainElement(screen.getByRole('region', { name: 'Incidentes de equipos' }))
   })
 
   it.each([
@@ -255,7 +255,7 @@ describe('AlertasPage (RF-09, RF-10, HU-20/21/23/27/41)', () => {
   it('no muestra esqueleto durante un refresco en segundo plano', () => {
     montar([alerta()], { cargando: false, refrescando: true })
 
-    expect(screen.getByRole('row', { name: /FARM-01-CDL/ })).toHaveTextContent('Excursión crítica')
+    expect(screen.getByRole('row', { name: /FARM-01-CDL/ })).toHaveTextContent('Fuera de rango')
     expect(screen.getByRole('region', { name: 'Alertas' })).not.toHaveAttribute('aria-busy')
     expect(screen.queryByText('Cargando…')).not.toBeInTheDocument()
   })
@@ -263,7 +263,7 @@ describe('AlertasPage (RF-09, RF-10, HU-20/21/23/27/41)', () => {
   it('muestra aviso de límite con 200 resultados', () => {
     montar([alerta()], { limiteAlcanzado: true })
 
-    expect(screen.getByText(/se muestran las 200 alertas más recientes/i)).toBeInTheDocument()
+    expect(screen.getByText(/solo las 200 más recientes/i)).toBeInTheDocument()
   })
 
   it('error de carga ofrece volver a intentar', async () => {
@@ -306,10 +306,10 @@ describe('Evidencia de la excursión y estado del correo (outcomes 2 y 6)', () =
     sesionCon('farmaceutico')
   })
 
-  it('muestra pico (1 decimal), duración legible e Histórica', () => {
+  it('muestra pico (1 decimal), duración legible y «Detectada tarde»', () => {
     montar([alerta({ temperatura_pico: 11.54, duracion_s: 185, historica: true })])
 
-    expect(screen.getAllByText('Histórica').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Detectada tarde').length).toBeGreaterThan(0)
     expect(document.body.textContent).toMatch(/11\.5\u202F°C/)
     expect(document.body.textContent).toMatch(/3\u00a0min 5\u00a0s/)
     expect(document.body.textContent).not.toMatch(/3:05/)
@@ -318,7 +318,7 @@ describe('Evidencia de la excursión y estado del correo (outcomes 2 y 6)', () =
   it('no inventa evidencia en alertas anteriores a la migración', () => {
     montar([alerta()])
 
-    expect(screen.queryByText('Histórica')).not.toBeInTheDocument()
+    expect(screen.queryByText('Detectada tarde')).not.toBeInTheDocument()
     expect(screen.queryByText(/^Pico/)).not.toBeInTheDocument()
     expect(screen.getByText('Sin pico registrado')).toBeInTheDocument()
   })
@@ -376,7 +376,7 @@ describe('AlertasPage: foco y contexto con pocas filas (DIRECTION §6 y §13)', 
     const ahora = screen.getByRole('region', { name: 'Equipos ahora' })
     expect(within(ahora).getByText('FARM-01-CDL')).toBeInTheDocument()
     expect(within(ahora).getByText(/^5\.2\s°C$/)).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Cómo se atiende una alerta' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Cómo atender una alerta' })).toBeInTheDocument()
   })
 
   it('con atendidas recientes no repite la guía', () => {
@@ -389,7 +389,7 @@ describe('AlertasPage: foco y contexto con pocas filas (DIRECTION §6 y §13)', 
     montar([alerta()])
 
     expect(screen.getByRole('region', { name: 'Atendidas recientemente' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Cómo se atiende una alerta' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Cómo atender una alerta' })).not.toBeInTheDocument()
   })
 })
 
@@ -490,7 +490,7 @@ describe('HU-52: el enlace del correo abre la alerta (?id)', () => {
   it('si tampoco está en «Todas» lo dice, sin abrir nada', async () => {
     const { valor } = montarEn('/alertas?id=no-existe', [alerta({ id: 'al-1' })], { filtro: 'todas' })
 
-    expect(await screen.findByText(/no encontramos la alerta del enlace/i)).toBeInTheDocument()
+    expect(await screen.findByText(/no encontramos esa alerta/i)).toBeInTheDocument()
     expect(valor.setFiltro).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
@@ -499,7 +499,7 @@ describe('HU-52: el enlace del correo abre la alerta (?id)', () => {
     const { valor } = montarEn('/alertas?id=al-1', [], { cargando: true })
 
     expect(valor.setFiltro).not.toHaveBeenCalled()
-    expect(screen.queryByText(/no encontramos la alerta del enlace/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/no encontramos esa alerta/i)).not.toBeInTheDocument()
   })
 
   it('al cerrar el panel el id sale de la URL y el foco vuelve a la fila', async () => {
@@ -540,10 +540,33 @@ describe('HU-54: el enlace del correo SIN_DATOS lleva al rail de incidentes', ()
     montarEn('/alertas', [])
 
     const rail = screen.getByRole('complementary', { name: 'Contexto operativo' })
-    const tarjeta = within(rail).getByRole('region', { name: 'Incidentes operativos' })
+    const tarjeta = within(rail).getByRole('region', { name: 'Incidentes de equipos' })
     const [item] = within(tarjeta).getAllByRole('listitem')
     expect(item).toHaveTextContent('FARM-02-CDL')
     expect(item).toHaveTextContent('Sin datos')
     expect(within(tarjeta).getByText('1 activo')).toBeInTheDocument()
+  })
+
+  it('con alertas en la lista, avisa del incidente activo encima de la tabla', () => {
+    sesionCon('farmaceutico')
+    useIncidentesOperativos.mockReturnValue({ incidentes: [sinDatos], cargando: false, errorCarga: false, consultar: vi.fn() })
+    montarEn('/alertas', [alerta()])
+
+    const [aviso] = screen.getAllByRole('link', { name: 'Ver 1 incidente activo' })
+    expect(aviso).toBeVisible()
+    expect(aviso).toHaveAttribute('href', '#incidentes-operativos')
+    expect(aviso.compareDocumentPosition(screen.getByRole('table')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('sin incidentes activos no muestra el aviso encima de la tabla', () => {
+    sesionCon('farmaceutico')
+    useIncidentesOperativos.mockReturnValue({ incidentes: [], cargando: false, errorCarga: false, consultar: vi.fn() })
+    montarEn('/alertas', [alerta()])
+
+    const tabla = screen.getByRole('table')
+    const antesDeTabla = screen
+      .queryAllByRole('link', { name: /incidentes? activos?/i })
+      .filter((enlace) => enlace.compareDocumentPosition(tabla) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(antesDeTabla).toHaveLength(0)
   })
 })

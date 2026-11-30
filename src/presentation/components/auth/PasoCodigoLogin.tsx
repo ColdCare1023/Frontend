@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useReducedMotion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Check, CircleAlert, Clock, Info, Loader2, MailCheck, RotateCw } from 'lucide-react'
+import { ArrowLeft, Check, CircleAlert, Clock, Info, Loader2, RotateCw } from 'lucide-react'
 
 import { useAuthStore } from '@/application/stores/authStore'
 import { formatearMinSeg, useCuentaRegresiva } from '@/application/hooks/useCuentaRegresiva'
@@ -211,9 +211,6 @@ export function PasoCodigoLogin({
       </button>
 
       <div className="mb-7">
-        <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-primary-tint text-primary ring-1 ring-inset ring-primary/15">
-          <MailCheck className="size-5" aria-hidden />
-        </div>
         <h1 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.03em] text-foreground">
           {t('loginCodigo.titulo')}
         </h1>
@@ -320,7 +317,6 @@ export function PasoCodigoLogin({
               ) : (
                 <>
                   <span>{t('loginCodigo.verificar')}</span>
-                  <ArrowRight className="size-4" aria-hidden />
                 </>
               )}
             </span>

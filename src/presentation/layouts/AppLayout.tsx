@@ -36,8 +36,8 @@ function usePrecargaOciosa() {
 
 /**
  * Shell de las rutas protegidas (spec:shell, DIRECTION §7/§12):
- * - Riel de 240/72 px desde 1024 px (en 1024–1279 arranca compacto si no hay
- *   preferencia). Su ancho cambia sin animar —antes un spring de `width`
+ * - Riel de 240/72 px desde 1024 px, expandido con etiquetas salvo que la
+ *   persona lo contraiga. Su ancho cambia sin animar —antes un spring de `width`
  *   reflowaba el `main` y redimensionaba la gráfica en cada fotograma—; solo
  *   las etiquetas cambian.
  * - Bajo 1024 px, cajón con la misma navegación.
@@ -94,7 +94,7 @@ export function AppLayout() {
             className="sticky top-0 hidden h-dvh w-(--ancho-riel) shrink-0 flex-col overflow-hidden border-r border-border bg-riel lg:flex"
           >
             <div className={cn('flex h-14 shrink-0 items-center border-b border-border px-4', colapsado && 'justify-center px-0')}>
-              <ColdCareBrand subtitulo={colapsado ? undefined : t('app.subtitulo')} className={cn('[&_svg]:size-9', colapsado && '[&>div]:sr-only')} />
+              <ColdCareBrand className={cn('[&_svg]:size-9', colapsado && '[&>div]:sr-only')} />
             </div>
             <NavegacionPrincipal etiquetaNav={t('nav.principal')} sufijoId="nav-escritorio" compacto={colapsado} />
             <div className="shrink-0 space-y-1 border-t border-border p-3">
@@ -129,7 +129,7 @@ export function AppLayout() {
               >
                 <DialogPrimitive.Title className="sr-only">{t('app.nombre')}</DialogPrimitive.Title>
                 <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border pr-2 pl-4">
-                  <ColdCareBrand subtitulo={t('app.subtitulo')} className="[&_svg]:size-9" />
+                  <ColdCareBrand className="[&_svg]:size-9" />
                   <DialogPrimitive.Close
                     aria-label={t('comunes.cerrar')}
                     className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-(--radius-field) text-muted transition-colors hover:bg-surface-hover hover:text-foreground"

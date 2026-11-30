@@ -1,7 +1,6 @@
 import { memo, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDownRight, ArrowUpRight, ChevronDown, Hourglass } from 'lucide-react'
-import { IconoAire, IconoHumedad, IconoPuertaAbierta, IconoPuertaCerrada } from '../../components/ui/iconos-camara'
+import { ArrowDownRight, ArrowUpRight, ChevronDown } from 'lucide-react'
 
 import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
 import { duracionBreve } from '@/lib/formato'
@@ -11,6 +10,7 @@ import { DECIMALES_HUMEDAD } from '../../components/ui/formato-cifra'
 import { useSegundosDesde } from '../../hooks/useReloj'
 import { aperturasEnSerie, estadoPuerta, fallaSensor } from './puerta'
 import { submuestrear } from './utilidades'
+import type { PeriodoCurva } from '@/domain/value-objects/PeriodoCurva'
 
 /** Sparkline SVG en línea (PERF B3: sin ECharts). Decorativa: el valor ya se dice. */
 function Sparkline({ valores, className }: { valores: readonly number[]; className?: string }) {
@@ -29,7 +29,6 @@ function Sparkline({ valores, className }: { valores: readonly number[]; classNa
 }
 
 function Metrica({
-  icono: Icono,
   etiqueta,
   valor,
   unidad,
@@ -42,7 +41,6 @@ function Metrica({
   textoDelta,
   mostrarTendencia,
 }: {
-  icono: React.ComponentType<{ className?: string }>
   etiqueta: string
   valor: number | null | undefined
   unidad: string
@@ -64,14 +62,7 @@ function Metrica({
   )
   return (
     <div className="flex min-w-0 flex-col @[27rem]:px-3 @[27rem]:first:pl-0 @[27rem]:last:pr-0">
-      <dt className="flex items-center gap-2 text-meta font-medium text-muted">
-        {/* Color por magnitud: rosa para el aire (calor), cian para la humedad. */}
-        <Icono
-          aria-hidden
-          className={clsx('size-5 shrink-0', campo === 'temperatura_ambiental' ? 'text-accent-hover' : 'text-secondary-hover')}
-        />
-        <span className="whitespace-nowrap">{etiqueta}</span>
-      </dt>
+      <dt className="text-meta font-medium whitespace-nowrap text-muted">{etiqueta}</dt>
       {fallo || valor == null ? (
         <dd className="mt-1 text-meta font-medium text-warning-700">
           {/* El rol va en un span: un <dd> con role deja de ser dd y rompe el <dl> (axe definition-list). */}
@@ -112,8 +103,9 @@ const TEXTO_FALLA: Record<'temperatura_ambiental' | 'humedad_ambiental', string>
   humedad_ambiental: 'dashboard.fallaSensorHumedad',
 }
 
-/** «1 h», «24 h» o «7 d»: la misma etiqueta del selector de la curva. */
-function ventanaCorta(horas: number, t: (clave: string) => string): string {
+/** «1 h», «24 h» o «7 d»: la misma etiqueta del selector de la curva («periodo» si se fijaron fechas). */
+function ventanaCorta(horas: number, t: (clave: string) => string, conPeriodo = false): string {
+  if (conPeriodo) return t('dashboard.ventanaPeriodoCorta')
   if (horas === 1) return t('dashboard.ventana1h')
   if (horas === 24) return t('dashboard.ventana24h')
   return t('dashboard.ventana7d')
@@ -154,6 +146,7 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
   umbralPuertaEquipo = null,
   recorte = null,
   puertaEnVivo = null,
+  periodo = null,
 }: {
   ultima: LecturaTermica | null
   serie: readonly LecturaTermica[]
@@ -167,6 +160,8 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
   recorte?: { mostradas: number; total: number } | null
   /** HU-35 esc. 1: cambio de puerta en vivo (evento SSE `puerta`) del equipo mostrado. */
   puertaEnVivo?: { abierta: boolean; desde: string } | null
+  /** HU-31 esc. 4: periodo de la curva fijado con las fechas del panel de filtros. */
+  periodo?: PeriodoCurva | null
 }) {
   const { t } = useTranslation()
   const [mostrarTendencia, setMostrarTendencia] = useState(false)
@@ -189,24 +184,12 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
       </div>
     ) : (
       <dl className="grid grid-cols-2 gap-3 @[27rem]:grid-cols-3 @[27rem]:divide-x @[27rem]:divide-border">
-        {[
-          [IconoAire, t('dashboard.ambienteCorto')],
-          [IconoHumedad, t('dashboard.humedadCorta')],
-          [IconoPuertaCerrada, t('dashboard.puerta')],
-        ].map(([Icono, etiqueta]) => {
-          const I = Icono as React.ComponentType<{ className?: string }>
-          return (
-            <div key={etiqueta as string} className="flex min-w-0 flex-col @[27rem]:px-3 @[27rem]:first:pl-0 @[27rem]:last:pr-0">
-              <dt className="flex items-center gap-2 text-meta font-medium text-muted">
-                <I aria-hidden className="size-5 shrink-0 text-faint" />
-                <span className="whitespace-nowrap">{etiqueta as string}</span>
-              </dt>
-              <dd className="mt-1 flex items-center gap-1 text-metric text-faint">
-                <Hourglass aria-hidden className="size-4 text-nodata-700" />—
-              </dd>
-            </div>
-          )
-        })}
+        {[t('dashboard.ambienteCorto'), t('dashboard.humedadCorta'), t('dashboard.puerta')].map((etiqueta) => (
+          <div key={etiqueta} className="flex min-w-0 flex-col @[27rem]:px-3 @[27rem]:first:pl-0 @[27rem]:last:pr-0">
+            <dt className="text-meta font-medium whitespace-nowrap text-muted">{etiqueta}</dt>
+            <dd className="mt-1 text-metric text-faint">—</dd>
+          </div>
+        ))}
       </dl>
     )
   } else {
@@ -219,7 +202,6 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
     contenido = (
       <dl className="grid grid-cols-2 gap-3 @[27rem]:grid-cols-3 @[27rem]:divide-x @[27rem]:divide-border">
         <Metrica
-          icono={IconoAire}
           etiqueta={t('dashboard.ambienteCorto')}
           valor={ultima.temperatura_ambiental}
           unidad="°C"
@@ -233,7 +215,6 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
           textoDelta={t('dashboard.variacionVsAnterior')}
         />
         <Metrica
-          icono={IconoHumedad}
           etiqueta={t('dashboard.humedadCorta')}
           valor={ultima.humedad_ambiental}
           unidad="%"
@@ -247,14 +228,7 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
           textoDelta={t('dashboard.variacionVsAnterior')}
         />
         <div className="col-span-2 flex min-w-0 flex-col @[27rem]:col-span-1 @[27rem]:px-3 @[27rem]:first:pl-0 @[27rem]:last:pr-0">
-          <dt className="flex items-center gap-2 text-meta font-medium text-muted">
-            {puerta.abiertaAhora ? (
-              <IconoPuertaAbierta aria-hidden className="size-5 shrink-0 text-warning-700 motion-safe:animate-(--animate-pop-in)" />
-            ) : (
-              <IconoPuertaCerrada aria-hidden className="size-5 shrink-0 text-primary-text" />
-            )}
-            <span className="whitespace-nowrap">{t('dashboard.puerta')}</span>
-          </dt>
+          <dt className="text-meta font-medium whitespace-nowrap text-muted">{t('dashboard.puerta')}</dt>
           <dd className={clsx('mt-1 text-title', puerta.abiertaAhora ? 'text-warning-700' : 'text-foreground')}>
             {/* Rol y testid en un span interno: un <dd> con role rompe el <dl> (axe definition-list). */}
             <span
@@ -297,7 +271,12 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
           {!puerta.sinSensor && (
             <>
               {mostrarTendencia && <dd className="mt-auto">
-                <TiraAperturas serie={serie} umbral={puerta.umbral} desde={hasta - horasVentana * 3_600_000} hasta={hasta} />
+                <TiraAperturas
+                  serie={serie}
+                  umbral={puerta.umbral}
+                  desde={periodo ? Date.parse(periodo.desde) : hasta - horasVentana * 3_600_000}
+                  hasta={periodo?.hasta ? Date.parse(periodo.hasta) : hasta}
+                />
               </dd>}
               {/* «5 aperturas · 24 h» cabe en la columna; la frase larga queda en el title. Con el
                   historial recortado el conteo es un mínimo («≥5»), no el total de la ventana.
@@ -312,7 +291,7 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
               >
                 {t(recorte ? 'dashboard.aperturasCortoParcial' : 'dashboard.aperturasCorto', {
                   count: aperturas,
-                  ventana: ventanaCorta(horasVentana, t).replace(' ', '\u00a0'),
+                  ventana: ventanaCorta(horasVentana, t, periodo !== null).replace(' ', '\u00a0'),
                 })}
               </dd>}
             </>

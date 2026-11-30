@@ -6,8 +6,6 @@
 export const CLAVE_SIDEBAR = 'coldcare-sidebar'
 export const ANCHO_EXPANDIDO = 240
 export const ANCHO_COLAPSADO = 72
-/** Bajo este ancho (1024–1279) el riel arranca colapsado si no hay preferencia. */
-export const ANCHO_RIEL_COMPLETO = 1280
 
 /** Preferencia guardada, o `null` si la persona nunca eligió. */
 export function leerPreferenciaSidebar(): boolean | null {
@@ -19,11 +17,14 @@ export function leerPreferenciaSidebar(): boolean | null {
   }
 }
 
-/** Colapsado al arrancar: la preferencia, o compacto en 1024–1279 (DIRECTION §7). */
+/**
+ * Colapsado al arrancar: solo si la persona lo eligió. Por defecto el riel
+ * va expandido en todo escritorio (antes compacto en 1024–1279, DIRECTION §7):
+ * los íconos solos no se entienden. A 1024 px quedan ~784 px de contenido;
+ * verificado sin scroll horizontal en todas las rutas (e2e full-role-matrix).
+ */
 export function leerColapsado(): boolean {
-  const preferencia = leerPreferenciaSidebar()
-  if (preferencia !== null) return preferencia
-  return typeof window !== 'undefined' && window.innerWidth < ANCHO_RIEL_COMPLETO
+  return leerPreferenciaSidebar() ?? false
 }
 
 export function guardarColapsado(colapsado: boolean): void {

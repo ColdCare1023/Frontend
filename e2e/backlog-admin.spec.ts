@@ -18,7 +18,7 @@ test('HU-30: el Químico Farmacéutico registra la calibración y ve la vencida 
   await entrarComo(page, 'Químico Farmacéutico')
 
   // Ficha del equipo en Monitoreo: el QF no entra a Dispositivos (solo admin).
-  await page.getByRole('button', { name: 'Detalles', exact: true }).click()
+  await page.getByRole('button', { name: 'Ver equipo', exact: true }).click()
   const panel = page.getByRole('dialog')
   await panel.getByRole('button', { name: 'Registrar calibración' }).click()
   await panel.getByLabel('Fecha de calibración').fill(diaLocal(-400))
@@ -33,10 +33,10 @@ test('HU-30: el Químico Farmacéutico registra la calibración y ve la vencida 
   await panel.getByRole('button', { name: 'Cerrar' }).first().click()
 
   // La curva del equipo en pantalla avisa de la condición documental.
-  await expect(page.getByRole('note').filter({ hasText: 'La calibración del sensor venció' })).toBeVisible()
+  await expect(page.getByRole('note').filter({ hasText: 'Calibración vencida desde el' })).toBeVisible()
 
   await irA(page, '/historial?device_id=FARM-01-CDL')
-  await expect(page.getByRole('note', { name: 'Calibración vencida' })).toContainText('FARM-01-CDL: la calibración del sensor venció')
+  await expect(page.getByRole('note', { name: 'Calibración vencida' })).toContainText('FARM-01-CDL: calibración vencida desde')
   await expect(page.getByRole('img', { name: 'Capturada con la calibración vencida' }).first()).toBeVisible()
 })
 
@@ -92,7 +92,7 @@ test('HU-46 / P-12: el administrador ve el rechazo 409, registra, activa y desac
   await expect(seccion.getByTestId('version-modelo-demo-4.0.0')).toContainText('Activa')
   // Activada la versión, el backend (demo) informa la preventiva en operación.
   await expect(preventiva).toHaveAttribute('data-situacion', 'operativa')
-  await expect(preventiva).toContainText('Modelo preventivo demo-4.0.0')
+  await expect(preventiva).toContainText('Versión demo-4.0.0 activa y aprobada')
 
   // P-12: desactivarla, con motivo, deja el registro sin versión activa y la preventiva vuelve a la línea base.
   await seccion.getByRole('button', { name: 'Desactivar la versión demo-4.0.0' }).click()
@@ -135,17 +135,20 @@ test('HU-47 / HU-18: la evidencia es del QF y del auditor; el técnico no recibe
   await entrarComo(page, 'Técnico de Farmacia')
   await irA(page, '/historial')
   await page.getByRole('button', { name: /Ver detalle de la lectura/ }).first().click()
+  // Los datos técnicos siguen disponibles, plegados.
+  await page.getByRole('button', { name: 'Datos técnicos' }).first().click()
   await expect(page.getByText('Hora del equipo').first()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Ver origen del riesgo' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '¿Por qué este riesgo?' })).toHaveCount(0)
 
   await entrarComo(page, 'Químico Farmacéutico')
   await irA(page, '/historial')
   await page.getByRole('button', { name: /Ver detalle de la lectura/ }).first().click()
-  await page.getByRole('button', { name: 'Ver origen del riesgo' }).click()
+  await page.getByRole('button', { name: '¿Por qué este riesgo?' }).click()
   const panel = page.getByRole('dialog')
   // En la demo, y solo en ella, la evidencia se rotula como ejemplo simulado.
   await expect(panel).toContainText('Ejemplo simulado')
-  await expect(panel).toContainText('Versión activa y aprobada al clasificar')
+  await panel.getByRole('button', { name: 'Detalles del modelo' }).click()
+  await expect(panel.getByText('Versión activa y aprobada al clasificar')).toBeVisible()
 })
 
 test('HU-53: sin campos de teléfono para SMS en usuarios ni en el responsable del equipo', async ({ page }) => {

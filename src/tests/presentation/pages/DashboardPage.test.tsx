@@ -250,7 +250,7 @@ describe('DashboardPage — HU-34: riesgo efectivo vs. clasificación IA', () =>
       lectura({ nivel_riesgo: 'riesgo_preventivo', riesgo_efectivo: 'excursion_critica', excursion_confirmada: true }),
     )
 
-    expect(screen.getAllByText(/excursión crítica/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/fuera de rango/i).length).toBeGreaterThan(0)
   })
 
   it('marca la excursión como confirmada cuando la regla directa la respalda', () => {
@@ -268,7 +268,10 @@ describe('DashboardPage — HU-34: riesgo efectivo vs. clasificación IA', () =>
     )
 
     expect(screen.queryByText(/temperatura salió del rango/i)).not.toBeInTheDocument()
-    expect(screen.getAllByText(/análisis automático sugiere revisar/i).length).toBeGreaterThan(0)
+    const aviso = screen.getByTestId('ia-divergente')
+    expect(aviso).toHaveTextContent(/análisis automático sugiere revisar/i)
+    // Visible sin acción extra: no queda dentro de un plegable cerrado.
+    expect(aviso.closest('details')).toBeNull()
   })
 })
 
@@ -422,7 +425,7 @@ describe('DashboardPage — bento P5c', () => {
     abrirRecientes()
     expect(screen.getByRole('heading', { name: 'Lecturas recientes' })).toBeInTheDocument()
     abrirDiagnostico()
-    expect(screen.getByRole('heading', { name: 'Estado operativo de equipos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Equipos' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mostrar Vacunas en el monitoreo' })).toBeInTheDocument()
     // La cinta de 24 h resume la disponibilidad en un nombre accesible.
     expect(screen.getByRole('img', { name: /Últimas 24 h de Vacunas/ })).toBeInTheDocument()
@@ -471,7 +474,7 @@ describe('DashboardPage — bento P5c', () => {
     ]
     renderizar(lectura())
     abrirDiagnostico()
-    expect(screen.getByRole('img', { name: /Buffer local: 120 de 30,000|Buffer local: 120 de 30.000|Buffer local: 120 de 30000/ })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Por enviar: 120 de 30,000|Por enviar: 120 de 30.000|Por enviar: 120 de 30000/ })).toBeInTheDocument()
     expect(screen.getByText(/Se perdieron 3 lecturas/)).toBeInTheDocument()
   })
 
@@ -805,7 +808,7 @@ describe('DashboardPage — HU-30: calibración para el Químico Farmacéutico',
 
   it('la curva avisa de la calibración vencida del equipo en pantalla', () => {
     renderizar(lectura())
-    expect(screen.getByRole('note')).toHaveTextContent(/La calibración del sensor venció el 1\/1\/2020/)
+    expect(screen.getByRole('note')).toHaveTextContent(/Calibración vencida desde el 1\/1\/2020/)
   })
 
   it.each([

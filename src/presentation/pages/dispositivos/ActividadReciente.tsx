@@ -1,29 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { CircleCheck, Hourglass, KeyRound, Link2, OctagonAlert, ShieldAlert, Thermometer, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { CircleAlert, CircleCheck, Hourglass, OctagonAlert, TriangleAlert } from 'lucide-react'
 
-import type { IncidenteOperativo } from '@/domain/entities/Dispositivo'
 import { duracionLegible, fechaHora, haceCuanto } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import { Esqueleto } from '../../components/ui/esqueleto'
 import { formatearTemperatura } from '../../components/ui/formato-cifra'
 import type { EventoEquipo } from './actividad'
 
-const ICONO_INCIDENTE: Record<IncidenteOperativo['tipo'], LucideIcon> = {
-  sin_datos: Hourglass,
-  monitoreo_suspendido: KeyRound,
-  excursion_no_verificada: ShieldAlert,
-  sensor_fault: Thermometer,
-  colision_clave: Link2,
-}
-
 function Icono({ evento }: { evento: EventoEquipo }) {
   const clase = 'mt-0.5 size-4 shrink-0'
   if (evento.tipo === 'critica') return <OctagonAlert aria-hidden className={cn(clase, 'text-critical')} />
   if (evento.tipo === 'preventiva') return <TriangleAlert aria-hidden className={cn(clase, 'text-warning-700')} />
   if (evento.tipo === 'recuperado') return <CircleCheck aria-hidden className={cn(clase, 'text-success-700')} />
-  const Tipo = ICONO_INCIDENTE[evento.incidente?.tipo ?? 'sin_datos'] ?? Hourglass
+  // Un solo icono por familia: reloj para «sin datos», círculo para el resto de incidentes.
+  const Tipo = (evento.incidente?.tipo ?? 'sin_datos') === 'sin_datos' ? Hourglass : CircleAlert
   return <Tipo aria-hidden className={cn(clase, 'text-nodata-700')} />
 }
 

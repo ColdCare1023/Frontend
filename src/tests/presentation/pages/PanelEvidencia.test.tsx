@@ -50,7 +50,7 @@ function estadoRotulado(): string | null {
 describe('PanelEvidencia (HU-47)', () => {
   it('con datos reales de un modelo experimental lo rotula como no aprobado, sin «Ejemplo simulado»', () => {
     montar(aEvidencia(api()))
-    expect(screen.getByText('Modelo experimental (no aprobado).')).toBeInTheDocument()
+    expect(screen.getByText('Modelo en prueba (no aprobado).')).toBeInTheDocument()
     expect(screen.queryByText(/Ejemplo simulado/)).not.toBeInTheDocument()
     expect(screen.queryByText('Probabilidades ilustrativas')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Probabilidades del modelo' })).toBeInTheDocument()
@@ -67,7 +67,7 @@ describe('PanelEvidencia (HU-47)', () => {
   it('con una versión aprobada responde «Sí» y no rotula experimental', () => {
     montar(aEvidencia(api({ ia_experimental: false, version_era_activa_y_aprobada_en_ese_momento: true, version_activa_en_ese_momento: '4.0.0-binario' })))
     expect(screen.getByTestId('version-aprobada-al-clasificar')).toHaveTextContent('Sí')
-    expect(screen.queryByText('Modelo experimental (no aprobado).')).not.toBeInTheDocument()
+    expect(screen.queryByText('Modelo en prueba (no aprobado).')).not.toBeInTheDocument()
   })
 
   it('inferencia del preventivo activo y aprobado (backend con registro): «Sí» y política «Versión aprobada»', () => {
@@ -88,7 +88,7 @@ describe('PanelEvidencia (HU-47)', () => {
     expect(screen.getByTestId('version-aprobada-al-clasificar')).toHaveTextContent(/^Sí$/)
     expect(screen.getByText('Versión aprobada')).toBeInTheDocument()
     expect(screen.getByText('30 min')).toBeInTheDocument()
-    expect(screen.queryByText('Modelo experimental (no aprobado).')).not.toBeInTheDocument()
+    expect(screen.queryByText('Modelo en prueba (no aprobado).')).not.toBeInTheDocument()
   })
 
   it('sin inferencia del modelo no afirma ni niega la aprobación', () => {
@@ -100,7 +100,7 @@ describe('PanelEvidencia (HU-47)', () => {
     montar({ ...aEvidencia(api()), datos_simulados: true })
     expect(screen.getByText(/Ejemplo simulado/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Probabilidades ilustrativas' })).toBeInTheDocument()
-    expect(screen.queryByText('Modelo experimental (no aprobado).')).not.toBeInTheDocument()
+    expect(screen.queryByText('Modelo en prueba (no aprobado).')).not.toBeInTheDocument()
   })
 })
 
@@ -195,7 +195,7 @@ describe('PanelEvidencia: predicción preventiva (HU-18/HU-47)', () => {
     expect(bloque.getByText('p-1.2.0')).toBeInTheDocument()
     expect(bloque.getByText('30 min')).toBeInTheDocument()
     expect(bloque.getByText('ds18b20+sht31')).toBeInTheDocument()
-    expect(bloque.getByText('Riesgo preventivo')).toBeInTheDocument()
+    expect(bloque.getByText('A punto de salir del rango')).toBeInTheDocument()
     expect(bloque.getByText('72.0 %')).toBeInTheDocument()
     expect(bloque.getByText('Versión no aprobada')).toBeInTheDocument()
     expect(bloque.getByText('Experimental')).toBeInTheDocument()
@@ -257,5 +257,111 @@ describe('PanelEvidencia: predicción preventiva (HU-18/HU-47)', () => {
   ])('sin inferencia (%s) el horizonte queda en guion', (_caso, campos) => {
     montar(aEvidencia(api({ modelo_version: null, horizonte_min: null, ...campos })))
     expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('—')
+  })
+})
+
+/**
+ * HU-47 esc. 1: «excursion_critica se muestra, cuando corresponda, como
+ * resultado independiente de la regla determinista y no como probabilidad del
+ * modelo». Lectura a 9.4 °C: la regla confirma la excursión y el riesgo
+ * efectivo es crítico, mientras el modelo (binario) conserva su propia clase y
+ * sus dos probabilidades.
+ */
+describe('PanelEvidencia: excursión confirmada por la regla (HU-47 esc. 1)', () => {
+  const excursion = () =>
+    aEvidencia(
+      api({
+        modelo_version: 'p-1.0.0',
+        ia_experimental: false,
+        vector_features: { temperatura_interna: 9.4, temperatura_ambiental: 24.1 },
+        probabilidades_por_clase: { normal: 0.35, riesgo_preventivo: 0.65 },
+        clasificacion_final: 'riesgo_preventivo',
+        confianza: 0.65,
+        excursion_confirmada: true,
+        riesgo_efectivo: 'excursion_critica',
+        estado_riesgo: 'excursion_critica',
+      }),
+    )
+  const lecturaExcursion = { ...LECTURA, temperatura_interna: 9.4, riesgo_efectivo: 'excursion_critica', excursion_confirmada: true } as LecturaTermica
+
+  it('la regla independiente dice que la temperatura salió de 2–8 °C y el riesgo efectivo es la excursión crítica', () => {
+    montar(excursion(), lecturaExcursion)
+    expect(screen.getByText(/^Regla de 2⁠–⁠8 °C:/)).toHaveTextContent(
+      'Regla de 2⁠–⁠8 °C: La temperatura salió del rango esperado de 2⁠–⁠8 °C.',
+    )
+    expect(screen.queryByText(/Sin excursión confirmada/)).not.toBeInTheDocument()
+    expect(estadoRotulado()).toBe('excursion_critica')
+  })
+
+  it('la excursión no aparece como clase ni como probabilidad del modelo', () => {
+    montar(excursion(), lecturaExcursion)
+    // Clase del modelo: la suya (riesgo preventivo), no la excursión de la regla.
+    const clase = screen.getByText('Sugerencia del modelo').parentElement as HTMLElement
+    expect(within(clase).getByText('A punto de salir del rango')).toBeInTheDocument()
+    expect(within(clase).queryByText('Fuera de rango')).not.toBeInTheDocument()
+    // Probabilidades: solo las dos clases del modelo, con sus valores.
+    const probabilidades = screen.getByRole('heading', { name: 'Probabilidades del modelo' }).parentElement as HTMLElement
+    expect(within(probabilidades).getByText('Normal')).toBeInTheDocument()
+    expect(within(probabilidades).getByText('A punto de salir del rango')).toBeInTheDocument()
+    expect(within(probabilidades).getByText('35.0 %')).toBeInTheDocument()
+    expect(within(probabilidades).getByText('65.0 %')).toBeInTheDocument()
+    expect(within(probabilidades).queryByText('Fuera de rango')).not.toBeInTheDocument()
+    expect(within(probabilidades).getAllByText(/%$/)).toHaveLength(2)
+  })
+
+  it('conserva versión, vector de entrada y hora de la inferencia', () => {
+    montar(excursion(), lecturaExcursion)
+    expect(screen.getAllByText('p-1.0.0').length).toBeGreaterThan(0)
+    const entrada = screen.getByRole('heading', { name: 'Datos de entrada del modelo' }).parentElement as HTMLElement
+    expect(within(entrada).getByText('9.4')).toBeInTheDocument()
+    expect(within(entrada).getByText('24.1')).toBeInTheDocument()
+    const fecha = screen.getByText('Fecha de clasificación').parentElement as HTMLElement
+    expect(fecha).not.toHaveTextContent('—')
+  })
+})
+
+/**
+ * Revisión R5 (HU-18 esc. 4 / HU-04 esc. 4): el panel muestra lo que el
+ * backend declara (tipo de modelo, declaración del horizonte, clase del
+ * modelo) y rotula el estado «no aplica sin puerta» del preventivo.
+ */
+describe('PanelEvidencia: contexto declarado de la inferencia (R5)', () => {
+  it('muestra el tipo de modelo y «sin horizonte» declarado para el legado', () => {
+    montar(aEvidencia(api({
+      modelo_tipo: 'legado', horizonte_declaracion: 'sin_horizonte', horizonte_min: null,
+      feature_schema_version: 'legado_termico_v1', clase_modelo: 'normal',
+    })))
+    expect(screen.getByTestId('modelo-tipo')).toHaveTextContent('Modelo legado (evalúa la lectura actual)')
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('Sin horizonte: el modelo legado evalúa la lectura actual')
+    expect(screen.getByText('legado_termico_v1')).toBeInTheDocument()
+  })
+
+  it('«no consta» del preventivo no se presenta como «sin horizonte»', () => {
+    montar(aEvidencia(api({ modelo_tipo: 'preventivo', horizonte_declaracion: 'no_consta', horizonte_min: null })))
+    expect(screen.getByTestId('modelo-tipo')).toHaveTextContent('Modelo preventivo')
+    expect(screen.getByTestId('horizonte-modelo')).toHaveTextContent('No consta')
+  })
+
+  it('la clase del modelo sale de `clase_modelo`, nunca de la excursión de la regla', () => {
+    montar(aEvidencia(api({ clasificacion_final: 'excursion_critica', riesgo_efectivo: 'excursion_critica', clase_modelo: null })))
+    expect(screen.getByTestId('clase-modelo')).toHaveTextContent('Sin clasificación')
+    expect(screen.getByTestId('clase-modelo')).not.toHaveTextContent(/excursión/i)
+  })
+
+  it('con un backend anterior (sin `clase_modelo`) tampoco muestra excursión crítica como clase del modelo', () => {
+    montar(aEvidencia(api({ clasificacion_final: 'excursion_critica', riesgo_efectivo: 'excursion_critica' })))
+    expect(screen.getByTestId('clase-modelo')).toHaveTextContent('Sin clasificación')
+    expect(screen.getByTestId('clase-modelo')).not.toHaveTextContent(/excursión/i)
+  })
+
+  it('rotula el estado NO_APLICA_SIN_PUERTA del nodo sin MC-38 y su motivo', () => {
+    montar(aEvidencia(api({
+      prediccion_preventiva: {
+        modo: 'sombra', estado: 'NO_APLICA_SIN_PUERTA', clase: null, puntuacion: null, motivo: 'dispositivo_sin_mc38',
+      },
+    })))
+    const bloque = within(screen.getByRole('region', { name: 'Predicción preventiva' }))
+    expect(bloque.getByText('No aplica: el equipo no tiene sensor de puerta')).toBeInTheDocument()
+    expect(bloque.getByText('El equipo no tiene sensor de puerta; el modelo lo necesita')).toBeInTheDocument()
   })
 })

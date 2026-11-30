@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, CalendarClock, CircleCheck, Hourglass, OctagonAlert, TriangleAlert } from 'lucide-react'
+import { CalendarClock, CircleCheck, Hourglass, OctagonAlert, TriangleAlert } from 'lucide-react'
 
 import { fechaDia, fechaHora } from '@/lib/formato'
 import { clsx } from 'clsx'
@@ -86,8 +86,7 @@ export const LineaEstado = memo(function LineaEstado({
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
           {texto}
         </span>
-        <span className="shrink-0 font-medium max-sm:sr-only">{t('dashboard.lineaEstado.revisarAlertas')}</span>
-        <ArrowRight aria-hidden className="size-4 shrink-0" />
+        <span className="shrink-0 font-medium underline-offset-2 max-sm:sr-only">{t('dashboard.lineaEstado.revisarAlertas')}</span>
       </a>
     )
   }
@@ -134,7 +133,6 @@ export const LineaEstado = memo(function LineaEstado({
         {texto}
       </span>
       <span className="shrink-0 font-medium max-sm:sr-only">{t('dashboard.lineaEstado.verEquipo')}</span>
-      <ArrowRight aria-hidden className="size-4 shrink-0" />
     </button>
   )
 })

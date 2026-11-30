@@ -20,7 +20,7 @@ test('HU-36: la curva y el resumen cubren el periodo y la tabla pagina en el ser
   await expect(resultados).toBeVisible()
   const total = Number((await resultados.textContent())?.match(/(\d+)/)?.[1])
   await page.getByText('Curva del periodo', { exact: true }).filter({ visible: true }).click()
-  await expect(page.getByText(/Promedio y mín\.–máx\. cada 1\s*min/)).toBeVisible()
+  await expect(page.getByText(/Promedio cada 1\s*min/)).toBeVisible()
   await expect(page.locator('#historial-grafica canvas').first()).toBeVisible()
 
   const tabla = page.locator('[role="region"][aria-label="Historial de lecturas"]')
@@ -67,7 +67,12 @@ test('HU-26: el auditor elige la cadena del sistema y la verifica con su alcance
   await page.getByRole('button', { name: 'Revisar integridad' }).click()
   await expect(page.getByRole('heading', { name: 'No se detectaron cambios' })).toBeVisible()
   await expect(page.getByText('Cadena verificada')).toBeVisible()
-  await expect(page.getByTestId('alcance-verificacion')).toContainText('DIGEMID')
+  const alcance = page.getByTestId('alcance-verificacion')
+  await expect(alcance).toBeVisible()
+  await expect(alcance).toContainText('DIGEMID')
+  await expect(alcance).toContainText('No equivale a inmutabilidad ni certifica toda la historia del dato')
+  await expect(alcance).toContainText('una reescritura completa podría no detectarse')
+  await expect(alcance).toContainText('protege mientras la clave siga secreta')
 })
 
 test('HU-37: una lectura alterada en el periodo se rotula «Corrupta» con su ID', async ({ page }) => {
@@ -78,11 +83,11 @@ test('HU-37: una lectura alterada en el periodo se rotula «Corrupta» con su ID
   await page.getByRole('button', { name: 'Simular inconsistencia (demo)' }).click()
   await expect(page.getByText('Alteración detectada')).toBeVisible()
   const dia = (f: Date) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
-  await page.locator('summary').filter({ hasText: 'Verificar por dispositivo y periodo' }).click()
+  await page.locator('summary').filter({ hasText: 'Revisar un equipo por fechas' }).click()
   await page.locator('#seg-device').fill('FARM-01-CDL')
   await page.locator('#seg-desde').fill(dia(new Date(Date.now() - 8 * 86_400_000)))
   await page.locator('#seg-hasta').fill(dia(new Date()))
-  await page.getByRole('button', { name: 'Verificar segmento' }).click()
+  await page.getByRole('button', { name: 'Revisar periodo' }).click()
   const resultado = page.getByTestId('resultado-segmento')
   await expect(resultado).toContainText('Se detectó un cambio en el periodo')
   const corrupta = resultado.locator('li[data-estado="corrupto"]')

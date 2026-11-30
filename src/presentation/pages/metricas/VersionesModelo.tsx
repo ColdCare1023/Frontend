@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { GitBranch, Lock, Plus, PowerOff, TriangleAlert } from 'lucide-react'
+import { TriangleAlert } from 'lucide-react'
 
 import {
   MOTIVO_DESACTIVACION_MAX,
@@ -201,8 +201,7 @@ export function VersionesModelo({
     <section aria-labelledby="versiones-modelo-titulo" className={cn('superficie p-4 xl:p-5', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-72">
-          <h2 ref={titulo} id="versiones-modelo-titulo" tabIndex={-1} className="flex items-center gap-2 text-title text-foreground outline-none">
-            <GitBranch aria-hidden className="size-4 text-muted" />
+          <h2 ref={titulo} id="versiones-modelo-titulo" tabIndex={-1} className="text-title text-foreground outline-none">
             {t('metricasIA.versiones.titulo')}
           </h2>
           <p className="text-meta text-muted">{t('metricasIA.versiones.descripcion')}</p>
@@ -222,12 +221,10 @@ export function VersionesModelo({
               setRegistroAbierto(true)
             }}
           >
-            <Plus aria-hidden />
             {t('metricasIA.versiones.registrar')}
           </Button>
         ) : (
-          <p className="flex items-center gap-1.5 text-meta text-muted">
-            <Lock aria-hidden className="size-3.5 shrink-0" />
+          <p className="text-meta text-muted">
             {t('metricasIA.versiones.soloLectura')}
           </p>
         )}
@@ -575,7 +572,6 @@ function FilaVersion({
               aria-label={t('metricasIA.versiones.desactivarEtiqueta', { version: version.version })}
               onClick={(e) => onDesactivar(e.currentTarget)}
             >
-              <PowerOff aria-hidden />
               {t('metricasIA.versiones.desactivar')}
             </Button>
           ) : (

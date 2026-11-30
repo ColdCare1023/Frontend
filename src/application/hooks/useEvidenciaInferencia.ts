@@ -45,6 +45,13 @@ export interface EvidenciaInferencia {
   probabilities_calibrated?: boolean | null
   feature_vector: Record<string, number | boolean | null>
   horizon_min?: number | null
+  /**
+   * HU-18 esc. 4: qué modelo clasificó y cómo se declara su horizonte
+   * («sin_horizonte»: el legado clasifica el instante). null si el backend
+   * no lo informa (anterior) o no hubo inferencia.
+   */
+  model_type?: 'legado' | 'preventivo' | null
+  horizon_declaration?: 'con_horizonte' | 'sin_horizonte' | 'no_consta' | null
   feature_schema_version?: string | null
   operating_policy?: string | null
   excursion_confirmada: boolean
@@ -91,6 +98,10 @@ export interface InferenciaLecturaApi {
   estado_riesgo?: string | null
   ia_experimental: boolean
   horizonte_min?: number | null
+  /** HU-18 esc. 4 (R5): ausentes en backends anteriores. */
+  clase_modelo?: string | null
+  modelo_tipo?: string | null
+  horizonte_declaracion?: string | null
   feature_schema_version?: string | null
   politica_operativa?: string | null
   /** HU-18 esc. 4 (B5): ausente en backends anteriores. */
@@ -119,13 +130,27 @@ function aPrediccionPreventiva(api: InferenciaLecturaApi['prediccion_preventiva'
   }
 }
 
+/** Clases que puede producir el modelo (binario). `excursion_critica` es solo de la regla 2-8 °C. */
+const CLASES_DEL_MODELO = ['normal', 'riesgo_preventivo']
+
+/**
+ * HU-18 esc. 4: clase propuesta por el modelo. Con `clase_modelo` (backend
+ * R5) se usa tal cual; un backend anterior solo da `clasificacion_final`, que
+ * puede ser la excursión decidida por la regla: esa nunca se presenta como
+ * clase del modelo.
+ */
+function claseDelModelo(api: InferenciaLecturaApi): string | null {
+  if ('clase_modelo' in api) return CLASES_DEL_MODELO.includes(api.clase_modelo ?? '') ? (api.clase_modelo as string) : null
+  return api.clasificacion_final === 'excursion_critica' ? null : api.clasificacion_final
+}
+
 export function aEvidencia(api: InferenciaLecturaApi): EvidenciaInferencia {
   return {
     reading_id: api.lectura_id,
     model_version: api.modelo_version,
     inference_at: api.timestamp_inferencia,
     inference_status: api.estado_inferencia ?? null,
-    model_class: api.clasificacion_final,
+    model_class: claseDelModelo(api),
     probabilities: api.probabilidades_por_clase,
     probabilities_calibrated: typeof api.probabilidades_calibradas === 'boolean' ? api.probabilidades_calibradas : null,
     feature_vector: api.vector_features ?? {},
@@ -141,6 +166,12 @@ export function aEvidencia(api: InferenciaLecturaApi): EvidenciaInferencia {
     version_activa_y_aprobada: api.version_era_activa_y_aprobada_en_ese_momento ?? null,
     version_activa_en_ese_momento: api.version_activa_en_ese_momento ?? null,
     horizon_min: api.horizonte_min ?? null,
+    model_type: api.modelo_tipo === 'legado' || api.modelo_tipo === 'preventivo' ? api.modelo_tipo : null,
+    horizon_declaration:
+      api.horizonte_declaracion === 'con_horizonte' || api.horizonte_declaracion === 'sin_horizonte' ||
+      api.horizonte_declaracion === 'no_consta'
+        ? api.horizonte_declaracion
+        : null,
     feature_schema_version: api.feature_schema_version ?? null,
     operating_policy: api.politica_operativa ?? null,
     prediccion_preventiva: aPrediccionPreventiva(api.prediccion_preventiva),

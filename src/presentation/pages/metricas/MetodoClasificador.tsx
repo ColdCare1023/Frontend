@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { Info } from 'lucide-react'
 
 import type { MetricasModelo, MetricasPorClase } from '@/application/hooks/useModeloIA'
 import { fechaHora } from '@/lib/formato'
 import { cn } from '@/lib/utils'
+import { Detalles } from '../../components/ui/detalles'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 import { porcentaje } from './porcentaje'
 
@@ -31,8 +31,9 @@ export function ResultadosPorClase({ metricas: m, className }: { metricas: Metri
   return (
     <section aria-labelledby="clasificador-clases-titulo" className={cn('superficie flex min-w-0 flex-col p-4 xl:p-5', className)}>
       <h2 id="clasificador-clases-titulo" className="text-title text-foreground">{t('metricasIA.porClase')}</h2>
-      <p className="text-meta text-muted">{t('metricasIA.porClaseAyuda')}</p>
-      <p className="mt-2 text-body text-muted">{t('metricasIA.reglaIndependiente')}</p>
+      <p className="mt-1 text-body text-muted">
+        {t('metricasIA.reglaIndependiente', { normal: t('riesgo.normal'), preventivo: t('riesgo.riesgo_preventivo'), critico: t('riesgo.excursion_critica') })}
+      </p>
       {clases.length === 0 ? (
         <p className="mt-3 text-body text-muted">{t('metricasIA.sinClases')}</p>
       ) : (
@@ -66,10 +67,9 @@ export function ResultadosPorClase({ metricas: m, className }: { metricas: Metri
           </Table>
         </div>
       )}
-      <p className="mt-auto flex items-start gap-2 pt-3 text-meta text-muted">
-        <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        <span>{t('metricasIA.definicionesTabla')}</span>
-      </p>
+      <Detalles className="mt-auto pt-3" titulo={t('metricasIA.queSignifica')}>
+        <p className="text-meta text-muted">{t('metricasIA.definicionesTabla')}</p>
+      </Detalles>
     </section>
   )
 }
@@ -90,7 +90,6 @@ export function ComoSeEvaluo({ metricas: m, umbral, className }: { metricas: Met
           <span className="nums text-metric text-foreground">{pct(cv.mean)}</span>
           <span className="nums text-body text-muted">± {pct(cv.std)}</span>
         </p>
-        <p className="text-meta text-muted">{t('metricasIA.variacionReportada', { variacion: pct(cv.std) })}</p>
       </div>
 
       {cv.scores.length > 0 && (
@@ -128,12 +127,7 @@ export function ComoSeEvaluo({ metricas: m, umbral, className }: { metricas: Met
         </>
       )}
 
-      <dl className="mt-3 divide-y divide-border border-t border-border">
-        <div className="py-2.5">
-          <dt className="text-meta text-muted">{t('metricasIA.particiones')}</dt>
-          <dd className="text-body text-foreground">{t('metricasIA.agrupadasPorEscenario')}</dd>
-          <dd className="text-meta text-muted">{t('metricasIA.agrupacionAyuda')}</dd>
-        </div>
+      <dl className="mt-3 border-t border-border">
         <div className="py-2.5">
           <dt className="text-meta text-muted">{t('metricasIA.registrosConjunto')}</dt>
           <dd className="text-body text-foreground">
@@ -141,16 +135,23 @@ export function ComoSeEvaluo({ metricas: m, umbral, className }: { metricas: Met
           </dd>
           <dd className="text-meta text-muted">{t('metricasIA.totalRegistros', { total: entero(m.n_samples) })}</dd>
         </div>
-        <div className="py-2.5">
-          <dt className="text-meta text-muted">{t('metricasIA.queMide')}</dt>
-          <dd className="text-meta text-muted">
-            <strong className="font-medium text-foreground">{t('metricasIA.f1Ponderado')}:</strong> {t('metricasIA.definicionF1')}
-          </dd>
-          <dd className="mt-1 text-meta text-muted">
-            <strong className="font-medium text-foreground">{t('metricasIA.exactitudGeneral')}:</strong> {t('metricasIA.definicionExactitud')}
-          </dd>
-        </div>
       </dl>
+      <Detalles className="border-t border-border pt-1" titulo={t('metricasIA.queSignifica')}>
+        <dl className="space-y-2 text-meta text-muted">
+          <div>
+            <dt className="font-medium text-foreground">{t('metricasIA.particiones')}</dt>
+            <dd>{t('metricasIA.agrupacionAyuda')}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-foreground">{t('metricasIA.f1Ponderado')}</dt>
+            <dd>{t('metricasIA.definicionF1')}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-foreground">{t('metricasIA.exactitudGeneral')}</dt>
+            <dd>{t('metricasIA.definicionExactitud')}</dd>
+          </div>
+        </dl>
+      </Detalles>
     </section>
   )
 }

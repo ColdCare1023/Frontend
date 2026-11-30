@@ -85,7 +85,7 @@ describe('AnuncioRiesgo — mensajes de estado del flujo SSE (WCAG 4.1.3)', () =
 
     const alerta = screen.getByRole('alert')
     expect(alerta).toHaveAttribute('aria-live', 'assertive')
-    expect(alerta).toHaveTextContent('Excursión crítica')
+    expect(alerta).toHaveTextContent('Fuera de rango')
     // Sin la cifra, «excursión crítica» no distingue 9 °C de 22 °C.
     expect(alerta).toHaveTextContent('11.4')
   })
@@ -116,7 +116,7 @@ describe('AnuncioRiesgo — mensajes de estado del flujo SSE (WCAG 4.1.3)', () =
     const { rerender } = render(<AnuncioRiesgo nivel="normal" temperatura={5} />)
     rerender(<AnuncioRiesgo nivel="riesgo_preventivo" temperatura={8.4} />)
 
-    expect(screen.getByRole('status')).toHaveTextContent('Riesgo preventivo')
+    expect(screen.getByRole('status')).toHaveTextContent('A punto de salir del rango')
     expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite')
     expect(screen.getByRole('alert')).toHaveTextContent('')
   })
@@ -125,7 +125,7 @@ describe('AnuncioRiesgo — mensajes de estado del flujo SSE (WCAG 4.1.3)', () =
 describe('RiskBadge — el nivel no depende solo del color (WCAG 1.4.1)', () => {
   it('acompaña cada nivel de su etiqueta textual', () => {
     render(<RiskBadge nivel="excursion_critica" />)
-    expect(screen.getByText('Excursión crítica')).toBeInTheDocument()
+    expect(screen.getByText('Fuera de rango')).toBeInTheDocument()
   })
 
   it('expone el detalle del nivel como texto y no solo como `title`', () => {

@@ -1,6 +1,5 @@
 import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useTranslation } from 'react-i18next'
-import { Info } from 'lucide-react'
 
 import { useClasificacionPreventiva } from '@/application/hooks/useClasificacionPreventiva'
 import { useModeloIA } from '@/application/hooks/useModeloIA'
@@ -17,6 +16,7 @@ import { ComoSeEvaluo, FichaModelo, ImportanciaVariables, ResultadosPorClase } f
 import { porcentaje } from './metricas/porcentaje'
 import { EstadoEvaluacion, ResultadoEvaluacion, type EstadoClasificador } from './metricas/ResultadoEvaluacion'
 import { VersionesModelo } from './metricas/VersionesModelo'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
 // Umbral declarado en el RNF-04. Se presenta como criterio de evaluación del
 // prototipo, no como garantía de seguridad ni de cumplimiento operativo.
@@ -54,7 +54,7 @@ export function MetricasIAPage({ integrada = false }: { integrada?: boolean } = 
   const gobernado = preventiva.clasificacion
   const versiones = verVersiones ? (
     <VersionesModelo
-      puedeGestionar={rol !== undefined && tienePermiso(rol, [])}
+      puedeGestionar={puedeAccion(rol, 'gestionarModeloIA')}
       artefacto={gobernado ? { modelo: gobernado.artefactoGobernado, version: gobernado.artefactoGobernado === 'preventivo' ? gobernado.version : null } : null}
       onCambio={() => {
         // Activar o desactivar una versión cambia el estado preventivo y el del
@@ -123,10 +123,7 @@ export function MetricasIAPage({ integrada = false }: { integrada?: boolean } = 
             </div>
             <FichaModelo className="order-5 lg:col-span-12" metricas={m} />
           </div>
-          <p className="flex items-start gap-2 text-meta text-muted">
-            <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            {t('metricasIA.notaUsoProfesional')}
-          </p>
+          <p className="text-meta text-muted">{t('metricasIA.notaUsoProfesional')}</p>
         </SeccionDetalle>
       </>
     )

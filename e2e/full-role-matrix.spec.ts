@@ -109,6 +109,29 @@ test('pantallas de administración no desbordan viewport en anchos móviles y de
   }
 })
 
+test('a 1024 px el riel arranca expandido y ninguna ruta tiene scroll horizontal', async ({ page }) => {
+  // El riel con etiquetas (240 px) deja ~784 px al contenido: las rejillas y
+  // tablas se calculan con el ancho de la ventana, así que se mide cada ruta.
+  test.setTimeout(180_000)
+  await page.setViewportSize({ width: 1024, height: 768 })
+
+  for (const perfil of roles.filter((r) => r.boton !== 'Químico Farmacéutico')) {
+    await iniciarSesionDemo(page, perfil.boton)
+    await expect(page.locator('#riel-navegacion')).toHaveAttribute('data-state', 'expandido')
+    const rutas = perfil.boton === 'Administrador'
+      ? [...perfil.rutas, '/dispositivos/FARM-01-CDL?tab=seguridad']
+      : perfil.rutas
+    for (const ruta of rutas) {
+      await irA(page, ruta)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+      const desborde = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(desborde, `${perfil.boton} ${ruta} a 1024px`).toBeLessThanOrEqual(0)
+    }
+  }
+})
+
 test('gráficas ECharts cargan al entrar al monitoreo, no durante login', async ({ page }) => {
   await page.goto('/login')
   const recursosLogin = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => name))

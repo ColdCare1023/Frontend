@@ -1,12 +1,9 @@
-import { Bell, FileText, History, Link2, ListChecks, Monitor, ScrollText, ServerCog, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
-
 import type { Rol } from '@/domain/value-objects/Rol'
 
 export type GrupoId = 'vigilar' | 'consultar' | 'administrar'
 
 export interface Seccion {
   ruta: string
-  icono: LucideIcon
   tituloKey: string
   descripcionKey: string
   grupo: GrupoId
@@ -15,16 +12,16 @@ export interface Seccion {
 
 /** Pantallas por rol: los mismos `roles` que las rutas protegidas (`tienePermiso`). */
 export const SECCIONES: Seccion[] = [
-  { ruta: '/dashboard', icono: Monitor, tituloKey: 'guia.pantallas.monitoreo.titulo', descripcionKey: 'guia.pantallas.monitoreo.descripcion', grupo: 'vigilar', roles: ['farmaceutico', 'tecnico', 'auditor'] },
-  { ruta: '/alertas', icono: Bell, tituloKey: 'guia.pantallas.alertas.titulo', descripcionKey: 'guia.pantallas.alertas.descripcion', grupo: 'vigilar', roles: ['farmaceutico', 'tecnico', 'auditor'] },
-  { ruta: '/historial', icono: History, tituloKey: 'guia.pantallas.historial.titulo', descripcionKey: 'guia.pantallas.historial.descripcion', grupo: 'consultar', roles: ['farmaceutico', 'tecnico', 'auditor'] },
-  { ruta: '/trazabilidad', icono: Link2, tituloKey: 'guia.pantallas.integridad.titulo', descripcionKey: 'guia.pantallas.integridad.descripcion', grupo: 'consultar', roles: ['farmaceutico', 'tecnico', 'auditor'] },
-  { ruta: '/reportes', icono: FileText, tituloKey: 'guia.pantallas.reportes.titulo', descripcionKey: 'guia.pantallas.reportes.descripcion', grupo: 'consultar', roles: ['farmaceutico', 'auditor'] },
-  { ruta: '/metricas-ia', icono: ListChecks, tituloKey: 'guia.pantallas.metricas.titulo', descripcionKey: 'guia.pantallas.metricas.descripcion', grupo: 'consultar', roles: ['farmaceutico', 'auditor'] },
-  { ruta: '/auditoria', icono: ScrollText, tituloKey: 'guia.pantallas.auditoria.titulo', descripcionKey: 'guia.pantallas.auditoria.descripcion', grupo: 'consultar', roles: ['auditor'] },
-  { ruta: '/usuarios', icono: Users, tituloKey: 'guia.pantallas.usuarios.titulo', descripcionKey: 'guia.pantallas.usuarios.descripcion', grupo: 'administrar', roles: [] },
-  { ruta: '/dispositivos', icono: SlidersHorizontal, tituloKey: 'guia.pantallas.dispositivos.titulo', descripcionKey: 'guia.pantallas.dispositivos.descripcion', grupo: 'administrar', roles: [] },
-  { ruta: '/estado-servicio', icono: ServerCog, tituloKey: 'guia.pantallas.estadoServicio.titulo', descripcionKey: 'guia.pantallas.estadoServicio.descripcion', grupo: 'administrar', roles: [] },
+  { ruta: '/dashboard', tituloKey: 'guia.pantallas.monitoreo.titulo', descripcionKey: 'guia.pantallas.monitoreo.descripcion', grupo: 'vigilar', roles: ['farmaceutico', 'tecnico', 'auditor'] },
+  { ruta: '/alertas', tituloKey: 'guia.pantallas.alertas.titulo', descripcionKey: 'guia.pantallas.alertas.descripcion', grupo: 'vigilar', roles: ['farmaceutico', 'tecnico', 'auditor'] },
+  { ruta: '/historial', tituloKey: 'guia.pantallas.historial.titulo', descripcionKey: 'guia.pantallas.historial.descripcion', grupo: 'consultar', roles: ['farmaceutico', 'tecnico', 'auditor'] },
+  { ruta: '/trazabilidad', tituloKey: 'guia.pantallas.integridad.titulo', descripcionKey: 'guia.pantallas.integridad.descripcion', grupo: 'consultar', roles: ['farmaceutico', 'tecnico', 'auditor'] },
+  { ruta: '/reportes', tituloKey: 'guia.pantallas.reportes.titulo', descripcionKey: 'guia.pantallas.reportes.descripcion', grupo: 'consultar', roles: ['farmaceutico', 'auditor'] },
+  { ruta: '/metricas-ia', tituloKey: 'guia.pantallas.metricas.titulo', descripcionKey: 'guia.pantallas.metricas.descripcion', grupo: 'consultar', roles: ['farmaceutico', 'auditor'] },
+  { ruta: '/auditoria', tituloKey: 'guia.pantallas.auditoria.titulo', descripcionKey: 'guia.pantallas.auditoria.descripcion', grupo: 'consultar', roles: ['auditor'] },
+  { ruta: '/usuarios', tituloKey: 'guia.pantallas.usuarios.titulo', descripcionKey: 'guia.pantallas.usuarios.descripcion', grupo: 'administrar', roles: [] },
+  { ruta: '/dispositivos', tituloKey: 'guia.pantallas.dispositivos.titulo', descripcionKey: 'guia.pantallas.dispositivos.descripcion', grupo: 'administrar', roles: [] },
+  { ruta: '/estado-servicio', tituloKey: 'guia.pantallas.estadoServicio.titulo', descripcionKey: 'guia.pantallas.estadoServicio.descripcion', grupo: 'administrar', roles: [] },
 ]
 
 export const GRUPOS: GrupoId[] = ['vigilar', 'consultar', 'administrar']

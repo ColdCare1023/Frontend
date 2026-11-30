@@ -1,7 +1,7 @@
 import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, KeyRound, Search, RotateCcw, ShieldCheck, UserPlus, UserX } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 
 import { useUsuarios } from '@/application/hooks/useUsuarios'
 import { useAuthStore } from '@/application/stores/authStore'
@@ -92,18 +92,13 @@ export function UsuariosPage() {
   const activos = usuarios.filter((u) => u.is_active)
   const pendientes = activos.filter((u) => u.debe_cambiar_password).length
   const nuevo = (
-    <Button className="max-sm:w-full" onClick={() => setPanelAbierto(true)}>
-      <UserPlus />
-      {t('usuarios.nuevo')}
-    </Button>
+    <Button className="max-sm:w-full" onClick={() => setPanelAbierto(true)}>{t('usuarios.nuevo')}</Button>
   )
 
   return (
     <div>
-      <PageHeader
-        titulo={t('usuarios.titulo')}
-        meta={!cargando && !errorCarga && usuarios.length > 0 ? t('usuarios.meta', { count: usuarios.length }) : undefined}
-      >
+      {/* El total ya lo dice la paginación al pie de la tabla. */}
+      <PageHeader titulo={t('usuarios.titulo')}>
         {nuevo}
       </PageHeader>
 
@@ -145,7 +140,7 @@ export function UsuariosPage() {
               <Table variante="embebida" mobileLayout="stack" titulo={t('usuarios.titulo')}>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t('usuarios.nombre')}</TableHead>
+                    <TableHead>{t('usuarios.columnaNombre')}</TableHead>
                     <TableHead className="w-[18%]">{t('usuarios.estado')}</TableHead>
                     <TableHead className="w-[12%] text-right">{t('comunes.acciones')}</TableHead>
                   </TableRow>
@@ -180,10 +175,7 @@ export function UsuariosPage() {
                               {motivo && <span className="block text-meta text-faint">{motivo}</span>}
                             </>
                           ) : usuario.debe_cambiar_password ? (
-                            <Badge variant="outline">
-                              <KeyRound aria-hidden className="size-3.5" />
-                              {t('usuarios.pendientePassword')}
-                            </Badge>
+                            <Badge variant="outline">{t('usuarios.pendientePassword')}</Badge>
                           ) : (
                             <Badge variant="ok" dot>{t('usuarios.activo')}</Badge>
                           )}
@@ -197,7 +189,6 @@ export function UsuariosPage() {
                           {usuario.is_active && usuario.id !== sesion?.id && (
                             <ActionMenu label={usuario.nombre}>
                               {ultimoAdmin && <ActionMenuLabel>{t('usuarios.ultimoAdmin')}</ActionMenuLabel>}
-                              <ActionMenuLabel>{t('usuarios.grupoCuenta')}</ActionMenuLabel>
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -206,15 +197,12 @@ export function UsuariosPage() {
                                 title={ultimoAdmin ? t('usuarios.ultimoAdmin') : undefined}
                                 onClick={() => setUsuarioCambiarRol(usuario)}
                               >
-                                <ShieldCheck />
                                 {t('usuarios.cambiarRol')}
                               </Button>
                               <Button variant="ghost" size="sm" onClick={() => setTemporal({ usuario, accion: 'restablecer-password' })}>
-                                <KeyRound />
                                 {t('usuarios.restablecerPassword')}
                               </Button>
                               <ActionMenuSeparator />
-                              <ActionMenuLabel>{t('usuarios.grupoRiesgo')}</ActionMenuLabel>
                               <Button
                                 variant="secondary"
                                 size="sm"
@@ -224,7 +212,6 @@ export function UsuariosPage() {
                                 title={ultimoAdmin ? t('usuarios.ultimoAdmin') : undefined}
                                 onClick={() => setUsuarioDesactivar(usuario)}
                               >
-                                <UserX />
                                 {t('usuarios.desactivar')}
                               </Button>
                             </ActionMenu>
@@ -232,7 +219,6 @@ export function UsuariosPage() {
                           {!usuario.is_active && (
                             <ActionMenu label={usuario.nombre}>
                               <Button variant="ghost" size="sm" onClick={() => setTemporal({ usuario, accion: 'reactivar' })}>
-                                <RotateCcw />
                                 {t('usuarios.reactivar')}
                               </Button>
                             </ActionMenu>

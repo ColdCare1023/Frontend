@@ -124,7 +124,7 @@ test('alertas permiten abrir detalle contextual', async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard$/)
   const bandeja = page.getByRole('region', { name: /Alertas pendientes/ })
   await bandeja.getByRole('button', { name: /^Atender/ }).first().click()
-  await expect(page.getByRole('dialog')).toContainText(/Excursión crítica|Riesgo preventivo/)
+  await expect(page.getByRole('dialog')).toContainText(/Fuera de rango|A punto de salir del rango/)
   await expect(page).toHaveURL(/\/dashboard$/)
 })
 

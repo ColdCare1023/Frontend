@@ -1,7 +1,6 @@
 import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarClock } from 'lucide-react'
 
 import { estadoCalibracion, type Dispositivo } from '@/domain/entities/Dispositivo'
 import { fechaDia } from '@/lib/formato'
@@ -34,7 +33,6 @@ export function TabCalibracion({ dispositivo, abrirRegistro }: { dispositivo: Di
       <Tarjeta
         id="calibracion-certificado"
         titulo={t('dispositivos.calibracionTab.certificado')}
-        icono={CalendarClock}
         className="col-span-12"
         accion={
           <div className="flex items-center gap-2">
@@ -117,7 +115,7 @@ export function TabCalibracion({ dispositivo, abrirRegistro }: { dispositivo: Di
           cambios={cambios}
           cargando={cargando}
           campos={CAMPOS_CALIBRACION}
-          vacio={`${t('dispositivos.calibracionTab.sinAnteriores')}. ${t('dispositivos.calibracionTab.queRegistrar')}`}
+          vacio={t('dispositivos.calibracionTab.sinAnteriores')}
           className="max-h-80 overflow-y-auto"
         />
       </SeccionDetalle>

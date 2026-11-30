@@ -1,19 +1,20 @@
-import { useReloj } from '@/presentation/hooks/useReloj'
+import { useReloj, useVencido } from '@/presentation/hooks/useReloj'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, FlaskConical } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
-import { estadoCalibracion, type Dispositivo } from '@/domain/entities/Dispositivo'
+import { estadoCalibracion, umbralSilencioSegundos, type Dispositivo } from '@/domain/entities/Dispositivo'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
 import { fechaCorta, fechaHora } from '@/lib/formato'
+import { cn } from '@/lib/utils'
 import { EstadoCarga, EstadoError, EstadoVacio } from '../../components/EstadoPagina'
 import { Button } from '../../components/ui/button'
 import { PanelPestana, Pestanas } from '../../components/ui/pestanas'
 import { IconoEquipo } from './compartido'
 import { useFlota } from './contextoFlota'
-import { accionFila, esPestanaEquipo, estadoVisualEquipo, PESTANAS_EQUIPO, type EstadoVisual, type PestanaEquipo } from './estadoEquipo'
+import { accionFila, esPestanaEquipo, estadoVisualEquipo, PESTANAS_EQUIPO, TEXTO_EQUIPO, type EstadoVisual, type PestanaEquipo } from './estadoEquipo'
 import { AccionContextual } from './lista/AccionContextual'
 import { PanelSimuladorIoT } from './paneles/PanelSimuladorIoT'
 import { TabCalibracion } from './detalle/TabCalibracion'
@@ -38,6 +39,10 @@ export function DetalleDispositivoPage() {
   const ultima = useEstadoVivoStore((s) => s.ultimas[deviceId])
   const dispositivo = dispositivos.find((d) => d.id === deviceId)
   const ahora = useReloj(10_000)
+  // Al recargar la ficha aún no llega lectura por SSE: el último reporte del
+  // equipo decide si sus datos siguen vigentes, para no mostrar «En rango»
+  // con una lectura vieja.
+  const vencida = useVencido(ultima?.timestamp ?? dispositivo?.ultimo_reporte_en, dispositivo ? umbralSilencioSegundos(dispositivo) : 0)
   const tabParam = parametros.get('tab')
   const tab: PestanaEquipo = esPestanaEquipo(tabParam) ? tabParam : 'monitoreo'
   const previa = useRef(tab)
@@ -100,7 +105,8 @@ export function DetalleDispositivoPage() {
     )
   }
 
-  const estado = estadoVisualEquipo(dispositivo, ultima, ahora)
+  const estadoBase = estadoVisualEquipo(dispositivo, ultima, ahora)
+  const estado: EstadoVisual = estadoBase === 'normal' && vencida ? 'sin_datos' : estadoBase
   const calibracion = estadoCalibracion(dispositivo)
   const accion = accionFila(dispositivo, calibracion)
   const seguridadPendiente = Boolean(dispositivo.broker_pendiente || dispositivo.posesion_pendiente || dispositivo.rotacion_por_compromiso)
@@ -120,23 +126,24 @@ export function DetalleDispositivoPage() {
         {volver}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <h1 ref={titulo} tabIndex={-1} className="flex items-center gap-2 text-page text-foreground focus:outline-none">
-              <IconoEquipo estado={estado} className="size-5" />
-              <span className="min-w-0 [overflow-wrap:anywhere]">{nombre}</span>
+            <h1 ref={titulo} tabIndex={-1} className="text-page text-foreground [overflow-wrap:anywhere] focus:outline-none">
+              {nombre}
             </h1>
             <p className="mt-1 text-meta text-muted">
               {[dispositivo.ubicacion, nombre !== dispositivo.id && dispositivo.id].filter(Boolean).join(' · ')}
             </p>
-            {estado !== 'normal' && (
-              <p className="mt-2 max-w-[68ch] text-body text-subtle">{guia(dispositivo, estado, t)}</p>
-            )}
+            {/* Estado primero, con su icono junto al texto; la indicación solo si hay algo que hacer. */}
+            <p className={cn('mt-2 inline-flex items-center gap-1.5 text-body font-medium', TEXTO_EQUIPO[estado])}>
+              <IconoEquipo estado={estado} className="size-4" />
+              {estado === 'baja' ? guia(dispositivo, estado, t) : t(`dispositivos.estadoEquipo.${estado}`)}
+            </p>
+            {!['normal', 'baja', 'esperando', 'sin_datos'].includes(estado) || (estado === 'sin_datos' && dispositivo.ultimo_reporte_en) ? (
+              <p className="mt-1 max-w-[68ch] text-body text-subtle">{guia(dispositivo, estado, t)}</p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {MODO_DEMO && (
-              <Button variant="secondary" size="sm" onClick={() => setSimulando(dispositivo.id)}>
-                <FlaskConical />
-                {t('dispositivos.probarIoT')}
-              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setSimulando(dispositivo.id)}>{t('dispositivos.probarIoT')}</Button>
             )}
             {accion && <AccionContextual dispositivo={dispositivo} accion={accion} primaria />}
           </div>

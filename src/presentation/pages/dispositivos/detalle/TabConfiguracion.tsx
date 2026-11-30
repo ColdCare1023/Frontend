@@ -1,7 +1,6 @@
 import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Cpu, History, Radio, Thermometer } from 'lucide-react'
 
 import { INTERVALO_REPORTE_POR_DEFECTO, umbralSilencioSegundos, type Dispositivo } from '@/domain/entities/Dispositivo'
 import { fechaHora } from '@/lib/formato'
@@ -32,7 +31,6 @@ export function TabConfiguracion({ dispositivo }: { dispositivo: Dispositivo }) 
       <Tarjeta
         id="configuracion-historial"
         titulo={t('dispositivos.historialConfiguracion')}
-        icono={History}
         className="col-span-12"
       >
         <Segmentado<FiltroCambios>
@@ -51,7 +49,7 @@ export function TabConfiguracion({ dispositivo }: { dispositivo: Dispositivo }) 
       </Tarjeta>
 
       <SeccionDetalle titulo={t('lectura.diagnosticoEquipo')} className="col-span-12" open={dispositivo.sensores?.some((s) => s.estado === 'error') || undefined}>
-        <Tarjeta id="configuracion-sensores" titulo={t('dispositivos.sensores')} icono={Thermometer}>
+        <Tarjeta id="configuracion-sensores" titulo={t('dispositivos.sensores')}>
           {(dispositivo.sensores ?? []).length === 0 ? (
             <p className="text-meta text-muted">—</p>
           ) : (
@@ -71,7 +69,7 @@ export function TabConfiguracion({ dispositivo }: { dispositivo: Dispositivo }) 
           )}
         </Tarjeta>
 
-        <Tarjeta id="configuracion-nodo" titulo={t('dispositivos.configuracionTab.nodo')} icono={Cpu}>
+        <Tarjeta id="configuracion-nodo" titulo={t('dispositivos.configuracionTab.nodo')}>
           <dl className="grid grid-cols-2 gap-x-4">
             <Dato etiqueta={t('dispositivos.id')}><span className="codigo">{dispositivo.id}</span></Dato>
             <Dato etiqueta={t('dispositivos.firmware')}><span className="nums">{dispositivo.firmware_version || '—'}</span></Dato>
@@ -88,7 +86,7 @@ export function TabConfiguracion({ dispositivo }: { dispositivo: Dispositivo }) 
           </dl>
         </Tarjeta>
 
-        <Tarjeta id="configuracion-telemetria" titulo={t('dispositivos.telemetria')} icono={Radio}>
+        <Tarjeta id="configuracion-telemetria" titulo={t('dispositivos.telemetria')}>
           {evento ? (
             <p className="codigo break-all font-mono text-meta text-subtle">
               schema {evento.schema_version} · boot_id {evento.boot_id} · seq_no {evento.seq_no} · {evento.time_quality}

@@ -8,7 +8,6 @@ import { useIncidentesOperativos } from '@/application/hooks/useIncidentesOperat
 import { useAuthStore } from '@/application/stores/authStore'
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import type { AccionCorrectiva, AlertaTermica } from '@/domain/entities/AlertaTermica'
-import { tienePermiso } from '@/domain/value-objects/Rol'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
 import { construirCinta24h } from '@/lib/cinta24h'
 import { hora } from '@/lib/formato'
@@ -41,6 +40,7 @@ import { FilasCargando } from './alertas/FilasCargando'
 import { useAhora } from './alertas/useAhora'
 import { puedeRectificarAccion, type BorradorAccion, type PestanaPanel } from './alertas/tipos'
 import { VacioAlertas } from './alertas/VacioAlertas'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
 // HU-23: los filtros siguen la máquina de estados, no un booleano.
 const FILTROS: FiltroEstado[] = ['pendiente', 'reconocida', 'atendida', 'todas']
@@ -90,8 +90,8 @@ export function AlertasPage({ integrada = false }: { integrada?: boolean } = {})
   // `require_roles(FARMACEUTICO)` en el backend (H16: el técnico recibe 403);
   // el administrador entra por `tienePermiso`. Técnico y auditor consultan la
   // Cronología.
-  const puedeReconocer = usuario !== null && tienePermiso(usuario.rol, ['farmaceutico'])
-  const puedeRegistrarAccion = usuario !== null && tienePermiso(usuario.rol, ['farmaceutico'])
+  const puedeReconocer = puedeAccion(usuario?.rol, 'reconocerAlerta')
+  const puedeRegistrarAccion = puedeAccion(usuario?.rol, 'registrarAccionCorrectiva')
   // HU-28: rectifica el autor técnico de una acción anterior a H16 o un
   // farmacéutico (el backend no cambió); nunca el auditor; solo la vigente.
   const puedeRectificar = useCallback(
@@ -371,14 +371,16 @@ export function AlertasPage({ integrada = false }: { integrada?: boolean } = {})
                   className="grid w-full grid-cols-4 sm:inline-flex sm:w-auto"
                   botonClassName="px-1.5 text-meta sm:px-3 sm:text-body"
                 />
-                {incidentesActivos !== null && incidentesActivos > 0 && (
-                  <a href="#incidentes-operativos" className="rounded-sm px-2 py-1.5 text-meta font-medium text-warning-700 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
-                    {t('alertas.resumen.verIncidentes', { count: incidentesActivos })}
+                {/* HU-54: aviso corto arriba para que el QF vea un SIN_DATOS sin bajar hasta el panel.
+                    Con la lista vacía, el estado vacío ya trae su propio enlace. */}
+                {(incidentesActivos ?? 0) > 0 && ordenadas.length > 0 && (
+                  <a
+                    href="#incidentes-operativos"
+                    className="inline-flex min-h-11 items-center rounded-sm px-2 text-meta font-medium text-warning-700 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {t('alertas.resumen.verIncidentes', { count: incidentesActivos ?? 0 })}
                   </a>
                 )}
-                <p className="hidden pr-1 text-meta text-faint sm:block">
-                  {ordenEsTriage(filtro) ? t('alertas.ordenUrgencia') : t('alertas.ordenReciente')}
-                </p>
               </div>
 
               {errorCarga ? (
@@ -414,7 +416,10 @@ export function AlertasPage({ integrada = false }: { integrada?: boolean } = {})
                           <TableHead className="hidden h-9 w-36 px-3 font-medium text-muted sm:px-3 md:table-cell">
                             {t('alertas.columnaExcursion')}
                           </TableHead>
-                          <TableHead className="h-9 w-px pr-4 pl-3 text-right font-medium text-muted sm:pr-4 sm:pl-3">{t('alertas.acciones')}</TableHead>
+                          <TableHead className="h-9 w-px pr-4 pl-3 text-right font-medium text-muted sm:pr-4 sm:pl-3">
+                            {/* Los botones ya dicen qué hacen: el rótulo queda para el lector de pantalla. */}
+                            <span className="sr-only">{t('alertas.acciones')}</span>
+                          </TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -460,7 +465,6 @@ export function AlertasPage({ integrada = false }: { integrada?: boolean } = {})
               incidentesActivos={incidentesActivos}
               estado={estadoResumen}
               atendidasDisponibles={atendidas.estado !== 'error'}
-              ahora={ahora}
             />
             {incidentesActivos === 0 && panelIncidentes}
             {pocasFilas && <EquiposAhora ahora={ahora} integrada={integrada} />}

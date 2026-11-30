@@ -17,11 +17,6 @@ const ETIQUETA: Record<Campo, string> = {
   descripcion: 'alertas.etiquetaAccion',
   justificacion: 'alertas.etiquetaJustificacion',
 }
-const MARCADOR: Record<Campo, string> = {
-  decision: 'alertas.decisionPlaceholder',
-  descripcion: 'alertas.descripcionAccionPlaceholder',
-  justificacion: 'alertas.justificacionPlaceholder',
-}
 const ID: Record<Campo, string> = {
   decision: 'accion-decision',
   descripcion: 'accion-descripcion',
@@ -119,7 +114,6 @@ export function FormularioAccionCorrectiva({
                   setError(null)
                   onBorrador({ ...borrador, [campo]: e.target.value })
                 }}
-                placeholder={t(MARCADOR[campo])}
                 maxLength={MAX_CAMPO_ACCION}
                 rows={campo === 'descripcion' ? 3 : 2}
                 aria-required="true"
@@ -160,9 +154,7 @@ export function FormularioAccionCorrectiva({
       </SidePanelBody>
       <SidePanelFooter className="items-stretch px-4 sm:items-center sm:px-6">
         <p id={idFaltan} className="mr-auto self-center text-meta text-faint max-sm:w-full max-sm:text-center">
-          {completo ? (
-            <span className="pointer-coarse:hidden">{t('alertas.panel.atajo')}</span>
-          ) : (
+          {completo ? null : (
             <>
               {/* A la vista, solo cuántos faltan; el detalle lo lee el lector de pantalla. */}
               <span aria-hidden>{t('alertas.panel.faltanCorto', { count: faltan.length })}</span>

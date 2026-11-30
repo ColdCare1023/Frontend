@@ -88,7 +88,7 @@ describe('AlertasPage — HU-28: «Verificar cadena del equipo» desde la Cronol
     montar()
     const { dialogo } = await abrirCronologia()
 
-    const enlace = await within(dialogo).findByRole('link', { name: 'Verificar cadena del equipo' })
+    const enlace = await within(dialogo).findByRole('link', { name: 'Verificar integridad del registro' })
     expect(enlace).toHaveAttribute('href', '/trazabilidad?cadena=FARM-01-CDL')
   })
 
@@ -97,7 +97,7 @@ describe('AlertasPage — HU-28: «Verificar cadena del equipo» desde la Cronol
     montar()
     const { usuario, dialogo } = await abrirCronologia()
 
-    await usuario.click(await within(dialogo).findByRole('link', { name: 'Verificar cadena del equipo' }))
+    await usuario.click(await within(dialogo).findByRole('link', { name: 'Verificar integridad del registro' }))
 
     expect(await screen.findByTestId('destino')).toHaveTextContent('/trazabilidad?cadena=FARM-01-CDL')
   })
@@ -108,6 +108,6 @@ describe('AlertasPage — HU-28: «Verificar cadena del equipo» desde la Cronol
     const { dialogo } = await abrirCronologia()
 
     await within(dialogo).findByText(/Sin acciones correctivas registradas/i)
-    expect(within(dialogo).queryByRole('link', { name: 'Verificar cadena del equipo' })).not.toBeInTheDocument()
+    expect(within(dialogo).queryByRole('link', { name: 'Verificar integridad del registro' })).not.toBeInTheDocument()
   })
 })

@@ -52,10 +52,21 @@ export function useVencido(marca: string | null | undefined, umbralSegundos: num
   if (estado.limite !== limite) setEstado({ limite, vencido: limite !== null && Date.now() >= limite })
   useEffect(() => {
     if (limite === null) return
-    const resta = limite - Date.now()
-    if (resta <= 0) return
-    const id = window.setTimeout(() => setEstado({ limite, vencido: true }), resta)
+    let id: number | undefined
+    // setTimeout desborda por encima de ~24,8 días y dispararía de inmediato:
+    // se encadena en tramos y se vuelve a comprobar al final de cada uno.
+    const programar = () => {
+      const resta = limite - Date.now()
+      if (resta <= 0) {
+        setEstado({ limite, vencido: true })
+        return
+      }
+      id = window.setTimeout(programar, Math.min(resta, MAX_ESPERA_MS))
+    }
+    if (limite - Date.now() > 0) programar()
     return () => window.clearTimeout(id)
   }, [limite])
   return estado.vencido
 }
+
+const MAX_ESPERA_MS = 2_147_483_647
