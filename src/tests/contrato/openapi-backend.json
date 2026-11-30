@@ -1901,6 +1901,107 @@
         }
       }
     },
+    "/api/reportes/bpa/csv": {
+      "get": {
+        "tags": [
+          "reportes"
+        ],
+        "summary": "Exportar Reporte Bpa Csv",
+        "description": "HU-38 / RF-13: TODAS las lecturas y alertas del periodo en CSV. Las\nlecturas se recorren con un cursor del servidor y se transmiten por lotes,\nasí que el archivo no se recorta ni carga el periodo en memoria.",
+        "operationId": "exportar_reporte_bpa_csv_api_reportes_bpa_csv_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fecha_desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Fecha Desde"
+            }
+          },
+          {
+            "name": "fecha_hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Fecha Hasta"
+            }
+          },
+          {
+            "name": "device_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,50}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          },
+          {
+            "name": "idioma",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(es|en)$",
+              "default": "es",
+              "title": "Idioma"
+            }
+          },
+          {
+            "name": "zona",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_+\\-/]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Zona"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reporte BPA en CSV (completo)",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auditoria": {
       "get": {
         "tags": [
@@ -2663,6 +2764,42 @@
             "schema": {
               "type": "string",
               "title": "Ticket"
+            }
+          },
+          {
+            "name": "last_event_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "HU-19: id del último evento recibido (el frontend abre un EventSource nuevo con otro ticket).",
+              "title": "Last Event Id"
+            },
+            "description": "HU-19: id del último evento recibido (el frontend abre un EventSource nuevo con otro ticket)."
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
             }
           }
         ],
@@ -4494,6 +4631,17 @@
             ],
             "title": "Normalizacion Desde"
           },
+          "origen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origen"
+          },
           "capturada_en": {
             "anyOf": [
               {
@@ -4867,6 +5015,29 @@
         ],
         "title": "BrechaSerieResponse",
         "description": "Tramo sin telemetría mayor que el umbral de silencio del nodo."
+      },
+      "BrechasReporteResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "segundos": {
+            "type": "number",
+            "title": "Segundos"
+          },
+          "abiertas": {
+            "type": "integer",
+            "title": "Abiertas",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "segundos"
+        ],
+        "title": "BrechasReporteResponse"
       },
       "BucketSerieResponse": {
         "properties": {
@@ -7070,6 +7241,111 @@
         ],
         "title": "DispositivoResponse"
       },
+      "EquipoResumenReporteResponse": {
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "title": "Device Id"
+          },
+          "total_lecturas": {
+            "type": "integer",
+            "title": "Total Lecturas"
+          },
+          "lecturas_con_temperatura": {
+            "type": "integer",
+            "title": "Lecturas Con Temperatura"
+          },
+          "lecturas_en_rango": {
+            "type": "integer",
+            "title": "Lecturas En Rango"
+          },
+          "lecturas_bajo_rango": {
+            "type": "integer",
+            "title": "Lecturas Bajo Rango"
+          },
+          "lecturas_sobre_rango": {
+            "type": "integer",
+            "title": "Lecturas Sobre Rango"
+          },
+          "temp_minima": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Minima"
+          },
+          "temp_maxima": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Maxima"
+          },
+          "temp_promedio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Promedio"
+          },
+          "primera_lectura_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primera Lectura En"
+          },
+          "ultima_lectura_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Lectura En"
+          },
+          "tiempo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TiempoReporteResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_id",
+          "total_lecturas",
+          "lecturas_con_temperatura",
+          "lecturas_en_rango",
+          "lecturas_bajo_rango",
+          "lecturas_sobre_rango"
+        ],
+        "title": "EquipoResumenReporteResponse"
+      },
       "EstadisticaMagnitudResponse": {
         "properties": {
           "min": {
@@ -9003,6 +9279,73 @@
         ],
         "title": "PrivacidadResponse"
       },
+      "PuntoSerieReporteResponse": {
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "title": "Device Id"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Inicio"
+          },
+          "lecturas": {
+            "type": "integer",
+            "title": "Lecturas"
+          },
+          "lecturas_con_temperatura": {
+            "type": "integer",
+            "title": "Lecturas Con Temperatura"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media"
+          },
+          "minimo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimo"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "fuera_de_rango": {
+            "type": "integer",
+            "title": "Fuera De Rango",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_id",
+          "inicio",
+          "lecturas",
+          "lecturas_con_temperatura"
+        ],
+        "title": "PuntoSerieReporteResponse"
+      },
       "RecuperarPasswordRequest": {
         "properties": {
           "email": {
@@ -9244,6 +9587,21 @@
             "type": "array",
             "title": "Dispositivos",
             "default": []
+          },
+          "resumen": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumenReporteBPAResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resumen_completo": {
+            "type": "boolean",
+            "title": "Resumen Completo",
+            "default": false
           }
         },
         "type": "object",
@@ -9357,6 +9715,185 @@
         ],
         "title": "RestablecerPasswordRequest",
         "description": "Dos formas, excluyentes:\n\n- legado (BE-025): `{token, password_nueva}` con el token del enlace;\n- por código: `{email, codigo, password_nueva}` con el código de\n  recuperación o de activación recibido por correo.\n\n`nueva_password` se acepta como sinónimo de `password_nueva`."
+      },
+      "ResumenReporteBPAResponse": {
+        "properties": {
+          "completo": {
+            "type": "boolean",
+            "title": "Completo",
+            "default": true
+          },
+          "total_lecturas": {
+            "type": "integer",
+            "title": "Total Lecturas"
+          },
+          "lecturas_con_temperatura": {
+            "type": "integer",
+            "title": "Lecturas Con Temperatura"
+          },
+          "lecturas_en_rango": {
+            "type": "integer",
+            "title": "Lecturas En Rango"
+          },
+          "lecturas_fuera_rango": {
+            "type": "integer",
+            "title": "Lecturas Fuera Rango"
+          },
+          "lecturas_bajo_rango": {
+            "type": "integer",
+            "title": "Lecturas Bajo Rango"
+          },
+          "lecturas_sobre_rango": {
+            "type": "integer",
+            "title": "Lecturas Sobre Rango"
+          },
+          "lecturas_sin_hora": {
+            "type": "integer",
+            "title": "Lecturas Sin Hora",
+            "default": 0
+          },
+          "porcentaje_en_rango": {
+            "type": "number",
+            "title": "Porcentaje En Rango"
+          },
+          "temp_minima": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Minima"
+          },
+          "temp_maxima": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Maxima"
+          },
+          "temp_promedio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Promedio"
+          },
+          "por_nivel": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Por Nivel",
+            "default": {}
+          },
+          "total_alertas": {
+            "type": "integer",
+            "title": "Total Alertas"
+          },
+          "alertas_por_nivel": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Alertas Por Nivel",
+            "default": {}
+          },
+          "alertas_por_estado": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Alertas Por Estado",
+            "default": {}
+          },
+          "total_registros_trazabilidad": {
+            "type": "integer",
+            "title": "Total Registros Trazabilidad"
+          },
+          "ultima_verificacion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificacionReporteResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acciones_correctivas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acciones Correctivas"
+          },
+          "incidentes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incidentes"
+          },
+          "brechas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrechasReporteResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tiempo": {
+            "$ref": "#/components/schemas/TiempoReporteResponse"
+          },
+          "por_equipo": {
+            "items": {
+              "$ref": "#/components/schemas/EquipoResumenReporteResponse"
+            },
+            "type": "array",
+            "title": "Por Equipo",
+            "default": []
+          },
+          "serie": {
+            "$ref": "#/components/schemas/SerieReporteResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_lecturas",
+          "lecturas_con_temperatura",
+          "lecturas_en_rango",
+          "lecturas_fuera_rango",
+          "lecturas_bajo_rango",
+          "lecturas_sobre_rango",
+          "porcentaje_en_rango",
+          "total_alertas",
+          "total_registros_trazabilidad",
+          "tiempo",
+          "serie"
+        ],
+        "title": "ResumenReporteBPAResponse",
+        "description": "HU-38: cifras del periodo COMPLETO (agregados SQL), independientes del\ntope de filas de los listados `lecturas`, `alertas` y\n`registros_trazabilidad`."
       },
       "ResumenSerieResponse": {
         "properties": {
@@ -9649,6 +10186,39 @@
         "title": "SensoresHabilitadosRequest",
         "description": "HU-49: sensores habilitados del nodo (DS18B20 obligatorio)."
       },
+      "SerieReporteResponse": {
+        "properties": {
+          "desde": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Desde"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Hasta"
+          },
+          "intervalo_segundos": {
+            "type": "integer",
+            "title": "Intervalo Segundos"
+          },
+          "puntos": {
+            "items": {
+              "$ref": "#/components/schemas/PuntoSerieReporteResponse"
+            },
+            "type": "array",
+            "title": "Puntos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "desde",
+          "hasta",
+          "intervalo_segundos"
+        ],
+        "title": "SerieReporteResponse"
+      },
       "SerieTermicaResponse": {
         "properties": {
           "device_id": {
@@ -9747,6 +10317,42 @@
           "detail"
         ],
         "title": "SolicitudRecuperacionResponse"
+      },
+      "TiempoReporteResponse": {
+        "properties": {
+          "desde": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Desde"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Hasta"
+          },
+          "en_rango_segundos": {
+            "type": "number",
+            "title": "En Rango Segundos"
+          },
+          "fuera_segundos": {
+            "type": "number",
+            "title": "Fuera Segundos"
+          },
+          "sin_datos_segundos": {
+            "type": "number",
+            "title": "Sin Datos Segundos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "desde",
+          "hasta",
+          "en_rango_segundos",
+          "fuera_segundos",
+          "sin_datos_segundos"
+        ],
+        "title": "TiempoReporteResponse",
+        "description": "HU-38: tiempo del periodo dentro y fuera de 2-8 °C y sin datos."
       },
       "TokenResponse": {
         "properties": {
@@ -10342,6 +10948,68 @@
           "alcance"
         ],
         "title": "VerificacionIntegridadResponse"
+      },
+      "VerificacionReporteResponse": {
+        "properties": {
+          "realizada_en": {
+            "type": "string",
+            "title": "Realizada En"
+          },
+          "resultado": {
+            "type": "string",
+            "title": "Resultado"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "desde": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desde"
+          },
+          "hasta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hasta"
+          },
+          "total_bloques_verificados": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Bloques Verificados"
+          }
+        },
+        "type": "object",
+        "required": [
+          "realizada_en",
+          "resultado"
+        ],
+        "title": "VerificacionReporteResponse"
       },
       "VerificacionSegmentoResponse": {
         "properties": {

@@ -230,3 +230,30 @@ describe('contrato con el backend — HU-28 rectificación', () => {
     expect(errores(cuerpo, esquemaPeticion('post', peticion.url))).toEqual([])
   })
 })
+
+/**
+ * HU-38: el reporte BPA trae el resumen del periodo completo y el CSV completo
+ * se descarga del servidor. La vista y el hook usan esas claves.
+ */
+describe('contrato con el backend — reporte BPA completo (HU-38)', () => {
+  const esquemas = (openapi as unknown as { components: { schemas: Record<string, { properties: Record<string, unknown> }> } })
+    .components.schemas
+
+  it('el CSV completo es una ruta GET del backend', () => {
+    expect(existeRuta('get', '/api/reportes/bpa/csv')).toBe(true)
+  })
+
+  it('el JSON declara el resumen y si es del periodo completo', () => {
+    expect(Object.keys(esquemas.ReporteBPAResponse.properties)).toEqual(
+      expect.arrayContaining(['resumen', 'resumen_completo', 'lecturas_truncadas', 'limite_por_coleccion']),
+    )
+    expect(Object.keys(esquemas.ResumenReporteBPAResponse.properties)).toEqual(
+      expect.arrayContaining([
+        'total_lecturas', 'lecturas_fuera_rango', 'lecturas_bajo_rango', 'lecturas_sobre_rango', 'temp_minima',
+        'temp_maxima', 'temp_promedio', 'total_alertas', 'alertas_por_nivel', 'alertas_por_estado',
+        'total_registros_trazabilidad', 'ultima_verificacion', 'acciones_correctivas', 'incidentes', 'brechas',
+        'tiempo', 'por_equipo', 'serie',
+      ]),
+    )
+  })
+})

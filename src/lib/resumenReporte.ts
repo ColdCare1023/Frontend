@@ -241,3 +241,88 @@ export function resumenTemperatura(lecturas: readonly LecturaTermica[]): Resumen
 export function equiposDe(lecturas: readonly LecturaTermica[]): string[] {
   return [...new Set(lecturas.map((l) => l.device_id))]
 }
+
+/* ── HU-38: el mismo resumen desde los agregados del backend ─────────────
+ * Con el backend nuevo, `GET /api/reportes/bpa` trae `resumen`: cifras del
+ * periodo COMPLETO calculadas con agregados SQL. Estas funciones lo pasan a
+ * las mismas formas que las de arriba, para que la vista no dependa de las
+ * filas (recortadas) del listado.
+ */
+
+export interface TiempoAgregado {
+  desde: string
+  hasta: string
+  en_rango_segundos: number
+  fuera_segundos: number
+  sin_datos_segundos: number
+}
+
+/** Tiempo en rango del backend (segundos) en la forma de `tiempoEnRango` (ms). */
+export function tiempoDeAgregado(tiempo: TiempoAgregado): TiempoEnRango {
+  const enRango = Math.max(0, tiempo.en_rango_segundos) * 1000
+  const fuera = Math.max(0, tiempo.fuera_segundos) * 1000
+  const sinDatos = Math.max(0, tiempo.sin_datos_segundos) * 1000
+  return {
+    enRango,
+    fuera,
+    sinDatos,
+    porcentajes: porcentajesExactos({ enRango, fuera, sinDatos }),
+    desde: Date.parse(tiempo.desde),
+    hasta: Date.parse(tiempo.hasta),
+  }
+}
+
+export interface PuntoAgregado {
+  device_id: string
+  inicio: string
+  media?: number | null
+  minimo?: number | null
+  maximo?: number | null
+}
+
+/**
+ * Curva por equipo desde la serie agregada del backend: un tramo por
+ * intervalo del periodo (alineado como en el backend, a la época UNIX); un
+ * intervalo sin punto es un hueco.
+ */
+export function curvasDeSerie(serie: {
+  desde: string
+  hasta: string
+  intervalo_segundos: number
+  puntos: readonly PuntoAgregado[]
+}): { curvas: CurvaEquipo[]; desde: number; hasta: number } {
+  const paso = Math.max(1, serie.intervalo_segundos) * 1000
+  const validos = serie.puntos.filter(
+    (p) => typeof p.media === 'number' && typeof p.minimo === 'number' && typeof p.maximo === 'number' && Number.isFinite(Date.parse(p.inicio)),
+  )
+  if (validos.length === 0) return { curvas: [], desde: 0, hasta: 0 }
+  const desde = Math.floor(Date.parse(serie.desde) / paso) * paso
+  const hasta = Date.parse(serie.hasta)
+  const cantidad = Math.max(1, Math.min(1000, Math.ceil((hasta - desde) / paso)))
+  const porEquipo = new Map<string, (PuntoCurva | null)[]>()
+  for (const p of validos) {
+    const i = Math.min(cantidad - 1, Math.max(0, Math.round((Date.parse(p.inicio) - desde) / paso)))
+    let puntos = porEquipo.get(p.device_id)
+    if (!puntos) {
+      puntos = Array.from({ length: cantidad }, () => null)
+      porEquipo.set(p.device_id, puntos)
+    }
+    puntos[i] = { media: p.media as number, min: p.minimo as number, max: p.maximo as number }
+  }
+  const curvas = [...porEquipo.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([device_id, puntos]) => ({ device_id, puntos }))
+  return { curvas, desde, hasta }
+}
+
+/** Conteo de alertas desde los totales por nivel y por estado del backend. */
+export function conteoAlertasDeAgregado(
+  porNivel: Record<string, number> | undefined,
+  porEstado: Record<string, number> | undefined,
+): ConteoAlertas {
+  return {
+    criticas: porNivel?.excursion_critica ?? 0,
+    preventivas: porNivel?.riesgo_preventivo ?? 0,
+    pendientes: porEstado?.pendiente ?? 0,
+  }
+}

@@ -3,7 +3,14 @@ import { useTranslation } from 'react-i18next'
 
 import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
 import { RANGO_TERMICO } from '@/domain/value-objects/NivelRiesgo'
-import { curvasPorEquipo, resumenTemperatura, type PuntoCurva } from '@/lib/resumenReporte'
+import {
+  curvasDeSerie,
+  curvasPorEquipo,
+  resumenTemperatura,
+  type PuntoAgregado,
+  type PuntoCurva,
+  type ResumenTemperatura,
+} from '@/lib/resumenReporte'
 import { temperatura } from './formatoReporte'
 
 const ANCHO = 240
@@ -31,10 +38,38 @@ const fuera = (p: PuntoCurva) => p.min < RANGO_TERMICO.minimo || p.max > RANGO_T
  * la excursión que la media escondería. Un tramo sin lecturas corta la línea:
  * el hueco es «sin datos».
  */
-export function CurvaMiniReporte({ lecturas, clave }: { lecturas: readonly LecturaTermica[]; clave?: number }) {
+export interface CurvaAgregada {
+  serie: { desde: string; hasta: string; intervalo_segundos: number; puntos: readonly PuntoAgregado[] }
+  minimo?: number | null
+  maximo?: number | null
+  promedio?: number | null
+}
+
+/**
+ * HU-38: con `agregado` (resumen del backend) la curva y sus cifras cubren
+ * TODO el periodo; sin él (backend anterior), se calculan con las lecturas.
+ */
+export function CurvaMiniReporte({
+  lecturas,
+  agregado,
+  clave,
+}: {
+  lecturas: readonly LecturaTermica[]
+  agregado?: CurvaAgregada | null
+  clave?: number
+}) {
   const { t } = useTranslation()
-  const { curvas } = useMemo(() => curvasPorEquipo(lecturas, TRAMOS), [lecturas])
-  const resumen = useMemo(() => resumenTemperatura(lecturas), [lecturas])
+  const { curvas } = useMemo(
+    () => (agregado ? curvasDeSerie(agregado.serie) : curvasPorEquipo(lecturas, TRAMOS)),
+    [lecturas, agregado],
+  )
+  const resumen = useMemo<ResumenTemperatura | null>(() => {
+    if (!agregado) return resumenTemperatura(lecturas)
+    const { minimo, maximo, promedio } = agregado
+    return typeof minimo === 'number' && typeof maximo === 'number' && typeof promedio === 'number'
+      ? { minimo, maximo, promedio }
+      : null
+  }, [lecturas, agregado])
   if (!resumen || curvas.length === 0) return null
 
   const bajo = Math.min(0, Math.floor(resumen.minimo) - 1)

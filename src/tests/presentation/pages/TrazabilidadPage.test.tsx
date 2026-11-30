@@ -178,23 +178,29 @@ describe('TrazabilidadPage (RF-14, RF-15, HU-26, HU-47)', () => {
     expect(detalle).toHaveTextContent('7 de 7')
   })
 
-  it('declara que la verificación no es una certificación DIGEMID', () => {
+  it('declara que la verificación no es una certificación DIGEMID', async () => {
     montar({
       verificacion: {
         integra: true, total_registros: 1, primer_registro_inconsistente: null,
         detalle_inconsistencia: null, registros_posteriores_afectados: 0,
       },
     })
+    // A la vista, una línea corta; el alcance completo, plegado.
+    expect(screen.getByText('Revisa que el historial no se haya alterado. No es una certificación.')).toBeInTheDocument()
+    const interruptor = screen.getByRole('button', { name: '¿Qué garantiza esta revisión?' })
+    expect(interruptor).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(interruptor)
     expect(screen.getByTestId('alcance-verificacion')).toHaveTextContent(/DIGEMID/)
   })
 
-  it('sin alcance del backend, declara a la vista cada punto del criterio (HU-26 esc. 4)', () => {
+  it('sin alcance del backend, declara cada punto del criterio al desplegarlo (HU-26 esc. 4)', async () => {
     montar({
       verificacion: {
         integra: true, estado: 'integra', total_registros: 1, primer_registro_inconsistente: null,
         detalle_inconsistencia: null, registros_posteriores_afectados: 0, versiones_hash: [],
       },
     })
+    await userEvent.click(screen.getByRole('button', { name: '¿Qué garantiza esta revisión?' }))
     const alcance = screen.getByTestId('alcance-verificacion')
     expect(alcance).toBeVisible()
     expect(alcance).toHaveTextContent(/detecta cambios en los registros con el sellado usado/i)
@@ -296,6 +302,40 @@ describe('TrazabilidadPage — rediseño P6 (veredicto y registros)', () => {
     expect(detalle).toHaveTextContent('b'.repeat(64))
     expect(detalle).toHaveTextContent(/contenido del registro/i)
   })
+
+  it('una alerta se rotula corta en la lista; el texto del backend queda en su detalle', async () => {
+    comoRol('auditor')
+    const MENSAJE = 'Excursión crítica: la temperatura está fuera del rango 2-8 C.'
+    const alertas = [0, 1, 2, 3].flatMap((i) => [
+      registro({
+        id: `l-${i}`,
+        tipo_evento: 'LECTURA_TERMICA',
+        timestamp: `2026-07-25T12:0${i}:00Z`,
+        payload: { temperatura_interna: 26.7 + i, riesgo_efectivo: 'excursion_critica' },
+      }),
+      registro({
+        id: `a-${i}`,
+        tipo_evento: 'ALERTA_TERMICA',
+        timestamp: `2026-07-25T12:0${i}:01Z`,
+        payload: { nivel_riesgo: 'excursion_critica', mensaje: MENSAJE },
+      }),
+    ])
+    montar({ registros: alertas })
+    expect(screen.getAllByText('Fuera de rango · 26.7 °C').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Fuera de rango · 29.7 °C').length).toBeGreaterThan(0)
+    expect(screen.queryByText(MENSAJE)).not.toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('button', { name: /ver detalle de «alerta de temperatura»/i })[0])
+    expect(screen.getAllByText(MENSAJE)).toHaveLength(1)
+  })
+
+  it('sin la lectura que la abrió, la alerta muestra solo su nivel', () => {
+    comoRol('auditor')
+    montar({
+      registros: [registro({ id: 'a-1', tipo_evento: 'ALERTA_TERMICA', payload: { nivel_riesgo: 'riesgo_preventivo', mensaje: 'Riesgo preventivo: ...' } })],
+    })
+    expect(screen.getAllByText('A punto de salir del rango').length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Riesgo preventivo: \.\.\./)).not.toBeInTheDocument()
+  })
 })
 
 describe('TrazabilidadPage — HU-26: verificación por chain_id', () => {
@@ -353,13 +393,15 @@ describe('TrazabilidadPage — HU-26: verificación por chain_id', () => {
     expect(screen.getByText(/SHA-256 sin clave \(v1\/v2\) · HMAC-SHA256 con clave \(v3\)/)).toBeInTheDocument()
   })
 
-  it('el alcance del backend se declara junto al resultado, a la vista (esc. 4)', () => {
+  it('el alcance del backend se declara junto al resultado, plegado tras una línea corta (esc. 4)', async () => {
     montar({
       verificacion: {
         integra: true, estado: 'integra', chain_id: 'SISTEMA', total_registros: 12, primer_registro_inconsistente: null,
         detalle_inconsistencia: null, registros_posteriores_afectados: 0, alcance: 'No constituye una certificación DIGEMID.',
       },
     })
+    expect(screen.getByText('Revisa que el historial no se haya alterado. No es una certificación.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '¿Qué garantiza esta revisión?' }))
     const alcance = screen.getByTestId('alcance-verificacion')
     expect(alcance).toBeVisible()
     expect(alcance).toHaveTextContent('No constituye una certificación DIGEMID.')

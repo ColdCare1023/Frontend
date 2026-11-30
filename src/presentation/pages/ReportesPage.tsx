@@ -132,9 +132,10 @@ export function ReportesPage({ integrada = false, equipoId }: { integrada?: bool
       {reporte && (
         <p role="status" className="sr-only">
           {t('reportes.generadoAnuncio', {
-            lecturas: reporte.lecturas.length,
-            alertas: reporte.alertas.length,
-            registros: reporte.registros_trazabilidad.length,
+            // HU-38: totales del periodo completo cuando el backend los envía.
+            lecturas: reporte.resumen?.total_lecturas ?? reporte.lecturas.length,
+            alertas: reporte.resumen?.total_alertas ?? reporte.alertas.length,
+            registros: reporte.resumen?.total_registros_trazabilidad ?? reporte.registros_trazabilidad.length,
           })}
         </p>
       )}

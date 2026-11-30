@@ -78,7 +78,7 @@ export function TabHistorial({ dispositivo }: { dispositivo: Dispositivo }) {
                       {ambiente && <td className="nums px-4 py-2 text-subtle">{l.temperatura_ambiental !== null ? formatearTemperatura(l.temperatura_ambiental) : '—'}</td>}
                       {ambiente && <td className="nums px-4 py-2 text-subtle">{l.humedad_ambiental !== null ? `${l.humedad_ambiental.toFixed(DECIMALES_HUMEDAD)} %` : '—'}</td>}
                       {/* HU-34 esc. 4: sin clasificación IA o falla de sensor no se rotulan Normal. */}
-                      <td className="px-4 py-2"><RiskBadge nivel={estadoRiesgoDe(l)} /></td>
+                      <td className="px-4 py-2"><RiskBadge nivel={estadoRiesgoDe(l)} detalle={false} /></td>
                     </tr>
                   ))}
                 </tbody>
