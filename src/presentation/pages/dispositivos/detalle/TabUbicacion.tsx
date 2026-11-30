@@ -14,6 +14,8 @@ import { useCambiosEquipo } from './datosEquipo'
 import { LineaTiempoCambios } from './LineaTiempoCambios'
 
 const CAMPOS_CAMBIOS = [...CAMPOS_UBICACION, ...CAMPOS_RESPONSABLE]
+/** HU-51 esc. 2: tope del contrato para `responsable_instalacion`. */
+const MAX_RESPONSABLE_INSTALACION = 120
 
 /** HU-51 (ubicación e instalación) y HU-52/53/54 (responsable de avisos). */
 export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
@@ -21,6 +23,10 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
   const { actualizarInstalacion, actualizarResponsable } = useFlota()
   const { cambios, cargando, recargar } = useCambiosEquipo(dispositivo.id)
   const instalador = nombreInstalador(dispositivo.instalado_por, cambios)
+  // HU-51 esc. 2: el backend que conoce el campo lo informa siempre en la
+  // ficha (aunque sea null). Uno anterior no lo envía y rechazaría con 422 un
+  // PATCH que lo incluya: entonces el formulario no lo ofrece.
+  const admiteResponsable = 'responsable_instalacion' in dispositivo
 
   return (
     <div className="grid grid-cols-12 items-start gap-3 xl:gap-4">
@@ -33,9 +39,17 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
           ubicacion: dispositivo.ubicacion ?? '',
           fecha: dispositivo.fecha_instalacion ?? '',
           observaciones: dispositivo.observaciones_instalacion ?? '',
+          responsable: dispositivo.responsable_instalacion ?? '',
         }}
         guardar={async (f) => {
-          const r = await actualizarInstalacion(dispositivo.id, f.ubicacion, f.fecha, f.observaciones)
+          // HU-51 esc. 2: el responsable solo viaja si se escribió o si se
+          // vació uno registrado; si no, el PATCH es el de siempre.
+          const responsable = !admiteResponsable
+            ? undefined
+            : f.responsable.trim() || (dispositivo.responsable_instalacion ? null : undefined)
+          const r = await (responsable === undefined
+            ? actualizarInstalacion(dispositivo.id, f.ubicacion, f.fecha, f.observaciones)
+            : actualizarInstalacion(dispositivo.id, f.ubicacion, f.fecha, f.observaciones, responsable))
           if (r === 'ok') void recargar()
           return r === 'ok' ? t('dispositivos.instalacionGuardada') : null
         }}
@@ -59,6 +73,10 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
                 </span>
               )}
             </Dato>
+            {/* HU-51 esc. 2: responsable físico, si se registró (backend con el campo). */}
+            {dispositivo.responsable_instalacion && (
+              <Dato etiqueta={t('dispositivos.ubicacionTab.responsableInstalacion')}>{dispositivo.responsable_instalacion}</Dato>
+            )}
             {dispositivo.observaciones_instalacion && <Dato etiqueta={t('dispositivos.observaciones')} className="sm:col-span-2">{dispositivo.observaciones_instalacion}</Dato>}
           </dl>
         }
@@ -72,6 +90,21 @@ export function TabUbicacion({ dispositivo }: { dispositivo: Dispositivo }) {
               <Label htmlFor="i-fecha">{t('dispositivos.fechaInstalacion')}</Label>
               <SelectorFecha id="i-fecha" valor={f.fecha} onCambiar={(fecha) => set({ ...f, fecha })} />
             </div>
+            {admiteResponsable && <div>
+              <Label htmlFor="i-responsable">
+                {t('dispositivos.ubicacionTab.responsableInstalacion')}{' '}
+                <span className="font-normal text-faint">{t('dispositivos.ubicacionTab.opcional')}</span>
+              </Label>
+              <Input
+                id="i-responsable"
+                maxLength={MAX_RESPONSABLE_INSTALACION}
+                autoComplete="off"
+                aria-describedby="i-responsable-ayuda"
+                value={f.responsable}
+                onChange={(e) => set({ ...f, responsable: e.target.value })}
+              />
+              <p id="i-responsable-ayuda" className="mt-1 text-meta text-faint">{t('dispositivos.ubicacionTab.responsableInstalacionAyuda')}</p>
+            </div>}
             <div>
               <Label htmlFor="i-observaciones">{t('dispositivos.observaciones')}</Label>
               <Textarea id="i-observaciones" value={f.observaciones} onChange={(e) => set({ ...f, observaciones: e.target.value })} />

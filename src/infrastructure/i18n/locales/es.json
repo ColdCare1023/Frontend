@@ -1847,7 +1847,10 @@
       "cambios": "Cambios de ubicación y responsable",
       "sinResponsable": "Sin responsable registrado: los avisos de excursión crítica no tendrán destinatario.",
       "instaladoPor": "Instalado por",
-      "instaladorSinNombre": "Usuario {{id}}…"
+      "instaladorSinNombre": "Usuario {{id}}…",
+      "responsableInstalacion": "Responsable de la instalación",
+      "opcional": "(opcional)",
+      "responsableInstalacionAyuda": "Quien hizo la instalación física (p. ej. el técnico). Si lo dejas vacío, queda como responsable quien registra el cambio."
     },
     "configuracionTab": {
       "nodo": "Nodo",

@@ -21,6 +21,12 @@ export interface Dispositivo {
   fecha_instalacion: string | null
   instalado_por: string | null
   observaciones_instalacion: string | null
+  /**
+   * HU-51 esc. 2: responsable físico de la instalación (texto libre, ≤ 120).
+   * Opcional: un backend anterior no lo envía y `instalado_por` (quien la
+   * registró) sigue siendo la única referencia.
+   */
+  responsable_instalacion?: string | null
   // HU-53/HU-54: responsable registrado (destinatario de notificaciones).
   responsable_nombre: string | null
   responsable_email: string | null

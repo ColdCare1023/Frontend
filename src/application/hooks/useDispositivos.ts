@@ -140,18 +140,25 @@ export function useDispositivos() {
   // HU-51: ubicación y metadatos de instalación del sensor. El PATCH del
   // backend conserva los campos que no se envían; un campo vaciado en el
   // formulario se envía como `null` para que de verdad se borre.
+  // HU-51 esc. 2: `responsable_instalacion` es opcional y aditivo. Se envía
+  // solo si se escribió (o `null` para borrar uno ya registrado): un backend
+  // anterior rechaza con 422 un campo que no conoce, y sin él registra como
+  // responsable al usuario que guarda (instalado_por).
   const actualizarInstalacion = useCallback(
     async (
       deviceId: string,
       ubicacion: string | undefined,
       fechaInstalacion: string | undefined,
       observaciones: string | undefined,
+      responsableInstalacion?: string | null,
     ): Promise<'ok' | 'error'> => {
+      const responsable = responsableInstalacion === null ? null : responsableInstalacion?.trim() || undefined
       try {
         await apiClient.patch(rutaApi`/api/dispositivos/${deviceId}/instalacion`, {
           ubicacion: ubicacion || null,
           fecha_instalacion: fechaInstalacion || null,
           observaciones: observaciones || null,
+          ...(responsable !== undefined ? { responsable_instalacion: responsable } : {}),
         })
         await consultar()
         return 'ok'

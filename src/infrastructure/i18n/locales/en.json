@@ -1847,7 +1847,10 @@
       "cambios": "Location and contact changes",
       "sinResponsable": "No contact registered: critical excursion notices will have no recipient.",
       "instaladoPor": "Installed by",
-      "instaladorSinNombre": "User {{id}}…"
+      "instaladorSinNombre": "User {{id}}…",
+      "responsableInstalacion": "Installation lead",
+      "opcional": "(optional)",
+      "responsableInstalacionAyuda": "Who did the physical installation (e.g. the technician). If left blank, the person recording the change is the one on record."
     },
     "configuracionTab": {
       "nodo": "Node",
