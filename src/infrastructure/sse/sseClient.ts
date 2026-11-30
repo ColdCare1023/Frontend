@@ -88,18 +88,39 @@ export interface ResultadoPruebaPosesion {
 export type TipoEventoAlerta = (typeof EVENTOS_ALERTA)[number]
 export type TipoAvisoDispositivo = (typeof EVENTOS_AVISO_DISPOSITIVO)[number]
 
-export interface EventoAlerta {
-  tipo: TipoEventoAlerta
+/**
+ * `alerta`, `episodio_actualizado` y `recuperacion`: el payload es la LECTURA
+ * que abrió, actualizó o cerró el episodio (`LecturaResponse` del backend). Su
+ * `id` es el de la lectura, no el de la alerta (el episodio viaja en
+ * `episodio_alerta`), así que no se declara: casar alertas por `id` aquí sería
+ * un error silencioso.
+ */
+export interface EventoAlertaLectura {
+  tipo: Exclude<TipoEventoAlerta, 'alerta_actualizada'>
   device_id: string
   temperatura_interna?: number | null
   timestamp?: string
-  /** `alerta_actualizada`: alerta que cambió, su estado nuevo, qué cambió
-   *  (`reconocimiento` | `atencion` | `rectificacion`) y quién (UUID). */
-  id?: string
-  estado?: EstadoAlerta
-  cambio?: string
-  actor_id?: string
 }
+
+export type CambioAlertaRemoto = 'reconocimiento' | 'atencion' | 'rectificacion'
+
+/**
+ * D6: `alerta_actualizada` (`evento_alerta_actualizada` del backend). Aquí
+ * `id` SÍ es el de la alerta; `actor_id` es el UUID de quien la cambió (sin
+ * nombre ni texto libre: eso se lee por la API con su RBAC).
+ */
+export interface EventoAlertaActualizada {
+  tipo: 'alerta_actualizada'
+  id: string
+  device_id: string
+  estado: EstadoAlerta
+  cambio: CambioAlertaRemoto
+  actor_id: string
+  timestamp: string
+}
+
+/** Unión discriminada por `tipo`: estrechar antes de leer `id` o `estado`. */
+export type EventoAlerta = EventoAlertaLectura | EventoAlertaActualizada
 
 export interface AvisoDispositivo {
   tipo: TipoAvisoDispositivo
@@ -286,7 +307,7 @@ function abrirConexion(): () => void {
         }
         for (const tipo of EVENTOS_ALERTA) {
           escuchar(tipo, (datos) =>
-            oyentes.forEach((o) => o.onAlerta?.({ ...(datos as unknown as Omit<EventoAlerta, 'tipo'>), tipo })),
+            oyentes.forEach((o) => o.onAlerta?.({ ...datos, tipo } as unknown as EventoAlerta)),
           )
         }
         for (const tipo of EVENTOS_OFFLINE) {

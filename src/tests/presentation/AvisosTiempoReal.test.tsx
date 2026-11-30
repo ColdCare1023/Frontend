@@ -249,7 +249,10 @@ describe('AvisosTiempoReal', () => {
     it('«alerta_actualizada» no interrumpe: ni aviso ni notch', () => {
       render(<AvisosTiempoReal />)
       act(() => {
-        suscriptores[0].onAlerta?.({ tipo: 'alerta_actualizada', id: 'e2', device_id: 'FARM-01', estado: 'atendida' })
+        suscriptores[0].onAlerta?.({
+          tipo: 'alerta_actualizada', id: 'e2', device_id: 'FARM-01', estado: 'atendida', cambio: 'atencion',
+          actor_id: 'u-2', timestamp: '2026-11-29T03:00:00Z',
+        })
       })
       expect(screen.queryByRole('alert')).toBeNull()
       expect(screen.queryByRole('status')).toBeNull()
