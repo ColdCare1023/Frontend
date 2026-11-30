@@ -466,7 +466,32 @@
     "politica": {
       "experimental": "Experimental",
       "aprobada": "Approved version",
-      "sin_aprobacion_registrada": "No approval on record"
+      "sin_aprobacion_registrada": "No approval on record",
+      "no_aprobada": "Version not approved"
+    },
+    "sinHorizonte": "No horizon on record",
+    "preventiva": {
+      "titulo": "Preventive prediction",
+      "modos": {
+        "sombra": "Shadow mode — does not decide the risk",
+        "activo": "Active mode: may flag preventive risk",
+        "desactivado": "Disabled mode"
+      },
+      "estado": "Prediction status",
+      "estados": {
+        "ok": "Classified the reading"
+      },
+      "sinClase": "No class (not classified)",
+      "probabilidad": "Preventive risk probability",
+      "estadoRegistro": "Registry status at inference",
+      "estadosRegistro": {
+        "EXPERIMENTAL": "Experimental",
+        "VALIDATED_OFFLINE": "Validated offline",
+        "APPROVED_FOR_DEPLOYMENT": "Approved for deployment",
+        "REJECTED_INSUFFICIENT_EVIDENCE": "Rejected: insufficient evidence"
+      },
+      "sinRegistro": "Not in the registry",
+      "motivo": "Reason"
     },
     "verEvidencia": "Show risk origin",
     "evidenciaTitulo": "How this risk was assigned",

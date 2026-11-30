@@ -466,7 +466,32 @@
     "politica": {
       "experimental": "Experimental",
       "aprobada": "Versión aprobada",
-      "sin_aprobacion_registrada": "Sin aprobación registrada"
+      "sin_aprobacion_registrada": "Sin aprobación registrada",
+      "no_aprobada": "Versión no aprobada"
+    },
+    "sinHorizonte": "Sin horizonte registrado",
+    "preventiva": {
+      "titulo": "Predicción preventiva",
+      "modos": {
+        "sombra": "Modo sombra — no decide el riesgo",
+        "activo": "Modo activo: puede marcar riesgo preventivo",
+        "desactivado": "Modo desactivado"
+      },
+      "estado": "Estado de la predicción",
+      "estados": {
+        "ok": "Clasificó la lectura"
+      },
+      "sinClase": "Sin clase (no clasificó)",
+      "probabilidad": "Probabilidad de riesgo preventivo",
+      "estadoRegistro": "Estado en el registro al inferir",
+      "estadosRegistro": {
+        "EXPERIMENTAL": "Experimental",
+        "VALIDATED_OFFLINE": "Validado offline",
+        "APPROVED_FOR_DEPLOYMENT": "Aprobado para despliegue",
+        "REJECTED_INSUFFICIENT_EVIDENCE": "Rechazado por evidencia insuficiente"
+      },
+      "sinRegistro": "No consta en el registro",
+      "motivo": "Motivo"
     },
     "verEvidencia": "Ver origen del riesgo",
     "evidenciaTitulo": "Cómo se obtuvo este riesgo",

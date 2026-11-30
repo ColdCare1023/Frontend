@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { FlaskConical, Thermometer } from 'lucide-react'
 
-import type { EvidenciaInferencia } from '@/application/hooks/useEvidenciaInferencia'
+import type { EvidenciaInferencia, PrediccionPreventivaEvidencia } from '@/application/hooks/useEvidenciaInferencia'
 import { estadoRiesgoDe, type LecturaTermica } from '@/domain/entities/LecturaTermica'
 import type { NivelRiesgo } from '@/domain/value-objects/NivelRiesgo'
 import { fechaHora } from '@/lib/formato'
@@ -169,8 +169,16 @@ export function PanelEvidencia({
                     <Dato etiqueta={t('historial.fechaInferencia')} className="nums">
                       {evidencia.inference_at ? fechaHora(evidencia.inference_at) : '—'}
                     </Dato>
+                    {/* HU-18 esc. 4: el legado que clasificó sin versión registrada
+                        no tiene H; se dice, en vez de un guion ambiguo. */}
                     <Dato etiqueta={t('historial.horizonteModelo')} className="nums">
-                      {evidencia.horizon_min != null ? `${evidencia.horizon_min} min` : '—'}
+                      <span data-testid="horizonte-modelo">
+                        {evidencia.horizon_min != null
+                          ? `${evidencia.horizon_min} min`
+                          : evidencia.model_version
+                            ? t('historial.sinHorizonte')
+                            : '—'}
+                      </span>
                     </Dato>
                     <Dato etiqueta={t('historial.esquemaCaracteristicas')} className="nums">
                       {evidencia.feature_schema_version ?? '—'}
@@ -197,6 +205,7 @@ export function PanelEvidencia({
                     </Dato>
                   </dl>
                 </section>
+                {evidencia.prediccion_preventiva && <BloquePrediccionPreventiva prediccion={evidencia.prediccion_preventiva} />}
               </div>
             )
           )}
@@ -208,5 +217,56 @@ export function PanelEvidencia({
         </SidePanelFooter>
       </SidePanelContent>
     </SidePanel>
+  )
+}
+
+/**
+ * HU-18 esc. 4 / HU-47 esc. 1: predicción del modelo preventivo para esta
+ * lectura (B5). En modo sombra es evidencia, no decisión: el riesgo efectivo
+ * de arriba no cambia por ella.
+ */
+function BloquePrediccionPreventiva({ prediccion }: { prediccion: PrediccionPreventivaEvidencia }) {
+  const { t } = useTranslation()
+  const humanizar = (valor: string) => valor.replaceAll('_', ' ')
+  return (
+    <section aria-labelledby="evidencia-preventiva">
+      <h3 id="evidencia-preventiva" className="mb-1 text-body font-semibold text-foreground">{t('historial.preventiva.titulo')}</h3>
+      <p className="mb-2 text-meta text-muted">
+        {t(`historial.preventiva.modos.${prediccion.modo}`, { defaultValue: humanizar(prediccion.modo) })}
+      </p>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+        <Dato etiqueta={t('historial.versionModelo')} className="nums">{prediccion.modelo_version ?? '—'}</Dato>
+        <Dato etiqueta={t('historial.horizonteModelo')} className="nums">
+          {prediccion.horizonte_min != null ? `${prediccion.horizonte_min} min` : t('historial.sinHorizonte')}
+        </Dato>
+        <Dato etiqueta={t('historial.esquemaCaracteristicas')} className="nums">{prediccion.conjunto_features ?? '—'}</Dato>
+        <Dato etiqueta={t('historial.preventiva.estado')}>
+          {t(`historial.preventiva.estados.${prediccion.estado}`, { defaultValue: humanizar(prediccion.estado) })}
+        </Dato>
+        <Dato etiqueta={t('historial.claseModelo')}>
+          {prediccion.clase ? <RiskBadge nivel={prediccion.clase} /> : t('historial.preventiva.sinClase')}
+        </Dato>
+        {prediccion.puntuacion != null && (
+          <Dato etiqueta={t('historial.preventiva.probabilidad')} className="nums">{(prediccion.puntuacion * 100).toFixed(1)} %</Dato>
+        )}
+        <Dato etiqueta={t('historial.politicaOperativa')}>
+          {prediccion.politica_operativa
+            ? t(`historial.politica.${prediccion.politica_operativa}`, { defaultValue: humanizar(prediccion.politica_operativa) })
+            : '—'}
+        </Dato>
+        <Dato etiqueta={t('historial.preventiva.estadoRegistro')}>
+          {prediccion.estado_registro
+            ? t(`historial.preventiva.estadosRegistro.${prediccion.estado_registro}`, { defaultValue: prediccion.estado_registro })
+            : t('historial.preventiva.sinRegistro')}
+        </Dato>
+        {prediccion.inferido_en && (
+          <Dato etiqueta={t('historial.fechaInferencia')} className="nums">{fechaHora(prediccion.inferido_en)}</Dato>
+        )}
+        {prediccion.motivo && <Dato etiqueta={t('historial.preventiva.motivo')} claseContenedor="col-span-2">{prediccion.motivo}</Dato>}
+      </dl>
+      {prediccion.puntuacion != null && !prediccion.puntuacion_calibrada && (
+        <p className="mt-2 text-meta text-muted">{t('historial.probabilidadesSinCalibrar')}</p>
+      )}
+    </section>
   )
 }
