@@ -168,6 +168,84 @@ export function ubicacionEnInstante(ubicacion: UbicacionReporte | null | undefin
   return vigente
 }
 
+/** HU-38: tiempo del periodo dentro y fuera de 2–8 °C y sin datos (segundos). */
+export interface TiempoResumenReporte {
+  desde: string
+  hasta: string
+  en_rango_segundos: number
+  fuera_segundos: number
+  sin_datos_segundos: number
+}
+
+export interface EquipoResumenReporte {
+  device_id: string
+  total_lecturas: number
+  lecturas_con_temperatura: number
+  lecturas_en_rango: number
+  lecturas_bajo_rango: number
+  lecturas_sobre_rango: number
+  temp_minima?: number | null
+  temp_maxima?: number | null
+  temp_promedio?: number | null
+  tiempo?: TiempoResumenReporte | null
+}
+
+export interface PuntoSerieReporte {
+  device_id: string
+  inicio: string
+  lecturas: number
+  media?: number | null
+  minimo?: number | null
+  maximo?: number | null
+  fuera_de_rango?: number
+}
+
+/**
+ * HU-38 (`ResumenReporteBPAResponse`): cifras del periodo COMPLETO, calculadas
+ * en el backend con agregados SQL. No dependen del tope de filas de los
+ * listados `lecturas`, `alertas` y `registros_trazabilidad`.
+ */
+export interface ResumenReporteBPA {
+  completo: boolean
+  total_lecturas: number
+  lecturas_con_temperatura: number
+  lecturas_en_rango: number
+  lecturas_fuera_rango: number
+  lecturas_bajo_rango: number
+  lecturas_sobre_rango: number
+  lecturas_sin_hora?: number
+  porcentaje_en_rango: number
+  temp_minima?: number | null
+  temp_maxima?: number | null
+  temp_promedio?: number | null
+  total_alertas: number
+  alertas_por_nivel: Record<string, number>
+  alertas_por_estado: Record<string, number>
+  total_registros_trazabilidad: number
+  ultima_verificacion?: { realizada_en: string; resultado: string } | null
+  /** null: la fuente no está disponible (no es cero). */
+  acciones_correctivas?: number | null
+  incidentes?: number | null
+  brechas?: { total: number; segundos: number; abiertas?: number } | null
+  tiempo: TiempoResumenReporte
+  por_equipo: EquipoResumenReporte[]
+  serie: { desde: string; hasta: string; intervalo_segundos: number; puntos: PuntoSerieReporte[] }
+}
+
+/** Resumen del periodo completo, si el backend lo envía (aditivo). */
+export function resumenCompleto(reporte: ReporteBPA): ResumenReporteBPA | null {
+  return reporte.resumen_completo && reporte.resumen ? reporte.resumen : null
+}
+
+/**
+ * El resumen está incompleto solo si el backend no envió el resumen del
+ * periodo (backend anterior) y recortó algún listado: entonces las cifras
+ * salen de filas recortadas.
+ */
+export function resumenParcial(reporte: ReporteBPA): boolean {
+  return !resumenCompleto(reporte) && Boolean(reporte.truncado)
+}
+
 export interface ReporteBPA {
   device_id: string | null
   fecha_desde: string
@@ -186,12 +264,28 @@ export interface ReporteBPA {
   ubicacion?: UbicacionReporte | null
   /** HU-51 esc. 4 (aditivo, G3): ubicación del periodo por equipo del reporte. */
   dispositivos?: { device_id: string; ubicacion?: UbicacionReporte | null }[]
+  /** HU-38 (aditivo): resumen del periodo completo (agregados SQL). */
+  resumen?: ResumenReporteBPA | null
+  resumen_completo?: boolean
 }
 
-/** Nombre del archivo exportado; un reporte truncado lo dice en el nombre. */
+/**
+ * Nombre del archivo exportado; un archivo recortado lo dice en el nombre. El
+ * CSV del servidor (backend con resumen completo) lleva todas las lecturas.
+ */
 export function nombreArchivoReporte(reporte: ReporteBPA, extension: 'csv' | 'json'): string {
   const periodo = `${reporte.fecha_desde.slice(0, 10)}-${reporte.fecha_hasta.slice(0, 10)}`
-  return `reporte-bpa-${periodo}${reporte.truncado ? '-parcial' : ''}.${extension}`
+  const parcial = extension === 'csv' && resumenCompleto(reporte) ? false : Boolean(reporte.truncado)
+  return `reporte-bpa-${periodo}${parcial ? '-parcial' : ''}.${extension}`
+}
+
+/** Zona horaria del navegador para las horas del CSV del servidor. */
+function zonaDelNavegador(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** Periodo del reporte mostrado: el PDF y la vista lo usan, no el formulario. */
@@ -208,6 +302,7 @@ export function useReportesBPA() {
   const [generando, setGenerando] = useState(false)
   const [error, setError] = useState<ErrorReporte | null>(null)
   const [descargandoPdf, setDescargandoPdf] = useState(false)
+  const [descargandoCsv, setDescargandoCsv] = useState(false)
   const [periodo, setPeriodo] = useState<PeriodoReporte | null>(null)
   const [origen, setOrigen] = useState<OrigenReporte | null>(null)
   const [generacion, setGeneracion] = useState(0)
@@ -269,8 +364,37 @@ export function useReportesBPA() {
     descargarBlob(JSON.stringify(reporte, null, 2), 'application/json', nombreArchivoReporte(reporte, 'json'))
   }, [reporte])
 
+  /**
+   * HU-38: con el backend nuevo el CSV lo transmite el servidor con TODAS las
+   * lecturas del periodo (cursor por lotes), no las filas recortadas del JSON.
+   */
+  const descargarCsvCompleto = useCallback(async (actual: ReporteBPA) => {
+    setDescargandoCsv(true)
+    setError(null)
+    try {
+      const params: Record<string, string> = {
+        fecha_desde: actual.fecha_desde,
+        fecha_hasta: actual.fecha_hasta,
+        idioma: i18n.resolvedLanguage === 'en' ? 'en' : 'es',
+      }
+      const zona = zonaDelNavegador()
+      if (zona) params.zona = zona
+      if (actual.device_id) params.device_id = actual.device_id
+      const { data } = await apiClient.get<Blob>('/api/reportes/bpa/csv', { params, responseType: 'blob' })
+      descargarBlob(data, 'text/csv;charset=utf-8', nombreArchivoReporte(actual, 'csv'))
+    } catch (err) {
+      setError(clasificarFallo(err))
+    } finally {
+      setDescargandoCsv(false)
+    }
+  }, [])
+
   const descargarCsv = useCallback(() => {
     if (!reporte) return
+    if (resumenCompleto(reporte)) {
+      void descargarCsvCompleto(reporte)
+      return
+    }
     const t = i18n.t.bind(i18n)
     const cabecera = [
       t('historial.fecha'),
@@ -337,7 +461,7 @@ export function useReportesBPA() {
     // BOM UTF-8 + separador ';' para que Excel en español lo abra directo.
     const csv = '\uFEFF' + [cabecera.map(textoCsv).join(';'), ...filas, ...seccionAlertas].join('\r\n')
     descargarBlob(csv, 'text/csv;charset=utf-8', nombreArchivoReporte(reporte, 'csv'))
-  }, [reporte])
+  }, [reporte, descargarCsvCompleto])
 
   // RF-13 / HU-38: el PDF lo compone el backend, no el navegador. Es la única
   // forma de que el documento incluya el veredicto de integridad de la cadena
@@ -383,6 +507,7 @@ export function useReportesBPA() {
     generando,
     error,
     descargandoPdf,
+    descargandoCsv,
     periodo,
     origen,
     generacion,

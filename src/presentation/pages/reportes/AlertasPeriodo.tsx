@@ -11,7 +11,7 @@ import { RiskBadge } from '../../components/RiskBadge'
  * que el PDF), y la hora en que el backend las registró. Sin `capturada_en`
  * (backend anterior) se dice, en vez de presentar el registro como captura.
  */
-export function AlertasPeriodo({ reporte }: { reporte: ReporteBPA }) {
+export function AlertasPeriodo({ reporte, total }: { reporte: ReporteBPA; total?: number }) {
   const { t } = useTranslation()
   const alertas = useMemo(() => alertasPorCaptura(reporte), [reporte])
   if (alertas.length === 0) return null
@@ -22,6 +22,11 @@ export function AlertasPeriodo({ reporte }: { reporte: ReporteBPA }) {
         {t('reportes.alertasPeriodo.titulo')}
       </h3>
       <p className="text-meta text-faint">{t('reportes.alertasPeriodo.nota')}</p>
+      {reporte.alertas_truncadas && typeof total === 'number' && total > alertas.length && (
+        <p className="text-meta text-muted">
+          {t('reportes.alertasPeriodo.recortadas', { n: alertas.length.toLocaleString('es-PE'), total: total.toLocaleString('es-PE') })}
+        </p>
+      )}
       <div className="mt-1 max-h-72 overflow-auto rounded-(--radius-field) border border-border">
         <table className="w-full text-left text-meta">
           <thead className="sticky top-0 bg-surface-sunken">
@@ -50,7 +55,7 @@ export function AlertasPeriodo({ reporte }: { reporte: ReporteBPA }) {
                   {alerta.created_at ? <time data-hora="registro" dateTime={alerta.created_at}>{fechaHora(alerta.created_at)}</time> : '—'}
                 </td>
                 <td className="codigo px-3">{alerta.device_id}</td>
-                <td className="px-3"><RiskBadge nivel={alerta.nivel_riesgo} /></td>
+                <td className="px-3"><RiskBadge nivel={alerta.nivel_riesgo} detalle={false} /></td>
                 <td className="px-3">{t(`alertas.estadoAlerta.${alerta.estado}`)}</td>
               </tr>
             ))}

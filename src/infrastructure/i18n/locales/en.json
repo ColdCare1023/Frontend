@@ -1247,7 +1247,8 @@
       "nivel": "Risk level",
       "estado": "Status",
       "sinCaptura": "No capture time",
-      "nota": "Sorted by the capture time of their first reading, which places them in the report period."
+      "nota": "Sorted by the capture time of their first reading, which places them in the report period.",
+      "recortadas": "Showing the {{n}} most recent of {{total}}. Counts use all of them."
     },
     "ubicacionSinDato": "No location recorded",
     "ubicacionCambio": "{{anterior}} → {{nuevo}} from {{fecha}}",
@@ -1255,7 +1256,24 @@
     "ubicacionHistorial_one": "{{count}} change in total",
     "ubicacionHistorial_other": "{{count}} changes in total",
     "ubicacionPosteriores_one": "{{count}} after the period",
-    "ubicacionPosteriores_other": "{{count}} after the period"
+    "ubicacionPosteriores_other": "{{count}} after the period",
+    "notaListadoRecortado": "The JSON lists only the latest {{limite}} records of each type. The summary, PDF and CSV cover the whole period.",
+    "cifras": {
+      "fuera": "Outside 2–8 °C",
+      "fueraValor": "{{n}} readings ({{bajo}} below, {{sobre}} above)",
+      "ninguna": "None",
+      "ninguno": "None",
+      "sinDatos": "Gaps without data",
+      "sinDatosValor_one": "{{count}} · {{duracion}}",
+      "sinDatosValor_other": "{{count}} · {{duracion}}",
+      "incidentes": "Incidents",
+      "acciones": "Corrective actions",
+      "integridad": "Integrity",
+      "integridadOk": "Intact ({{fecha}})",
+      "integridadFalla": "With failures ({{fecha}})",
+      "integridadSinVerificar": "Not verified in the period",
+      "noDisponible": "Unavailable"
+    }
   },
   "auditoria": {
     "titulo": "Audit log",

@@ -33,6 +33,7 @@ import {
 } from './datosDemo'
 import { CODIGO_VERIFICACION_DEMO, EVENTO_SSE_DEMO } from './constantesDemo'
 import { estadoServicioDemo } from './estadoServicioDemo'
+import { csvReporteDemo, resumenReporteDemo } from './reporteDemo'
 import { calcularSerieDemo } from './serieDemo'
 import {
   activarVersionDemo,
@@ -1082,7 +1083,20 @@ export const demoAdapter: AxiosAdapter = async (config) => {
       alertas_truncadas: alertas.length > LIMITE,
       trazabilidad_truncada: registros.length > LIMITE,
       limite_por_coleccion: LIMITE,
+      // HU-38: resumen del periodo completo, como el backend.
+      resumen: resumenReporteDemo(lecturas, alertas, registros.length, desde, hasta),
+      resumen_completo: true,
     })
+  }
+
+  /* ── Reporte BPA en CSV completo (HU-38) ─────────────────────── */
+  if (metodo === 'get' && url === '/api/reportes/bpa/csv') {
+    const desde = params.fecha_desde ?? new Date(0).toISOString()
+    const hasta = params.fecha_hasta ?? new Date().toISOString()
+    const lecturas = estadoDemo.lecturas.filter(
+      (l) => l.timestamp >= desde && l.timestamp <= hasta && (!params.device_id || l.device_id === params.device_id),
+    )
+    return responder(config, new Blob([csvReporteDemo(lecturas, params.idioma ?? 'es')], { type: 'text/csv' }) as unknown, 200)
   }
 
   /* ── Reporte BPA en PDF (HU-38) ─────────────────────────────

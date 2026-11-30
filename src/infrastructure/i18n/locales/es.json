@@ -1247,7 +1247,8 @@
       "nivel": "Nivel de riesgo",
       "estado": "Estado",
       "sinCaptura": "Sin hora de captura",
-      "nota": "Ordenadas por la hora de captura de su lectura inicial, la que las ubica en el periodo del reporte."
+      "nota": "Ordenadas por la hora de captura de su lectura inicial, la que las ubica en el periodo del reporte.",
+      "recortadas": "Se muestran las {{n}} más recientes de {{total}}. Los conteos usan todas."
     },
     "ubicacionSinDato": "Sin ubicación registrada",
     "ubicacionCambio": "{{anterior}} → {{nuevo}} desde {{fecha}}",
@@ -1255,7 +1256,24 @@
     "ubicacionHistorial_one": "{{count}} cambio en total",
     "ubicacionHistorial_other": "{{count}} cambios en total",
     "ubicacionPosteriores_one": "{{count}} después del periodo",
-    "ubicacionPosteriores_other": "{{count}} después del periodo"
+    "ubicacionPosteriores_other": "{{count}} después del periodo",
+    "notaListadoRecortado": "El JSON lista solo los últimos {{limite}} registros de cada tipo. El resumen, el PDF y el CSV usan todo el periodo.",
+    "cifras": {
+      "fuera": "Fuera de 2–8 °C",
+      "fueraValor": "{{n}} lecturas ({{bajo}} bajo, {{sobre}} sobre)",
+      "ninguna": "Ninguna",
+      "ninguno": "Ninguno",
+      "sinDatos": "Tramos sin datos",
+      "sinDatosValor_one": "{{count}} · {{duracion}}",
+      "sinDatosValor_other": "{{count}} · {{duracion}}",
+      "incidentes": "Incidentes",
+      "acciones": "Acciones correctivas",
+      "integridad": "Integridad",
+      "integridadOk": "Íntegra ({{fecha}})",
+      "integridadFalla": "Con fallas ({{fecha}})",
+      "integridadSinVerificar": "Sin verificar en el periodo",
+      "noDisponible": "No disponible"
+    }
   },
   "auditoria": {
     "titulo": "Bitácora de auditoría",
