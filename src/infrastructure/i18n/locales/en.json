@@ -1596,14 +1596,18 @@
     "mesesVigenciaAyuda": "The next calibration date is calculated from the date and the validity (1 to 60 months).",
     "brokerPendiente": {
       "aprovisionar": "Pending in the broker: create the user or change its password",
-      "retirar": "Pending in broker: remove user"
+      "retirar": "Pending in broker: remove user",
+      "expulsar_sesion": "Pending in the broker: expel the node's open session"
     },
+    "brokerPendienteOtra": "Pending in the broker: {{operacion}}",
     "brokerPendienteDesde": "Pending since {{fecha}}",
     "confirmarBroker": "Confirm in console",
     "confirmarBrokerDescripcion": {
       "aprovisionar": "Confirm that you created or updated user {{id}} with the current token in the EMQX console.",
-      "retirar": "Confirm that you removed user {{id}} from the EMQX console."
+      "retirar": "Confirm that you removed user {{id}} from the EMQX console.",
+      "expulsar_sesion": "The broker did not close the open session of {{id}}. Confirm to retry expelling the session of {{id}}."
     },
+    "confirmarBrokerDescripcionOtra": "Confirm that you completed the pending operation for {{id}} in the EMQX console.",
     "notaBroker": "Note (optional)",
     "brokerConfirmado": "Broker operation confirmed and recorded in the audit log.",
     "telemetriaRetenida": "Telemetry held",

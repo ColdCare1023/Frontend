@@ -8,6 +8,9 @@ import { obtenerEvidenciaInferencia } from '@/application/hooks/useEvidenciaInfe
 import { cuerpoCalibracion } from '@/application/hooks/useCalibracion'
 import { cuerpoDesactivacion, cuerpoRegistroVersion } from '@/application/hooks/useVersionesModelo'
 import { TIME_QUALITY_LECTURA } from '@/domain/entities/LecturaTermica'
+import { OPERACIONES_BROKER } from '@/domain/entities/Dispositivo'
+import es from '@/infrastructure/i18n/locales/es.json'
+import en from '@/infrastructure/i18n/locales/en.json'
 import openapi from './openapi-backend.json'
 import { instalarAdaptadorFalso } from '../ayudas'
 import { errores, esquemaPeticion, existeRuta } from './validarOpenApi'
@@ -139,6 +142,22 @@ describe('contrato con el backend — Dispositivos', () => {
     }).components.schemas.LecturaResponse.properties.time_quality
     const valores = propiedad.anyOf.find((o) => o.enum)?.enum ?? []
     expect([...valores].sort()).toEqual([...TIME_QUALITY_LECTURA].sort())
+  })
+
+  it('HU-44 esc. 3: broker_pendiente usa las operaciones que publica la API, todas traducidas', () => {
+    const esquemas = (openapi as unknown as {
+      components: { schemas: Record<string, { properties: Record<string, { anyOf: Array<{ enum?: string[] }> }> }> }
+    }).components.schemas
+    for (const nombre of ['DispositivoResponse', 'RevocacionCredencialResponse']) {
+      const valores = esquemas[nombre].properties.broker_pendiente.anyOf.find((o) => o.enum)?.enum ?? []
+      expect({ nombre, valores: [...valores].sort() }).toEqual({ nombre, valores: [...OPERACIONES_BROKER].sort() })
+    }
+    for (const locale of [es, en] as unknown as Array<{ dispositivos: Record<string, Record<string, string>> }>) {
+      for (const operacion of OPERACIONES_BROKER) {
+        expect(locale.dispositivos.brokerPendiente[operacion]).toBeTruthy()
+        expect(locale.dispositivos.confirmarBrokerDescripcion[operacion]).toContain('{{id}}')
+      }
+    }
   })
 })
 

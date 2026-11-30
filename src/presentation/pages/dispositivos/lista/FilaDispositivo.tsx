@@ -126,7 +126,7 @@ export const FilaDispositivo = memo(function FilaDispositivo({
                     ? t('dispositivos.brokerPendienteDesde', { fecha: fechaHora(dispositivo.broker_pendiente_desde) })
                     : undefined}
                 >
-                  {t(`dispositivos.brokerPendiente.${dispositivo.broker_pendiente}`)}
+                  {t(`dispositivos.brokerPendiente.${dispositivo.broker_pendiente}`, { defaultValue: t('dispositivos.brokerPendienteOtra', { operacion: dispositivo.broker_pendiente }) })}
                 </Badge>
               )}
               {dispositivo.rotacion_por_compromiso && estado !== 'retenida' && (

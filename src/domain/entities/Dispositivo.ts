@@ -62,7 +62,13 @@ export interface Dispositivo {
   ultimo_latido_en?: string | null
 }
 
-export type OperacionBroker = 'aprovisionar' | 'retirar'
+/**
+ * HU-43/HU-44: operaciones del broker que pueden quedar pendientes. HU-44
+ * esc. 3: «expulsar_sesion» = la credencial se retiró pero el broker no cerró
+ * la sesión abierta; confirmarla en el sistema reintenta la expulsión.
+ */
+export const OPERACIONES_BROKER = ['aprovisionar', 'retirar', 'expulsar_sesion'] as const
+export type OperacionBroker = (typeof OPERACIONES_BROKER)[number]
 
 /** B-16: capacidad nominal del buffer LittleFS del nodo (300 archivos × 100 lecturas). */
 export const CAPACIDAD_BUFFER_LITTLEFS = 30_000

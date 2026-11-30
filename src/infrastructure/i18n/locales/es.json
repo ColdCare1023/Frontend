@@ -1596,14 +1596,18 @@
     "mesesVigenciaAyuda": "El sistema calcula la próxima calibración a partir de la fecha y la vigencia (1 a 60 meses).",
     "brokerPendiente": {
       "aprovisionar": "Pendiente en el broker: crear usuario o cambiar su contraseña",
-      "retirar": "Pendiente en el broker: retirar usuario"
+      "retirar": "Pendiente en el broker: retirar usuario",
+      "expulsar_sesion": "Pendiente en el broker: expulsar la sesión abierta del nodo"
     },
+    "brokerPendienteOtra": "Pendiente en el broker: {{operacion}}",
     "brokerPendienteDesde": "Pendiente desde {{fecha}}",
     "confirmarBroker": "Confirmar en la consola",
     "confirmarBrokerDescripcion": {
       "aprovisionar": "Confirme que creó o actualizó el usuario {{id}} con el token vigente en la consola de EMQX.",
-      "retirar": "Confirme que retiró el usuario {{id}} de la consola de EMQX."
+      "retirar": "Confirme que retiró el usuario {{id}} de la consola de EMQX.",
+      "expulsar_sesion": "El broker no cerró la sesión abierta de {{id}}. Confirme para reintentar la expulsión de la sesión de {{id}}."
     },
+    "confirmarBrokerDescripcionOtra": "Confirme que completó en la consola de EMQX la operación pendiente de {{id}}.",
     "notaBroker": "Nota (opcional)",
     "brokerConfirmado": "Operación en el broker confirmada y registrada en la auditoría.",
     "telemetriaRetenida": "Telemetría retenida",

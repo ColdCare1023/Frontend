@@ -215,11 +215,11 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
                 {dispositivo.broker_pendiente_desde && (
                   <p className="nums">{t('dispositivos.brokerPendienteDesde', { fecha: fechaHora(dispositivo.broker_pendiente_desde) })}</p>
                 )}
-                <p>{t(`dispositivos.confirmarBrokerDescripcion.${dispositivo.broker_pendiente}`, { id: dispositivo.id })}</p>
+                <p>{t(`dispositivos.confirmarBrokerDescripcion.${dispositivo.broker_pendiente}`, { id: dispositivo.id, defaultValue: t('dispositivos.confirmarBrokerDescripcionOtra', { id: dispositivo.id }) })}</p>
               </>
             }
           >
-            {t(`dispositivos.brokerPendiente.${dispositivo.broker_pendiente}`)}
+            {t(`dispositivos.brokerPendiente.${dispositivo.broker_pendiente}`, { defaultValue: t('dispositivos.brokerPendienteOtra', { operacion: dispositivo.broker_pendiente }) })}
             {/* HU-44 esc. 3: el motivo distingue la operación manual de un fallo de la API del broker. */}
             {dispositivo.broker_pendiente_motivo && (
               <span className="block text-meta text-muted">
