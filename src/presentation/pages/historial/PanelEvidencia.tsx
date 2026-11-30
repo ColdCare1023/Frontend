@@ -85,11 +85,14 @@ export function PanelEvidencia({
                       />
                     </Dato>
                     <Dato etiqueta={t('historial.claseModelo')}>
-                      {evidencia.model_class ? (
-                        <RiskBadge nivel={evidencia.model_class as NivelRiesgo} />
-                      ) : (
-                        t('historial.sinInferencia')
-                      )}
+                      {/* HU-18 esc. 4: nunca la excursión de la regla (ver claseDelModelo). */}
+                      <span data-testid="clase-modelo">
+                        {evidencia.model_class ? (
+                          <RiskBadge nivel={evidencia.model_class as NivelRiesgo} />
+                        ) : (
+                          t('historial.sinInferencia')
+                        )}
+                      </span>
                     </Dato>
                   </dl>
                   <p className="mt-3 text-meta text-muted">
@@ -175,14 +178,23 @@ export function PanelEvidencia({
                             regla y guarda la versión cargada aunque el modelo no se
                             ejecute. Solo sin `estado_inferencia` (legado anterior al
                             campo) se toman como indicio. */}
+                        {evidencia.model_type && (
+                          <Dato etiqueta={t('historial.modeloTipo')}>
+                            <span data-testid="modelo-tipo">{t(`historial.modelosTipo.${evidencia.model_type}`)}</span>
+                          </Dato>
+                        )}
                         <Dato etiqueta={t('historial.horizonteModelo')} className="nums">
                           <span data-testid="horizonte-modelo">
                             {evidencia.horizon_min != null
                               ? `${evidencia.horizon_min} min`
-                              : evidencia.inference_status === 'completada' ||
-                                  (evidencia.inference_status == null && (evidencia.model_version || evidencia.model_class))
-                                ? t('historial.sinHorizonte')
-                                : '—'}
+                              : evidencia.horizon_declaration === 'sin_horizonte'
+                                ? t('historial.sinHorizonteLegado')
+                                : evidencia.horizon_declaration === 'no_consta'
+                                  ? t('historial.horizonteNoConsta')
+                                  : evidencia.inference_status === 'completada' ||
+                                      (evidencia.inference_status == null && (evidencia.model_version || evidencia.model_class))
+                                    ? t('historial.sinHorizonte')
+                                    : '—'}
                           </span>
                         </Dato>
                         <Dato etiqueta={t('historial.esquemaCaracteristicas')} className="nums">
@@ -269,7 +281,11 @@ function BloquePrediccionPreventiva({ prediccion }: { prediccion: PrediccionPrev
         {prediccion.inferido_en && (
           <Dato etiqueta={t('historial.fechaInferencia')} className="nums">{fechaHora(prediccion.inferido_en)}</Dato>
         )}
-        {prediccion.motivo && <Dato etiqueta={t('historial.preventiva.motivo')} claseContenedor="col-span-2">{prediccion.motivo}</Dato>}
+        {prediccion.motivo && (
+          <Dato etiqueta={t('historial.preventiva.motivo')} claseContenedor="col-span-2">
+            {t(`historial.preventiva.motivos.${prediccion.motivo}`, { defaultValue: prediccion.motivo })}
+          </Dato>
+        )}
       </dl>
       {prediccion.puntuacion != null && !prediccion.puntuacion_calibrada && (
         <p className="mt-2 text-meta text-muted">{t('historial.probabilidadesSinCalibrar')}</p>

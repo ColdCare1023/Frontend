@@ -9,6 +9,7 @@ import type { AlertaTermica } from '@/domain/entities/AlertaTermica'
 import { fechaHoraCompacta } from '@/lib/formato'
 import { Button } from '../../components/ui/button'
 import { formatearTemperatura } from '../../components/ui/formato-cifra'
+import { MarcaAtencionVencida } from '../alertas/MarcaAtencionVencida'
 import { PanelAlerta } from '../alertas/PanelAlerta'
 import { puedeRectificarAccion, type BorradorAccion } from '../alertas/tipos'
 import { puedeAccion } from '@/presentation/permisosAcciones'
@@ -57,6 +58,7 @@ export function BandejaAlertasOperativa({ bandeja, nombres }: Props) {
             {alerta.temperatura_pico != null && <span className="nums">· {formatearTemperatura(alerta.temperatura_pico)}</span>}
             {fecha && <time className="nums" dateTime={fecha}>· {fechaHoraCompacta(fecha)}</time>}
             {alerta.estado === 'reconocida' && <span>· {t('alertas.estadoAlerta.reconocida')}</span>}
+            <MarcaAtencionVencida alerta={alerta} prefijo="· " />
           </p>
         </div>
         <Button

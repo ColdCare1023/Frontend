@@ -495,7 +495,13 @@
       },
       "estado": "Estado de la predicción",
       "estados": {
-        "ok": "Clasificó la lectura"
+        "ok": "Clasificó la lectura",
+        "SENSOR_FAULT": "No clasificó: falla del sensor",
+        "EXCURSION_EN_CURSO": "No clasificó: la temperatura ya está fuera de rango",
+        "MODELO_NO_DISPONIBLE": "No clasificó: modelo no disponible",
+        "HISTORIAL_INSUFICIENTE": "No clasificó: faltan lecturas previas",
+        "FALLO_INFERENCIA": "No clasificó: el modelo falló",
+        "NO_APLICA_SIN_PUERTA": "No aplica: el equipo no tiene sensor de puerta"
       },
       "sinClase": "Sin clase (no clasificó)",
       "probabilidad": "Probabilidad de riesgo preventivo",
@@ -507,7 +513,10 @@
         "REJECTED_INSUFFICIENT_EVIDENCE": "Rechazado por evidencia insuficiente"
       },
       "sinRegistro": "No consta en el registro",
-      "motivo": "Motivo"
+      "motivo": "Motivo",
+      "motivos": {
+        "dispositivo_sin_mc38": "El equipo no tiene sensor de puerta; el modelo lo necesita"
+      }
     },
     "verEvidencia": "¿Por qué este riesgo?",
     "evidenciaTitulo": "Por qué este riesgo",
@@ -676,7 +685,14 @@
     },
     "periodo": {
       "ultimas24h": "Últimas 24 h"
-    }
+    },
+    "modeloTipo": "Modelo usado",
+    "modelosTipo": {
+      "legado": "Modelo legado (evalúa la lectura actual)",
+      "preventivo": "Modelo preventivo"
+    },
+    "sinHorizonteLegado": "Sin horizonte: el modelo legado evalúa la lectura actual",
+    "horizonteNoConsta": "No consta"
   },
   "alertas": {
     "actividadEstadisticas": "Actividad reciente",
@@ -688,6 +704,8 @@
       "atendida": "Atendidas",
       "todas": "Todas"
     },
+    "atencionVencida": "Vencida: sin atención por más de {{minutos}} min",
+    "atencionVencidaSinPlazo": "Vencida: sin atención",
     "estadoAlerta": {
       "pendiente": "Pendiente",
       "reconocida": "Reconocida",
@@ -963,6 +981,7 @@
     "discrepancia_lectura_difiere_de_cadena": "La lectura guardada difiere de la registrada en la cadena",
     "discrepancia_lectura_ausente": "Falta la lectura que registra la cadena (borrada o modificada)",
     "discrepancia_lectura_sin_eslabon": "Lectura sin registro en la cadena de trazabilidad",
+    "discrepancia_campos_no_encadenados": "Registro antiguo: algunos campos no se pueden comprobar",
     "discrepanciaOtra": "Discrepancia: {{tipo}}",
     "totalRupturas": "Rupturas detectadas",
     "posterioresConsistentes": "Posteriores que siguen enlazados",
@@ -1008,6 +1027,7 @@
       "EMISION_CREDENCIAL_DISPOSITIVO": "Credencial emitida",
       "ROTACION_CREDENCIAL_DISPOSITIVO": "Credencial rotada",
       "REVOCACION_CREDENCIAL_DISPOSITIVO": "Credencial revocada",
+      "OPERACION_CREDENCIAL_DISPOSITIVO": "Operación de credencial en la consola",
       "BROKER_CONSOLA_CONFIRMADA": "Operación del broker confirmada",
       "BROKER_OPERACION_PENDIENTE": "Operación del broker pendiente",
       "BROKER_OPERACION_SINCRONIZADA": "Operación del broker sincronizada",
@@ -1074,11 +1094,12 @@
       "noConcluido": "Verificación del periodo no concluida",
       "corruptas_one": "{{count}} corrupta.",
       "corruptas_other": "{{count}} corruptas.",
-      "noVerificables_one": "{{count}} no verificable (falta la clave).",
-      "noVerificables_other": "{{count}} no verificables (falta la clave).",
+      "noVerificables_one": "{{count}} no verificable.",
+      "noVerificables_other": "{{count}} no verificables.",
       "idRegistro": "ID del registro",
       "idLectura": "ID de la lectura",
       "camposDiscrepantes": "Campos que difieren: {{campos}}",
+      "camposNoVerificables": "Campos no verificables: {{campos}}",
       "primeraLecturaSinEslabon": "Primera lectura sin registro en la cadena: {{id}}",
       "integra": "Íntegra",
       "corrupta": "Corrupta",
@@ -1568,6 +1589,7 @@
     "deviceIdReemplazo": "Equipo que lo reemplaza (opcional)",
     "deviceIdReemplazoPlaceholder": "esp32-nuevo",
     "bajaExitosa": "Equipo dado de baja.",
+    "bajaBrokerIncompleto": "Equipo dado de baja, pero falta retirar su acceso en la consola.",
     "procesando": "Procesando…",
     "confirmar": "Confirmar",
     "motivos": {

@@ -554,6 +554,39 @@ describe('TrazabilidadPage — HU-37 esc. 2: contraste de lecturas con la cadena
   })
 })
 
+describe('TrazabilidadPage — HU-37 esc. 2: eslabones antiguos sin los campos nuevos', () => {
+  beforeEach(() => {
+    useTrazabilidad.mockReset()
+    useAuthStore.setState({ usuario: { id: 'u-9', email: 'qf@upc.pe', rol: 'farmaceutico', expiraEn: Date.now() + 3600_000 } as never, autenticado: true })
+  })
+
+  it('rotula «No verificable» lo no encadenado, dice qué campos y no lo da por íntegro', () => {
+    montar({
+      verificacionSegmento: {
+        device_id: 'FARM-01-CDL', desde: '2026-07-25T00:00:00Z', hasta: '2026-07-25T23:59:59Z', integra: false,
+        estado: 'no_concluida', total_bloques_verificados: 1, total_corruptos: 0, total_no_verificables: 1,
+        primer_registro_inconsistente: null,
+        registros_del_dispositivo: [
+          {
+            id: 'ffffffff-1111-2222-3333-444455556666', tipo_evento: 'LECTURA_TERMICA', timestamp: '2026-07-25T11:00:00Z',
+            integro: false, estado: 'no_verificable', tipo_discrepancia: 'campos_no_encadenados', origen_id: 'eslabon',
+            lectura_id: 'gggggggg-1111-2222-3333-444455556666', campos_discrepantes: [],
+            campos_no_verificables: ['estado_conectividad', 'uptime_ms'],
+          },
+        ],
+      },
+    })
+    const resultado = screen.getByTestId('resultado-segmento')
+    expect(resultado).not.toHaveTextContent('trazabilidad.')
+    expect(resultado).toHaveTextContent(/no concluida/i)
+    const fila = resultado.querySelector('li')!
+    expect(fila).toHaveTextContent('No verificable')
+    expect(fila).not.toHaveTextContent('Íntegra')
+    expect(fila).toHaveTextContent(/registro anterior a encadenar/i)
+    expect(fila).toHaveTextContent(/Estado conectividad, Uptime ms/)
+  })
+})
+
 describe('TrazabilidadPage — HU-37 esc. 1: el periodo se acota por hora', () => {
   beforeEach(() => {
     useTrazabilidad.mockReset()

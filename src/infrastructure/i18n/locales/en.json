@@ -495,7 +495,13 @@
       },
       "estado": "Prediction status",
       "estados": {
-        "ok": "Classified the reading"
+        "ok": "Classified the reading",
+        "SENSOR_FAULT": "Not classified: sensor fault",
+        "EXCURSION_EN_CURSO": "Not classified: temperature already out of range",
+        "MODELO_NO_DISPONIBLE": "Not classified: model unavailable",
+        "HISTORIAL_INSUFICIENTE": "Not classified: not enough earlier readings",
+        "FALLO_INFERENCIA": "Not classified: the model failed",
+        "NO_APLICA_SIN_PUERTA": "Not applicable: the unit has no door sensor"
       },
       "sinClase": "No class (not classified)",
       "probabilidad": "Preventive risk probability",
@@ -507,7 +513,10 @@
         "REJECTED_INSUFFICIENT_EVIDENCE": "Rejected: insufficient evidence"
       },
       "sinRegistro": "Not in the registry",
-      "motivo": "Reason"
+      "motivo": "Reason",
+      "motivos": {
+        "dispositivo_sin_mc38": "The unit has no door sensor; the model needs it"
+      }
     },
     "verEvidencia": "Why this risk?",
     "evidenciaTitulo": "Why this risk",
@@ -676,7 +685,14 @@
     },
     "periodo": {
       "ultimas24h": "Last 24 h"
-    }
+    },
+    "modeloTipo": "Model used",
+    "modelosTipo": {
+      "legado": "Legacy model (checks the current reading)",
+      "preventivo": "Preventive model"
+    },
+    "sinHorizonteLegado": "No horizon: the legacy model checks the current reading",
+    "horizonteNoConsta": "Not on record"
   },
   "alertas": {
     "actividadEstadisticas": "Recent activity",
@@ -688,6 +704,8 @@
       "atendida": "Resolved",
       "todas": "All"
     },
+    "atencionVencida": "Overdue: unattended for more than {{minutos}} min",
+    "atencionVencidaSinPlazo": "Overdue: unattended",
     "estadoAlerta": {
       "pendiente": "Pending",
       "reconocida": "Acknowledged",
@@ -963,6 +981,7 @@
     "discrepancia_lectura_difiere_de_cadena": "The stored reading differs from the one recorded in the chain",
     "discrepancia_lectura_ausente": "The reading recorded in the chain is missing (deleted or modified)",
     "discrepancia_lectura_sin_eslabon": "Reading with no record in the traceability chain",
+    "discrepancia_campos_no_encadenados": "Older record: some fields cannot be checked",
     "discrepanciaOtra": "Discrepancy: {{tipo}}",
     "totalRupturas": "Breaks detected",
     "posterioresConsistentes": "Subsequent records still linked",
@@ -1008,6 +1027,7 @@
       "EMISION_CREDENCIAL_DISPOSITIVO": "Credential issued",
       "ROTACION_CREDENCIAL_DISPOSITIVO": "Credential rotated",
       "REVOCACION_CREDENCIAL_DISPOSITIVO": "Credential revoked",
+      "OPERACION_CREDENCIAL_DISPOSITIVO": "Credential operation in the console",
       "BROKER_CONSOLA_CONFIRMADA": "Broker operation confirmed",
       "BROKER_OPERACION_PENDIENTE": "Broker operation pending",
       "BROKER_OPERACION_SINCRONIZADA": "Broker operation synchronized",
@@ -1074,11 +1094,12 @@
       "noConcluido": "Period verification not concluded",
       "corruptas_one": "{{count}} corrupt.",
       "corruptas_other": "{{count}} corrupt.",
-      "noVerificables_one": "{{count}} not verifiable (key missing).",
-      "noVerificables_other": "{{count}} not verifiable (key missing).",
+      "noVerificables_one": "{{count}} not verifiable.",
+      "noVerificables_other": "{{count}} not verifiable.",
       "idRegistro": "Record ID",
       "idLectura": "Reading ID",
       "camposDiscrepantes": "Fields that differ: {{campos}}",
+      "camposNoVerificables": "Fields not verifiable: {{campos}}",
       "primeraLecturaSinEslabon": "First reading with no record in the chain: {{id}}",
       "integra": "Intact",
       "corrupta": "Corrupt",
@@ -1568,6 +1589,7 @@
     "deviceIdReemplazo": "Replacement device (optional)",
     "deviceIdReemplazoPlaceholder": "esp32-new",
     "bajaExitosa": "Device retired.",
+    "bajaBrokerIncompleto": "Device retired, but its access still has to be removed in the console.",
     "procesando": "Processing…",
     "confirmar": "Confirm",
     "motivos": {

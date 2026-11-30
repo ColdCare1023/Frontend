@@ -35,6 +35,9 @@ export const TIPOS_DISCREPANCIA = [
   'lectura_difiere_de_cadena',
   'lectura_ausente',
   'lectura_sin_eslabon',
+  // HU-37 esc. 2: eslabón antiguo; lo encadenado cuadra, pero no cubre todo lo
+  // que la fila muestra (`campos_no_verificables`). No es una alteración.
+  'campos_no_encadenados',
 ] as const
 export type TipoDiscrepancia = (typeof TIPOS_DISCREPANCIA)[number]
 
@@ -98,6 +101,8 @@ export interface EstadoRegistroSegmento {
   campos_discrepantes?: string[]
   /** Tabla a la que pertenece `id`: eslabón de la cadena o lectura sin eslabón. */
   origen_id?: 'eslabon' | 'lectura'
+  /** Campos que la fila muestra y el eslabón (antiguo) no encadena. Ausente en backends previos. */
+  campos_no_verificables?: string[]
 }
 
 export type EstadoSegmento = 'integra' | 'corrupta' | 'no_concluida'

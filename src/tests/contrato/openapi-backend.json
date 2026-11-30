@@ -3048,7 +3048,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DispositivoResponse"
+                  "$ref": "#/components/schemas/DispositivoBajaResponse"
                 }
               }
             }
@@ -4505,6 +4505,34 @@
               }
             ],
             "title": "Capturada En"
+          },
+          "atencion_vencida": {
+            "type": "boolean",
+            "title": "Atencion Vencida",
+            "default": false
+          },
+          "atencion_vence_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atencion Vence En"
+          },
+          "sin_atencion_minutos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sin Atencion Minutos"
           }
         },
         "type": "object",
@@ -5553,6 +5581,61 @@
             "type": "boolean",
             "title": "Telemetria Retenida",
             "default": false
+          },
+          "broker_pendiente": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "aprovisionar",
+                  "retirar",
+                  "expulsar_sesion"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente"
+          },
+          "broker_pendiente_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Motivo"
+          },
+          "resultado_broker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sincronizado",
+                  "broker_pendiente",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Broker"
+          },
+          "evento_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evento Id"
           }
         },
         "type": "object",
@@ -6161,6 +6244,438 @@
           "motivo"
         ],
         "title": "DispositivoBajaRequest"
+      },
+      "DispositivoBajaResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "ubicacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ubicacion"
+          },
+          "estado_conectividad": {
+            "type": "string",
+            "title": "Estado Conectividad"
+          },
+          "conectividad_cambiada_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conectividad Cambiada En"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo"
+          },
+          "es_demo": {
+            "type": "boolean",
+            "title": "Es Demo",
+            "default": false
+          },
+          "firmware_version": {
+            "type": "string",
+            "title": "Firmware Version"
+          },
+          "motivo_baja": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Baja"
+          },
+          "descripcion_baja": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion Baja"
+          },
+          "dado_de_baja_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dado De Baja En"
+          },
+          "reemplaza_a_device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reemplaza A Device Id"
+          },
+          "fecha_ultima_calibracion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Ultima Calibracion"
+          },
+          "numero_certificado_calibracion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero Certificado Calibracion"
+          },
+          "fecha_proxima_calibracion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Proxima Calibracion"
+          },
+          "margen_aviso_calibracion_dias": {
+            "type": "integer",
+            "title": "Margen Aviso Calibracion Dias",
+            "default": 30
+          },
+          "observaciones_calibracion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones Calibracion"
+          },
+          "mqtt_token_activo": {
+            "type": "boolean",
+            "title": "Mqtt Token Activo",
+            "default": false
+          },
+          "mqtt_credencial_actualizada_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mqtt Credencial Actualizada En"
+          },
+          "sensores_habilitados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sensores Habilitados"
+          },
+          "fecha_instalacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Instalacion"
+          },
+          "instalado_por": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instalado Por"
+          },
+          "observaciones_instalacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones Instalacion"
+          },
+          "responsable_instalacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Instalacion"
+          },
+          "responsable_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Nombre"
+          },
+          "responsable_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Email"
+          },
+          "responsable_telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Telefono"
+          },
+          "broker_pendiente": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "aprovisionar",
+                  "retirar",
+                  "expulsar_sesion"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente"
+          },
+          "broker_pendiente_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Motivo"
+          },
+          "broker_pendiente_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Desde"
+          },
+          "broker_pendiente_por": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Pendiente Por"
+          },
+          "broker_confirmado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Confirmado En"
+          },
+          "broker_confirmado_por": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Confirmado Por"
+          },
+          "rotacion_por_compromiso": {
+            "type": "boolean",
+            "title": "Rotacion Por Compromiso",
+            "default": false
+          },
+          "posesion_pendiente": {
+            "type": "boolean",
+            "title": "Posesion Pendiente",
+            "default": false
+          },
+          "intervalo_reporte_segundos": {
+            "type": "integer",
+            "title": "Intervalo Reporte Segundos",
+            "default": 10
+          },
+          "ultimo_latido_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Latido En"
+          },
+          "credencial_broker_retirada": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credencial Broker Retirada"
+          },
+          "sesion_broker_cerrada": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sesion Broker Cerrada"
+          },
+          "mensaje_broker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensaje Broker"
+          },
+          "resultado_broker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sincronizado",
+                  "broker_pendiente",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Broker"
+          },
+          "evento_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evento Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "ubicacion",
+          "estado_conectividad",
+          "activo",
+          "firmware_version"
+        ],
+        "title": "DispositivoBajaResponse",
+        "description": "HU-44 esc. 3: la baja revoca la credencial; como en la revocación, la\nrespuesta dice qué hizo el broker y enlaza el evento unificado (aditivo)."
       },
       "DispositivoReporteBPAResponse": {
         "properties": {
@@ -6833,7 +7348,8 @@
                   "no_verificable",
                   "lectura_difiere_de_cadena",
                   "lectura_ausente",
-                  "lectura_sin_eslabon"
+                  "lectura_sin_eslabon",
+                  "campos_no_encadenados"
                 ]
               },
               {
@@ -6895,6 +7411,13 @@
             ],
             "title": "Origen Id",
             "default": "eslabon"
+          },
+          "campos_no_verificables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Campos No Verificables"
           }
         },
         "type": "object",
@@ -7594,6 +8117,22 @@
             ],
             "title": "Horizonte Min"
           },
+          "horizonte_declaracion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "con_horizonte",
+                  "sin_horizonte",
+                  "no_consta"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizonte Declaracion"
+          },
           "feature_schema_version": {
             "anyOf": [
               {
@@ -7615,6 +8154,36 @@
               }
             ],
             "title": "Politica Operativa"
+          },
+          "modelo_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "legado",
+                  "preventivo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo Tipo"
+          },
+          "clase_modelo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "riesgo_preventivo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clase Modelo"
           },
           "ia_experimental": {
             "type": "boolean",
@@ -8925,6 +9494,34 @@
               }
             ],
             "title": "Mensaje Broker"
+          },
+          "resultado_broker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sincronizado",
+                  "broker_pendiente",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultado Broker"
+          },
+          "evento_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evento Id"
           }
         },
         "type": "object",
