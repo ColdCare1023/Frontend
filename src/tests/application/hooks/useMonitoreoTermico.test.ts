@@ -6,7 +6,7 @@ import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
 const suscribirseLecturas = vi.hoisted(() => vi.fn())
 vi.mock('@/infrastructure/sse/sseClient', () => ({ suscribirseLecturas }))
 
-import { MAX_LECTURAS_EN_MEMORIA, totalDeCabecera, useMonitoreoTermico } from '@/application/hooks/useMonitoreoTermico'
+import { MARGEN_RECUPERACION_MS, MAX_LECTURAS_EN_MEMORIA, totalDeCabecera, useMonitoreoTermico } from '@/application/hooks/useMonitoreoTermico'
 import { instalarAdaptadorFalso } from '@/tests/ayudas'
 
 /**
@@ -425,7 +425,7 @@ describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 es
 
     // Corte (cola llena o red): l-3 y l-4 se emiten sin que este cliente las reciba.
     await act(async () => cambiarEstado(false))
-    // El backend devuelve también l-2 (desde inclusivo): no debe repetirse.
+    // El backend devuelve también l-2 (lo cubre el margen): no debe repetirse.
     respuestas.push([l[4], l[3], l[2]])
     await act(async () => {
       cambiarEstado(true)
@@ -437,7 +437,7 @@ describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 es
     const recuperacion = pedidasDeLecturas()[1]
     expect(recuperacion).toBeDefined()
     expect(recuperacion.params.device_id).toBe('FARM-01-CDL')
-    expect(recuperacion.params.desde).toBe(l[2].timestamp)
+    expect(recuperacion.params.desde).toBe(new Date(Date.parse(l[2].timestamp) - MARGEN_RECUPERACION_MS).toISOString())
     expect(result.current.serie.map((x) => x.id)).toEqual(['l-0', 'l-1', 'l-2', 'l-3', 'l-4', 'l-5'])
     expect(result.current.ultima?.id).toBe('l-5')
   })
@@ -455,6 +455,36 @@ describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 es
     expect(result.current.ultima?.id).toBe('l-1')
     expect(result.current.ultima?.temperatura_interna).toBe(9.2)
     expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
+  })
+
+  it('recupera una lectura perdida con instante anterior a la última vista (llegó fuera de orden)', async () => {
+    // El SSE entrega en orden de ingesta, no de captura: sin filtro de equipo
+    // (Dashboard), con relojes de nodos desfasados o una lectura reanclada,
+    // lo perdido en el corte puede ser más antiguo que lo último visto.
+    const servidor: LecturaTermica[] = []
+    adaptador.restaurar()
+    adaptador = instalarAdaptadorFalso((config) => {
+      const desdeMs = Date.parse(String(config.params?.desde))
+      return { data: servidor.filter((l) => Date.parse(l.timestamp) >= desdeMs).reverse() }
+    })
+    const a0 = lectura(0)
+    const bVista = lectura(60, { id: 'b-60', device_id: 'FARM-02-CDL' })
+    const aPerdida = lectura(30, { id: 'a-30' })
+    servidor.push(a0)
+    const { result } = renderHook(() => useMonitoreoTermico(24, null))
+    await act(async () => {})
+    await act(async () => cambiarEstado(true))
+    servidor.push(bVista)
+    await act(async () => emitir(bVista))
+
+    await act(async () => cambiarEstado(false))
+    servidor.push(aPerdida)
+    await act(async () => cambiarEstado(true))
+    await act(async () => {})
+
+    const recuperacion = pedidasDeLecturas().at(-1)
+    expect(recuperacion?.params.desde).toBe(new Date(Date.parse(bVista.timestamp) - MARGEN_RECUPERACION_MS).toISOString())
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'a-30', 'b-60'])
   })
 
   it('la primera conexión no repite la carga del historial', async () => {

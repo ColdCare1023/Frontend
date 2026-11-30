@@ -16,6 +16,16 @@ export const VENTANA_HORAS_POR_DEFECTO = 24
 export const MAX_LECTURAS_EN_MEMORIA = 10_000
 
 /**
+ * HU-32 esc. 3: margen hacia atrás al pedir el tramo perdido en un corte del
+ * SSE. El flujo entrega en orden de ingesta, no de captura: sin filtro de
+ * equipo, con relojes de nodos desfasados o con una lectura reanclada (HU-07),
+ * lo emitido durante el corte puede ser anterior a la última lectura vista.
+ * El solapamiento se descarta por `id`. A 10 s/lectura son ~30 filas de más
+ * por equipo.
+ */
+export const MARGEN_RECUPERACION_MS = 5 * 60 * 1000
+
+/**
  * HU-31: cuántas lecturas trajo el historial y cuántas hay en la ventana
  * (`X-Total-Count`). Si `total` supera a `recibidas`, lo crudo no cubre el
  * periodo: la interfaz lo avisa. `total` es null con backends que no envían
@@ -162,9 +172,10 @@ export function useMonitoreoTermico(
     let huboCorte = false
 
     const recuperarTramoPerdido = () => {
-      // Desde la última vista (inclusive: la repetida se descarta por `id`)
-      // o, sin ninguna, desde el inicio de la ventana.
-      const desdeTramo = ultimaVista !== null && Date.parse(ultimaVista) > desdeMs ? ultimaVista : desde
+      // Desde la última vista menos el margen (lo repetido se descarta por
+      // `id`) o, sin ninguna o si cae antes, desde el inicio de la ventana.
+      const desdeTramoMs = ultimaVista !== null ? Date.parse(ultimaVista) - MARGEN_RECUPERACION_MS : Number.NaN
+      const desdeTramo = desdeTramoMs > desdeMs ? new Date(desdeTramoMs).toISOString() : desde
       apiClient
         .get<LecturaTermica[]>('/api/lecturas', {
           params: { desde: desdeTramo, limite: MAX_LECTURAS_EN_MEMORIA, ...filtroEquipo },
