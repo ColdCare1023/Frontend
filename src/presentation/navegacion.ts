@@ -1,4 +1,4 @@
-import { Activity, Bell, BookOpen, Brain, FileText, HardDrive, History, Link2, ScrollText, ServerCog, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
+import { Activity, Bell, BookOpen, FileText, Gauge, HardDrive, History, Link2, ScrollText, ServerCog, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
 
 import { tienePermiso, type Rol } from '@/domain/value-objects/Rol'
 import { destinoSeguro } from '@/lib/destinoTrasLogin'
@@ -45,7 +45,7 @@ export const SECCIONES: SeccionNav[] = [
     items: [
       { ruta: '/trazabilidad', icono: Link2, claveI18n: 'nav.trazabilidad', claveDescripcion: 'nav.descripciones.trazabilidad', roles: ['farmaceutico', 'tecnico', 'auditor'] },
       { ruta: '/reportes', icono: FileText, claveI18n: 'nav.reportes', claveDescripcion: 'nav.descripciones.reportes', roles: ['farmaceutico', 'auditor'] },
-      { ruta: '/metricas-ia', icono: Brain, claveI18n: 'nav.metricasIA', claveDescripcion: 'nav.descripciones.metricasIA', roles: ['farmaceutico', 'auditor'] },
+      { ruta: '/metricas-ia', icono: Gauge, claveI18n: 'nav.metricasIA', claveDescripcion: 'nav.descripciones.metricasIA', roles: ['farmaceutico', 'auditor'] },
       // HU-49: el auditor consulta el historial de configuración del hardware (solo lectura).
       { ruta: '/configuracion-equipos', icono: SlidersHorizontal, claveI18n: 'nav.configuracionEquipos', claveDescripcion: 'nav.descripciones.configuracionEquipos', roles: ['auditor'] },
     ],

@@ -36,8 +36,8 @@ function usePrecargaOciosa() {
 
 /**
  * Shell de las rutas protegidas (spec:shell, DIRECTION §7/§12):
- * - Riel de 240/72 px desde 1024 px (en 1024–1279 arranca compacto si no hay
- *   preferencia). Su ancho cambia sin animar —antes un spring de `width`
+ * - Riel de 240/72 px desde 1024 px, expandido con etiquetas salvo que la
+ *   persona lo contraiga. Su ancho cambia sin animar —antes un spring de `width`
  *   reflowaba el `main` y redimensionaba la gráfica en cada fotograma—; solo
  *   las etiquetas cambian.
  * - Bajo 1024 px, cajón con la misma navegación.
