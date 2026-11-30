@@ -2779,7 +2779,7 @@
       "etiqueta": "Overall status",
       "ok": "Operational",
       "degradado": "Degraded",
-      "guiaOk": "Data storage and the device connection service are responding.",
+      "guiaOk": "Database and device connection are working.",
       "guiaDegradado": "Degraded by: {{motivos}}.",
       "guiaDegradadoSinMotivo": "The server reports a degraded status.",
       "motivos": {
@@ -2799,13 +2799,12 @@
       "pendientes": "Pending",
       "migracionesPendientes": "Pending migrations",
       "pendientesAyuda": "The database is not on the latest migration of the deployed code: the «alembic upgrade head» pre-deploy step did not run.",
-      "sinDatoAyuda": "The server did not report the applied revision or the deployed code's revision.",
+      "sinDatoAyuda": "The server did not report the applied or code revision.",
       "revisionAplicada": "Applied revision",
       "revisionCodigo": "Latest in deployed code"
     },
     "mqtt": {
       "titulo": "MQTT",
-      "descripcion": "Device telemetry ingestion.",
       "conectado": "Connected",
       "desconectado": "Disconnected",
       "deshabilitado": "Disabled",
@@ -2825,7 +2824,6 @@
     },
     "arranque": {
       "titulo": "Startup",
-      "descripcion": "Command the server process started with.",
       "lanzador": "Launcher",
       "sinLanzador": "Not recorded",
       "workers": "Processes (workers)",
@@ -2842,22 +2840,20 @@
     },
     "proxy": {
       "titulo": "Proxy",
-      "descripcion": "What the server sees behind the platform proxy.",
       "correcto": "Correct",
       "revisar": "Check",
       "esquema": "Received scheme",
       "xff": "Receives X-Forwarded-For",
       "ipPublica": "Public client IP",
       "noDeterminable": "Cannot be determined",
-      "privacidad": "The client IP is not shown: it is the public address of whoever is checking.",
-      "ayudaHttp": "The server receives requests as http: the proxy does not forward X-Forwarded-Proto or is not among the trusted proxies (FORWARDED_ALLOW_IPS).",
-      "ayudaSinXff": "The request has no X-Forwarded-For: the server cannot know the client's real IP.",
-      "ayudaIpPrivada": "The server sees an internal IP, probably the proxy's rather than the browser's.",
+      "privacidad": "The client IP is not shown, for privacy.",
+      "ayudaHttp": "The server receives http: the proxy does not send X-Forwarded-Proto or is not trusted (FORWARDED_ALLOW_IPS).",
+      "ayudaSinXff": "No X-Forwarded-For: the real client IP is unknown.",
+      "ayudaIpPrivada": "An internal IP is seen, probably the proxy's.",
       "proxiesConfianza": "Trusted proxies (FORWARDED_ALLOW_IPS)"
     },
     "notificaciones": {
       "titulo": "Email notifications",
-      "descripcion": "Queue and delivery of email alerts.",
       "worker": "Delivery process",
       "activo": "Running",
       "detenido": "Stopped",
@@ -2865,7 +2861,6 @@
     },
     "vigilancia": {
       "titulo": "No-data device watch",
-      "descripcion": "Detects devices that stopped sending readings.",
       "estado": "Watcher",
       "activa": "Running",
       "detenida": "Stopped",
@@ -2874,7 +2869,6 @@
     },
     "respaldos": {
       "titulo": "Backups",
-      "descripcion": "Result of the scheduled database backup.",
       "estado": "Status",
       "estados": {
         "al_dia": "Up to date",
@@ -2884,18 +2878,18 @@
         "sin_pasada": "Not checked yet",
         "sin_respaldos": "No backups"
       },
-      "sinVigilancia": "The server is not checking the result of the scheduled backup.",
+      "sinVigilancia": "The server is not checking the scheduled backup.",
       "ultimoCompletado": "Last completed backup",
       "ninguno": "None recorded",
       "ultimaPasada": "Watcher's last check",
       "alerta": {
         "fallido": "The last scheduled backup failed.",
-        "vencido": "The scheduled backup is overdue: there is no completed backup within the allowed window.",
+        "vencido": "The scheduled backup is overdue.",
         "accion": "Check the scheduled backup service (cron).",
         "ultimo": "Last completed backup: {{fecha}}"
       },
-      "sinPasada": "The watcher has not completed a check yet (it just started or its first pass failed). If this persists, check the server log.",
-      "sinRespaldos": "There is no completed backup and the server has no maximum age set (RESPALDO_MAX_ANTIGUEDAD_HORAS is 0): it will not warn if the scheduled backup never runs."
+      "sinPasada": "The watcher has not finished a check yet. If this persists, check the server log.",
+      "sinRespaldos": "No backups and no maximum age (RESPALDO_MAX_ANTIGUEDAD_HORAS = 0): no warning if it never runs."
     },
     "modeloIA": {
       "titulo": "AI model",
@@ -2928,7 +2922,7 @@
         "activo": "active",
         "desactivado": "disabled"
       },
-      "rechazadoAyuda": "A rejected artifact degrades the service status; readings are still classified with the 2⁠–⁠8 °C rule."
+      "rechazadoAyuda": "A rejected artifact degrades the service. Readings are classified with the 2⁠–⁠8 °C rule."
     },
     "tira": {
       "consumidorUnico": "Single consumer",

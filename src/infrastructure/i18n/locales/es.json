@@ -2779,7 +2779,7 @@
       "etiqueta": "Estado general",
       "ok": "Operativo",
       "degradado": "Degradado",
-      "guiaOk": "El almacenamiento de datos y el servicio de conexión de los equipos responden.",
+      "guiaOk": "Base de datos y conexión de equipos funcionan.",
       "guiaDegradado": "Degradado por: {{motivos}}.",
       "guiaDegradadoSinMotivo": "El servidor informa un estado degradado.",
       "motivos": {
@@ -2799,13 +2799,12 @@
       "pendientes": "Pendientes",
       "migracionesPendientes": "Migraciones pendientes",
       "pendientesAyuda": "La base no está en la última migración del código desplegado: el pre-deploy «alembic upgrade head» no se aplicó.",
-      "sinDatoAyuda": "El servidor no informó la revisión aplicada o la del código desplegado.",
+      "sinDatoAyuda": "El servidor no informó la revisión aplicada ni la del código.",
       "revisionAplicada": "Revisión aplicada",
       "revisionCodigo": "Última del código desplegado"
     },
     "mqtt": {
       "titulo": "MQTT",
-      "descripcion": "Ingesta de telemetría de los equipos.",
       "conectado": "Conectado",
       "desconectado": "Desconectado",
       "deshabilitado": "Deshabilitado",
@@ -2825,7 +2824,6 @@
     },
     "arranque": {
       "titulo": "Arranque",
-      "descripcion": "Comando con el que arrancó el proceso del servidor.",
       "lanzador": "Lanzador",
       "sinLanzador": "Sin registrar",
       "workers": "Procesos (workers)",
@@ -2842,22 +2840,20 @@
     },
     "proxy": {
       "titulo": "Proxy",
-      "descripcion": "Lo que el servidor ve detrás del proxy de la plataforma.",
       "correcto": "Correcto",
       "revisar": "Revisar",
       "esquema": "Esquema recibido",
       "xff": "Recibe X-Forwarded-For",
       "ipPublica": "IP de cliente pública",
       "noDeterminable": "No determinable",
-      "privacidad": "La IP del cliente no se muestra: es la dirección pública de quien consulta.",
-      "ayudaHttp": "El servidor recibe las peticiones como http: el proxy no reenvía X-Forwarded-Proto o no está entre los proxies de confianza (FORWARDED_ALLOW_IPS).",
-      "ayudaSinXff": "La petición no trae X-Forwarded-For: el servidor no puede saber la IP real del cliente.",
-      "ayudaIpPrivada": "El servidor ve una IP interna, probablemente la del proxy y no la del navegador.",
+      "privacidad": "La IP del cliente no se muestra por privacidad.",
+      "ayudaHttp": "El servidor recibe http: el proxy no envía X-Forwarded-Proto o no es de confianza (FORWARDED_ALLOW_IPS).",
+      "ayudaSinXff": "Sin X-Forwarded-For: no se conoce la IP real del cliente.",
+      "ayudaIpPrivada": "Se ve una IP interna, probablemente la del proxy.",
       "proxiesConfianza": "Proxies de confianza (FORWARDED_ALLOW_IPS)"
     },
     "notificaciones": {
       "titulo": "Notificaciones por correo",
-      "descripcion": "Cola y envío de los avisos por correo.",
       "worker": "Proceso de envío",
       "activo": "Activo",
       "detenido": "Detenido",
@@ -2865,7 +2861,6 @@
     },
     "vigilancia": {
       "titulo": "Vigilancia de equipos sin datos",
-      "descripcion": "Detecta equipos que dejaron de enviar lecturas.",
       "estado": "Vigilante",
       "activa": "Activa",
       "detenida": "Detenida",
@@ -2874,7 +2869,6 @@
     },
     "respaldos": {
       "titulo": "Respaldos",
-      "descripcion": "Resultado del respaldo programado de la base de datos.",
       "estado": "Estado",
       "estados": {
         "al_dia": "Al día",
@@ -2884,18 +2878,18 @@
         "sin_pasada": "Sin revisar",
         "sin_respaldos": "Sin respaldos"
       },
-      "sinVigilancia": "El servidor no está revisando el resultado del respaldo programado.",
+      "sinVigilancia": "El servidor no revisa el respaldo programado.",
       "ultimoCompletado": "Último respaldo completado",
       "ninguno": "Ninguno registrado",
       "ultimaPasada": "Última revisión del vigilante",
       "alerta": {
         "fallido": "El último respaldo programado falló.",
-        "vencido": "El respaldo programado está vencido: no hay un respaldo completado dentro del plazo.",
+        "vencido": "El respaldo programado está vencido.",
         "accion": "Revisa el servicio programado de respaldo (cron).",
         "ultimo": "Último respaldo completado: {{fecha}}"
       },
-      "sinPasada": "El vigilante aún no completa ninguna revisión (recién arrancó o su primera pasada falló). Si sigue así, revisa el registro del servidor.",
-      "sinRespaldos": "No hay ningún respaldo completado y el servidor no tiene un plazo máximo configurado (RESPALDO_MAX_ANTIGUEDAD_HORAS en 0): no avisará si el respaldo programado nunca corre."
+      "sinPasada": "El vigilante aún no completa ninguna revisión. Si sigue así, revisa el registro del servidor.",
+      "sinRespaldos": "No hay respaldos y no hay plazo máximo (RESPALDO_MAX_ANTIGUEDAD_HORAS = 0): no habrá aviso si nunca corre."
     },
     "modeloIA": {
       "titulo": "Modelo de IA",
@@ -2928,7 +2922,7 @@
         "activo": "activo",
         "desactivado": "desactivado"
       },
-      "rechazadoAyuda": "Un artefacto rechazado degrada el estado del servicio; las lecturas siguen clasificándose con la regla de 2⁠–⁠8 °C."
+      "rechazadoAyuda": "Un artefacto rechazado degrada el servicio. Las lecturas se clasifican con la regla 2⁠–⁠8 °C."
     },
     "tira": {
       "consumidorUnico": "Consumidor único",
