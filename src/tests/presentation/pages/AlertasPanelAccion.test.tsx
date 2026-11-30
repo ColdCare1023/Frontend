@@ -53,12 +53,21 @@ function montar(alertas: AlertaTermica[], over: Record<string, unknown> = {}) {
     ...over,
   }
   useAlertas.mockReturnValue(valor)
-  render(
+  const vista = render(
     <MemoryRouter>
       <AlertasPage />
     </MemoryRouter>,
   )
-  return valor
+  /** La lista se releyó (p. ej. por SSE) y trae estas alertas. */
+  const releer = (siguientes: AlertaTermica[]) => {
+    useAlertas.mockReturnValue({ ...valor, alertas: siguientes })
+    vista.rerender(
+      <MemoryRouter>
+        <AlertasPage />
+      </MemoryRouter>,
+    )
+  }
+  return { ...valor, releer }
 }
 
 async function abrirAccion(usuario = userEvent.setup(), equipo = 'FARM-01-CDL') {
@@ -182,6 +191,19 @@ describe('Panel de acción correctiva (HU-27)', () => {
     await usuario.keyboard('{Escape}')
 
     await waitFor(() => expect(document.activeElement).toBe(boton))
+  })
+
+  // Revisión D6 (HU-23 esc. 3): otra sesión la atendió con el panel abierto;
+  // la relectura de la lista trae el estado nuevo y el panel lo respeta.
+  it('si la lista releída la trae atendida por otra sesión, retira el formulario y lo avisa', async () => {
+    const { releer } = montar([alerta()], { filtro: 'todas' })
+    const { dialogo } = await abrirAccion()
+    releer([alerta({ estado: 'atendida', revisada: true, reconocida_en: '2026-07-25T12:10:00Z', atendida_en: '2026-07-25T12:10:00Z' })])
+
+    expect(await within(dialogo).findByText(/ya la atendió otra persona/i)).toBeVisible()
+    expect(within(dialogo).queryByLabelText('Decisión adoptada')).not.toBeInTheDocument()
+    expect(within(dialogo).queryByRole('tab', { name: 'Acción correctiva' })).not.toBeInTheDocument()
+    expect(within(dialogo).getByRole('heading', { name: 'Cronología de atención' })).toHaveFocus()
   })
 
   it('auditor y alertas atendidas no tienen pestaña Acción', async () => {

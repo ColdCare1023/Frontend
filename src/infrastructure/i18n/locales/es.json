@@ -645,6 +645,7 @@
     "guardarAccion": "Guardar acción",
     "guardando": "Guardando…",
     "accionRegistrada": "Acción correctiva registrada.",
+    "atendidaPorOtraSesion": "Mientras la tenías abierta, ya la atendió otra persona. Su acción está en la cronología.",
     "conflictoEstado": "Esta alerta ya fue actualizada por otra persona. La lista se refrescó con su estado actual.",
     "sinAlertas": "Todavía no hay alertas registradas.",
     "sinPendientes": "No hay alertas pendientes.",

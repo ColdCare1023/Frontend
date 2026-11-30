@@ -645,6 +645,7 @@
     "guardarAccion": "Save action",
     "guardando": "Saving…",
     "accionRegistrada": "Corrective action logged.",
+    "atendidaPorOtraSesion": "Someone else attended this alert while you had it open. Their action is in the timeline.",
     "conflictoEstado": "This alert was already updated by someone else. The list was refreshed with its current status.",
     "sinAlertas": "There are no alerts on record yet.",
     "sinPendientes": "There are no pending alerts.",
