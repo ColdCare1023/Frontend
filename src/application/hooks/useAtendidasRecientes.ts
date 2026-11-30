@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { AlertaTermica } from '@/domain/entities/AlertaTermica'
 import { apiClient } from '@/infrastructure/api/apiClient'
@@ -19,14 +19,21 @@ export function useAtendidasRecientes() {
   const [alertas, setAlertas] = useState<AlertaTermica[]>([])
   const [estado, setEstado] = useState<EstadoConsulta>('cargando')
 
+  // D6: el SSE y la propia página piden relecturas que pueden solaparse; solo
+  // la última pedida se aplica (una respuesta anterior que llega tarde no pisa
+  // la nueva).
+  const ultimaConsulta = useRef(0)
   const recargar = useCallback(async () => {
+    const consulta = ++ultimaConsulta.current
     try {
       const { data } = await apiClient.get<AlertaTermica[]>('/api/alertas', {
         params: { estado: 'atendida', limite: String(LIMITE) },
       })
+      if (consulta !== ultimaConsulta.current) return
       setAlertas(data)
       setEstado('listo')
     } catch {
+      if (consulta !== ultimaConsulta.current) return
       // Con datos previos, se conservan: un refresco fallido no borra el contexto.
       setEstado((previo) => (previo === 'listo' ? 'listo' : 'error'))
     }
