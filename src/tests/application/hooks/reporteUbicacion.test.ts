@@ -95,12 +95,42 @@ describe('Reporte BPA — ubicación del sensor en las exportaciones (HU-51 esc.
     expect(json.ubicacion).toEqual(UBICACION)
   })
 
-  it('el CSV añade la ubicación vigente en el periodo a cada lectura del equipo', async () => {
-    const { result } = await generarCon(reporte({ ubicacion: UBICACION }))
+  it('el CSV ubica cada lectura en el punto vigente en su instante, según cambios_ubicacion', async () => {
+    // El cambio Estante 1 → Estante 2 es del 10/11 a las 10:00 UTC.
+    const antes = { ...LECTURA, id: 'l-0', timestamp: '2026-11-05T12:00:00Z' }
+    const justo = { ...LECTURA, id: 'l-justo', timestamp: '2026-11-10T10:00:00Z' }
+    const { result } = await generarCon(reporte({ ubicacion: UBICACION, lecturas: [antes, justo, LECTURA] }))
     act(() => result.current.descargarCsv())
-    const [cabecera, fila] = (await texto(archivos[0])).replace(/^\uFEFF/, '').split('\r\n')
+    const [cabecera, ...filas] = (await texto(archivos[0])).replace(/^\uFEFF/, '').split('\r\n')
     expect(cabecera.split(';').at(-1)).toBe('Ubicación del sensor en el periodo')
-    expect(fila.split(';').at(-1)).toBe('Estante 1 → Estante 2')
+    expect(filas.map((f) => f.split(';').at(-1))).toEqual(['Estante 1', 'Estante 2', 'Estante 2'])
+  })
+
+  it('con la forma del backend (lista `dispositivos`) ubica cada lectura según su equipo', async () => {
+    const otro = { ...LECTURA, id: 'l-2', device_id: 'FARM-02', timestamp: '2026-11-03T12:00:00Z' }
+    const temprana = { ...LECTURA, id: 'l-0', timestamp: '2026-11-03T12:00:00Z' }
+    const { result } = await generarCon(
+      reporte({
+        device_id: null,
+        lecturas: [temprana, otro, LECTURA],
+        dispositivos: [
+          { device_id: 'FARM-01-CDL', ubicacion: UBICACION },
+          { device_id: 'FARM-02', ubicacion: { ...UBICACION, ubicacion_periodo: 'Cámara B', ubicacion_inicio_periodo: 'Cámara B', cambios_ubicacion: [] } },
+        ],
+      }),
+    )
+    act(() => result.current.descargarCsv())
+    const [, ...filas] = (await texto(archivos[0])).replace(/^\uFEFF/, '').split('\r\n')
+    expect(filas.map((f) => f.split(';').at(-1))).toEqual(['Estante 1', 'Cámara B', 'Estante 2'])
+  })
+
+  it('sin cambios con fecha en el periodo, cada lectura lleva la ubicación del periodo', async () => {
+    const { result } = await generarCon(
+      reporte({ ubicacion: { ...UBICACION, ubicacion_inicio_periodo: 'Estante 2', cambios_ubicacion: [] } }),
+    )
+    act(() => result.current.descargarCsv())
+    const [, fila] = (await texto(archivos[0])).replace(/^\uFEFF/, '').split('\r\n')
+    expect(fila.split(';').at(-1)).toBe('Estante 2')
   })
 
   it('sin ubicación (backend anterior) el CSV sale como siempre', async () => {
