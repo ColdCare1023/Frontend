@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, CircleCheck, Hourglass, OctagonAlert } from 'lucide-react'
 
 import { duracionPeriodo, fechaCorta, hora } from '@/lib/formato'
 import type { ExcursionEquipo, ResumenPeriodo } from '@/lib/resumenTermico'
@@ -30,7 +29,7 @@ export function RailHistorial({
   const brechas = resumen.brechas
   return (
     <>
-      <TarjetaRail titulo={t('historial.rail.porEquipo')} meta={t('historial.rail.porEquipoMeta')}>
+      <TarjetaRail titulo={t('historial.rail.porEquipo')}>
         <ul className="divide-y divide-border">
           {resumen.equipos.map((equipo) => (
             <li key={equipo.equipo} className="py-2 first:pt-0 last:pb-0">
@@ -66,15 +65,13 @@ export function RailHistorial({
 
       <TarjetaRail titulo={t('historial.rail.excursiones')}>
         {excursiones.length === 0 ? (
-          <p className="flex items-start gap-2 text-body text-subtle">
-            <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success-700" />
+          <p className="text-body text-subtle">
             {t('historial.rail.sinExcursiones')}
           </p>
         ) : (
           <ul className="-my-1 divide-y divide-border">
             {excursiones.slice(0, 5).map((excursion) => (
               <li key={`${excursion.equipo}-${excursion.inicio}`} className="flex min-h-14 items-center gap-2.5 py-1.5">
-                <OctagonAlert aria-hidden className="size-4 shrink-0 text-critical" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-body text-foreground">
                     <span className="codigo">{excursion.equipo}</span> · <span className="nums">{fechaHoraBreve(excursion.inicio)}</span>
@@ -87,14 +84,13 @@ export function RailHistorial({
                   </p>
                 </div>
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
-                  className="w-8 px-0 sm:h-8 shrink-0 text-muted max-sm:w-11 pointer-coarse:w-11 sm:pointer-coarse:h-11"
+                  className="shrink-0 max-sm:h-11"
                   aria-label={`${t('historial.rail.verEnTabla')}: ${excursion.equipo} ${fechaHoraBreve(excursion.inicio)}`}
-                  title={t('historial.rail.verEnTabla')}
                   onClick={() => onVerExcursion(excursion)}
                 >
-                  <ChevronRight aria-hidden className="size-4" />
+                  {t('historial.rail.ver')}
                 </Button>
               </li>
             ))}
@@ -107,8 +103,7 @@ export function RailHistorial({
 
       <TarjetaRail titulo={t('historial.rail.brechas')} className="sm:col-span-2 xl:col-span-1">
         {brechas.length === 0 ? (
-          <p className="flex items-start gap-2 text-body text-subtle">
-            <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success-700" />
+          <p className="text-body text-subtle">
             {t('historial.rail.sinBrechas')}
           </p>
         ) : (
@@ -122,8 +117,7 @@ export function RailHistorial({
                 const perdidas = porBuffer.reduce((suma, b) => suma + (b.perdidas ?? 0), 0)
                 return (
                   <li key={equipo.equipo}>
-                    <p className="flex items-start gap-2 text-body text-foreground">
-                      <Hourglass aria-hidden className="mt-0.5 size-4 shrink-0 text-nodata-700" />
+                    <p className="text-body text-foreground">
                       <span>
                         {t('historial.rail.brechasTotal', { count: equipo.brechas.length, equipo: equipo.equipo })}
                         <span className="nums block text-meta text-muted">

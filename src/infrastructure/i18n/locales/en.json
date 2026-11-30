@@ -435,7 +435,7 @@
   },
   "historial": {
     "titulo": "Reading history",
-    "descripcion": "Find temperatures by device, risk level, and date range.",
+    "descripcion": "Search readings by device, risk and date.",
     "filtros": "Filters",
     "dispositivo": "Device",
     "codigoEquipo": "Refrigerator code",
@@ -493,32 +493,32 @@
       "sinRegistro": "Not in the registry",
       "motivo": "Reason"
     },
-    "verEvidencia": "Show risk origin",
-    "evidenciaTitulo": "How this risk was assigned",
+    "verEvidencia": "Why this risk?",
+    "evidenciaTitulo": "Why this risk",
     "idLectura": "Reading code",
-    "evidenciaNoDisponible": "Classification evidence is not available for this reading.",
-    "evidenciaDemo": "Simulated example. This is not real model evidence or a validated measurement.",
-    "modeloExperimental": "Experimental model (not approved).",
-    "modeloExperimentalAyuda": "Its classification is informational: it does not open preventive alerts or replace the 2⁠–⁠8 °C rule.",
+    "evidenciaNoDisponible": "No classification data for this reading.",
+    "evidenciaDemo": "Simulated example: not a real measurement.",
+    "modeloExperimental": "Trial model (not approved).",
+    "modeloExperimentalAyuda": "Informational only: it raises no alerts and does not replace the 2⁠–⁠8 °C rule.",
     "probabilidadesModelo": "Model probabilities",
-    "probabilidadesSinCalibrar": "Uncalibrated predict_proba output: it shows how strongly the model leans toward each class, not an observed frequency.",
+    "probabilidadesSinCalibrar": "Uncalibrated values: they show the model's preference, not a real frequency.",
     "variablesEntradaModelo": "Model input data",
     "versionAprobadaAlClasificar": "Active and approved version when classified",
     "versionAprobadaSinDato": "No data: the model did not classify this reading",
     "versionActivaEraOtra": "The active version at that time was {{version}}.",
     "sinVersionActivaRegistrada": "No registered version was active.",
     "calibracionVencidaTitulo": "Calibration expired",
-    "calibracionVencidaAviso": "{{equipo}}: the sensor calibration expired on {{fecha}}. Later readings come from a sensor without a valid certificate until a new calibration is recorded.",
+    "calibracionVencidaAviso": "{{equipo}}: calibration expired on {{fecha}}. Later readings are not certified.",
     "calibracionVencidaFila": "Captured with an expired calibration",
     "calibracionSensor": "Sensor calibration",
-    "claseModelo": "Level suggested by model",
-    "riesgoEfectivo": "Risk shown by system",
+    "claseModelo": "Model suggestion",
+    "riesgoEfectivo": "Risk shown",
     "versionModelo": "Model version",
     "estadoInferencia": "Classification status",
     "fechaInferencia": "Classification time",
     "variablesEntrada": "Inputs in this example",
     "probabilidadesEjemplo": "Illustrative probabilities",
-    "reglaDeterminista": "Independent temperature rule",
+    "reglaDeterminista": "2⁠–⁠8 °C rule",
     "sinInferencia": "No classification",
     "sinExcursion": "No confirmed excursion",
     "inferencia": {
@@ -529,11 +529,11 @@
     },
     "meta": "{{n}} readings · {{periodo}}",
     "guia": {
-      "enRango": "The whole period stayed within 2⁠–⁠8 °C.",
-      "excursiones_one": "{{count}} excursion in the period: it lasted {{duracion}} on {{equipo}}.",
-      "excursiones_other": "{{count}} excursions in the period; the longest lasted {{duracion}} on {{equipo}}.",
-      "brechas_one": "No excursions; there is {{count}} data gap.",
-      "brechas_other": "No excursions; there are {{count}} data gaps."
+      "enRango": "The whole period stayed at 2⁠–⁠8 °C.",
+      "excursiones_one": "Out of range once: {{duracion}} on {{equipo}}.",
+      "excursiones_other": "Out of range {{count}} times; longest {{duracion}} on {{equipo}}.",
+      "brechas_one": "In range, with 1 data gap.",
+      "brechas_other": "In range, with {{count}} data gaps."
     },
     "resumen": {
       "etiqueta": "Period summary",
@@ -541,7 +541,7 @@
       "enRango": "In range",
       "minima": "Minimum",
       "maxima": "Maximum",
-      "excursiones": "Excursions",
+      "excursiones": "Out of range",
       "minMax": "Min – max"
     },
     "filtro": {
@@ -574,24 +574,24 @@
       "meta": "{{equipo}} · {{n}} readings · 2⁠–⁠8 °C range",
       "equipo": "Curve device",
       "banda": "Interval min–max",
-      "bufferAgotado": "Buffer exhausted",
+      "bufferAgotado": "Device memory full",
       "minimo": "min",
       "maximo": "max",
       "lecturas": "readings",
-      "agregada": "Average and min–max every {{intervalo}}",
+      "agregada": "Average every {{intervalo}}",
       "etiqueta": "Chart of the internal temperature for the period ({{periodo}}): {{n}} readings aggregated by interval, with the 2⁠–⁠8 °C storage range marked",
-      "sinHora_one": "{{count}} reading without a capture time is counted in the total but not plotted.",
-      "sinHora_other": "{{count}} readings without a capture time are counted in the total but not plotted.",
-      "manuales_one": "{{count}} manual reading is counted in the total but not plotted on the curve.",
-      "manuales_other": "{{count}} manual readings are counted in the total but not plotted on the curve.",
-      "brechasTruncadas": "The period has more than 500 gaps: the first 500 are shown.",
-      "equipoNoEncontrado": "We could not find unit “{{equipo}}”. Check the code to see its curve.",
-      "error": "We could not load the curve for the period. The table is still available."
+      "sinHora_one": "1 reading without a time is not on the curve.",
+      "sinHora_other": "{{count}} readings without a time are not on the curve.",
+      "manuales_one": "1 manual reading is not on the curve.",
+      "manuales_other": "{{count}} manual readings are not on the curve.",
+      "brechasTruncadas": "Over 500 gaps: showing 500.",
+      "equipoNoEncontrado": "We couldn't find device «{{equipo}}». Check the code.",
+      "error": "Could not load the curve. The table is still available."
     },
     "dia": {
       "resumen": "min {{min}} · max {{max}} °C",
-      "excursiones_one": "{{count}} excursion",
-      "excursiones_other": "{{count}} excursions"
+      "excursiones_one": "out of range {{count}} time",
+      "excursiones_other": "out of range {{count}} times"
     },
     "columnas": {
       "hora": "Time",
@@ -606,11 +606,11 @@
       "calidadHora": "Device time",
       "calidad": {
         "synced": "Synced",
-        "backfilled": "Recovered from buffer",
+        "backfilled": "Sent late",
         "unsynced": "Not synced"
       },
       "recibida": "Received",
-      "retraso": "{{s}} s after capture",
+      "retraso": "{{s}} s late",
       "secuencia": "Sequence and boot",
       "origen": "Classification source",
       "origenes": {
@@ -619,7 +619,12 @@
         "dato_insuficiente": "Insufficient data",
         "fallo_sensor": "Sensor fault"
       },
-      "puertaAbiertaDuracion": "Open {{duracion}}"
+      "puertaAbiertaDuracion": "Door open {{duracion}}",
+      "puertaAbierta": "Door open",
+      "tempAmbiente": "Room temp.",
+      "humedad": "Humidity",
+      "tecnicos": "Technical data",
+      "tecnicosModelo": "Model details"
     },
     "rail": {
       "etiqueta": "Period context",
@@ -628,18 +633,19 @@
       "porEquipoValor": "min {{min}} · avg {{prom}} · max {{max}} °C",
       "porEquipoRegla": "{{equipo}}: last {{ultima}} °C; minimum {{min}} °C; maximum {{max}} °C; range 2⁠–⁠8 °C",
       "enRango": "{{pct}} in range",
-      "excursiones": "Excursions in the period",
-      "sinExcursiones": "No excursions: the whole period within 2⁠–⁠8 °C.",
+      "excursiones": "Out of range",
+      "sinExcursiones": "None: all within 2⁠–⁠8 °C.",
       "excursionValor": "{{duracion}} · max {{max}} °C",
       "verEnTabla": "Show in table",
       "masExcursiones": "and {{n}} more",
       "brechas": "Data gaps",
-      "sinBrechas": "Continuous record, no gaps.",
+      "sinBrechas": "No gaps.",
       "brechaMayor": "Longest: {{duracion}} ({{fecha}})",
       "brechasTotal_one": "{{count}} gap on {{equipo}}",
       "brechasTotal_other": "{{count}} gaps on {{equipo}}",
-      "bufferAgotado_one": "{{count}} due to buffer exhaustion ({{perdidas}} samples lost)",
-      "bufferAgotado_other": "{{count}} due to buffer exhaustion ({{perdidas}} samples lost)"
+      "bufferAgotado_one": "{{count}} from full memory ({{perdidas}} samples lost)",
+      "bufferAgotado_other": "{{count}} from full memory ({{perdidas}} samples lost)",
+      "ver": "View"
     },
     "vacio": {
       "filtrosTitulo": "No readings for these filters",
@@ -648,7 +654,7 @@
       "sinDatosTitulo": "No readings recorded yet",
       "sinDatosDetalle": "Readings will appear when a device transmits.",
       "irMonitoreo": "Go to Monitoring",
-      "periodoDetalle": "Period queried: {{periodo}}. Widen the period or choose another unit."
+      "periodoDetalle": "Period: {{periodo}}. Try another period or device."
     },
     "periodo": {
       "ultimas24h": "Last 24 h"

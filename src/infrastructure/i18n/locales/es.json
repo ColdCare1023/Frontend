@@ -435,7 +435,7 @@
   },
   "historial": {
     "titulo": "Historial de lecturas",
-    "descripcion": "Busca temperaturas registradas por equipo, nivel de riesgo y periodo.",
+    "descripcion": "Busca lecturas por equipo, riesgo y fecha.",
     "filtros": "Filtros",
     "dispositivo": "Equipo",
     "codigoEquipo": "Código del refrigerador",
@@ -493,32 +493,32 @@
       "sinRegistro": "No consta en el registro",
       "motivo": "Motivo"
     },
-    "verEvidencia": "Ver origen del riesgo",
-    "evidenciaTitulo": "Cómo se obtuvo este riesgo",
+    "verEvidencia": "¿Por qué este riesgo?",
+    "evidenciaTitulo": "Por qué este riesgo",
     "idLectura": "Código de lectura",
-    "evidenciaNoDisponible": "No hay evidencia de clasificación disponible para esta lectura.",
-    "evidenciaDemo": "Ejemplo simulado. No es evidencia del modelo real ni una medición validada.",
-    "modeloExperimental": "Modelo experimental (no aprobado).",
-    "modeloExperimentalAyuda": "Su clasificación es informativa: no abre alertas preventivas ni reemplaza la regla de 2⁠–⁠8 °C.",
+    "evidenciaNoDisponible": "Sin datos de clasificación para esta lectura.",
+    "evidenciaDemo": "Ejemplo simulado: no es una medición real.",
+    "modeloExperimental": "Modelo en prueba (no aprobado).",
+    "modeloExperimentalAyuda": "Solo informa: no genera alertas ni reemplaza la regla de 2⁠–⁠8 °C.",
     "probabilidadesModelo": "Probabilidades del modelo",
-    "probabilidadesSinCalibrar": "Salida predict_proba del modelo, sin calibrar: indica cuánto se inclina el modelo por cada clase, no una frecuencia observada.",
+    "probabilidadesSinCalibrar": "Valores sin calibrar: muestran la preferencia del modelo, no una frecuencia real.",
     "variablesEntradaModelo": "Datos de entrada del modelo",
     "versionAprobadaAlClasificar": "Versión activa y aprobada al clasificar",
     "versionAprobadaSinDato": "Sin dato: el modelo no clasificó esta lectura",
     "versionActivaEraOtra": "La versión activa en ese momento era {{version}}.",
     "sinVersionActivaRegistrada": "No había ninguna versión registrada activa.",
     "calibracionVencidaTitulo": "Calibración vencida",
-    "calibracionVencidaAviso": "{{equipo}}: la calibración del sensor venció el {{fecha}}. Las lecturas posteriores provienen de un sensor sin certificado vigente hasta que se registre una nueva calibración.",
+    "calibracionVencidaAviso": "{{equipo}}: calibración vencida desde el {{fecha}}. Las lecturas siguientes no están certificadas.",
     "calibracionVencidaFila": "Capturada con la calibración vencida",
     "calibracionSensor": "Calibración del sensor",
-    "claseModelo": "Nivel propuesto por el modelo",
-    "riesgoEfectivo": "Riesgo que muestra el sistema",
+    "claseModelo": "Sugerencia del modelo",
+    "riesgoEfectivo": "Riesgo mostrado",
     "versionModelo": "Versión del modelo",
     "estadoInferencia": "Estado de la clasificación",
     "fechaInferencia": "Fecha de clasificación",
     "variablesEntrada": "Datos usados en este ejemplo",
     "probabilidadesEjemplo": "Probabilidades ilustrativas",
-    "reglaDeterminista": "Regla independiente de temperatura",
+    "reglaDeterminista": "Regla de 2⁠–⁠8 °C",
     "sinInferencia": "Sin clasificación",
     "sinExcursion": "Sin excursión confirmada",
     "inferencia": {
@@ -529,11 +529,11 @@
     },
     "meta": "{{n}} lecturas · {{periodo}}",
     "guia": {
-      "enRango": "Todo el periodo se mantuvo en 2⁠–⁠8 °C.",
-      "excursiones_one": "{{count}} excursión en el periodo: duró {{duracion}} en {{equipo}}.",
-      "excursiones_other": "{{count}} excursiones en el periodo; la más larga duró {{duracion}} en {{equipo}}.",
-      "brechas_one": "Sin excursiones; hay {{count}} brecha sin datos.",
-      "brechas_other": "Sin excursiones; hay {{count}} brechas sin datos."
+      "enRango": "Todo el periodo en 2⁠–⁠8 °C.",
+      "excursiones_one": "1 vez fuera de rango: {{duracion}} en {{equipo}}.",
+      "excursiones_other": "{{count}} veces fuera de rango; la más larga, {{duracion}} en {{equipo}}.",
+      "brechas_one": "En rango, con 1 hueco sin datos.",
+      "brechas_other": "En rango, con {{count}} huecos sin datos."
     },
     "resumen": {
       "etiqueta": "Resumen del periodo",
@@ -541,7 +541,7 @@
       "enRango": "En rango",
       "minima": "Mínima",
       "maxima": "Máxima",
-      "excursiones": "Excursiones",
+      "excursiones": "Fuera de rango",
       "minMax": "Mín – máx"
     },
     "filtro": {
@@ -574,24 +574,24 @@
       "meta": "{{equipo}} · {{n}} lecturas · rango 2⁠–⁠8 °C",
       "equipo": "Equipo de la curva",
       "banda": "Mín.–máx. del intervalo",
-      "bufferAgotado": "Buffer agotado",
+      "bufferAgotado": "Memoria del equipo llena",
       "minimo": "mín.",
       "maximo": "máx.",
       "lecturas": "lecturas",
-      "agregada": "Promedio y mín.–máx. cada {{intervalo}}",
+      "agregada": "Promedio cada {{intervalo}}",
       "etiqueta": "Gráfica de la temperatura interna del periodo ({{periodo}}): {{n}} lecturas agregadas por intervalo, con el rango de conservación 2⁠–⁠8 °C marcado",
-      "sinHora_one": "{{count}} lectura sin hora de captura se cuenta en el total, pero no se dibuja.",
-      "sinHora_other": "{{count}} lecturas sin hora de captura se cuentan en el total, pero no se dibujan.",
-      "manuales_one": "{{count}} lectura manual se cuenta en el total, pero no se dibuja en la curva.",
-      "manuales_other": "{{count}} lecturas manuales se cuentan en el total, pero no se dibujan en la curva.",
-      "brechasTruncadas": "El periodo tiene más de 500 brechas: se muestran las primeras 500.",
-      "equipoNoEncontrado": "No encontramos el equipo «{{equipo}}». Revisa el código para ver su curva.",
-      "error": "No pudimos cargar la curva del periodo. La tabla sigue disponible."
+      "sinHora_one": "1 lectura sin hora no aparece en la curva.",
+      "sinHora_other": "{{count}} lecturas sin hora no aparecen en la curva.",
+      "manuales_one": "1 lectura manual no aparece en la curva.",
+      "manuales_other": "{{count}} lecturas manuales no aparecen en la curva.",
+      "brechasTruncadas": "Más de 500 huecos: se muestran 500.",
+      "equipoNoEncontrado": "No encontramos el equipo «{{equipo}}». Revisa el código.",
+      "error": "No se pudo cargar la curva. La tabla sigue disponible."
     },
     "dia": {
       "resumen": "mín {{min}} · máx {{max}} °C",
-      "excursiones_one": "{{count}} excursión",
-      "excursiones_other": "{{count}} excursiones"
+      "excursiones_one": "{{count}} vez fuera de rango",
+      "excursiones_other": "{{count}} veces fuera de rango"
     },
     "columnas": {
       "hora": "Hora",
@@ -606,11 +606,11 @@
       "calidadHora": "Hora del equipo",
       "calidad": {
         "synced": "Sincronizada",
-        "backfilled": "Recuperada del buffer",
+        "backfilled": "Enviada con retraso",
         "unsynced": "Sin sincronizar"
       },
       "recibida": "Recibida",
-      "retraso": "{{s}} s después de capturarse",
+      "retraso": "{{s}} s de retraso",
       "secuencia": "Secuencia y arranque",
       "origen": "Origen de la clasificación",
       "origenes": {
@@ -619,7 +619,12 @@
         "dato_insuficiente": "Datos insuficientes",
         "fallo_sensor": "Falla de sensor"
       },
-      "puertaAbiertaDuracion": "Abierta {{duracion}}"
+      "puertaAbiertaDuracion": "Puerta abierta {{duracion}}",
+      "puertaAbierta": "Puerta abierta",
+      "tempAmbiente": "Temp. ambiente",
+      "humedad": "Humedad",
+      "tecnicos": "Datos técnicos",
+      "tecnicosModelo": "Detalles del modelo"
     },
     "rail": {
       "etiqueta": "Contexto del periodo",
@@ -628,18 +633,19 @@
       "porEquipoValor": "mín {{min}} · prom {{prom}} · máx {{max}} °C",
       "porEquipoRegla": "{{equipo}}: última {{ultima}} °C; mínima {{min}} °C; máxima {{max}} °C; rango 2⁠–⁠8 °C",
       "enRango": "{{pct}} en rango",
-      "excursiones": "Excursiones del periodo",
-      "sinExcursiones": "Sin excursiones: todo el periodo en 2⁠–⁠8 °C.",
+      "excursiones": "Fuera de rango",
+      "sinExcursiones": "Ninguna: todo en 2⁠–⁠8 °C.",
       "excursionValor": "{{duracion}} · máx {{max}} °C",
       "verEnTabla": "Ver en la tabla",
       "masExcursiones": "y {{n}} más",
-      "brechas": "Brechas sin datos",
-      "sinBrechas": "Registro continuo, sin brechas.",
+      "brechas": "Huecos sin datos",
+      "sinBrechas": "Sin huecos.",
       "brechaMayor": "Mayor: {{duracion}} ({{fecha}})",
-      "brechasTotal_one": "{{count}} brecha en {{equipo}}",
-      "brechasTotal_other": "{{count}} brechas en {{equipo}}",
-      "bufferAgotado_one": "{{count}} por buffer agotado ({{perdidas}} muestras perdidas)",
-      "bufferAgotado_other": "{{count}} por buffer agotado ({{perdidas}} muestras perdidas)"
+      "brechasTotal_one": "{{count}} hueco en {{equipo}}",
+      "brechasTotal_other": "{{count}} huecos en {{equipo}}",
+      "bufferAgotado_one": "{{count}} por memoria llena ({{perdidas}} datos perdidos)",
+      "bufferAgotado_other": "{{count}} por memoria llena ({{perdidas}} datos perdidos)",
+      "ver": "Ver"
     },
     "vacio": {
       "filtrosTitulo": "Sin lecturas para estos filtros",
@@ -648,7 +654,7 @@
       "sinDatosTitulo": "Aún no hay lecturas registradas",
       "sinDatosDetalle": "Las lecturas aparecerán cuando un equipo transmita.",
       "irMonitoreo": "Ir a Monitoreo",
-      "periodoDetalle": "Periodo consultado: {{periodo}}. Amplía el periodo o elige otro equipo."
+      "periodoDetalle": "Periodo: {{periodo}}. Prueba otro periodo o equipo."
     },
     "periodo": {
       "ultimas24h": "Últimas 24 h"
