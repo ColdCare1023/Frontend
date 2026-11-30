@@ -487,6 +487,29 @@ describe('useMonitoreoTermico: recupera el tramo perdido al reconectar (HU-32 es
     expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'a-30', 'b-60'])
   })
 
+  it('si el historial falló y la recuperación trae toda la ventana, el historial deja de figurar en error', async () => {
+    let llamadas = 0
+    const lecturas = [lectura(1), lectura(0)]
+    adaptador.restaurar()
+    adaptador = instalarAdaptadorFalso(() =>
+      ++llamadas === 1 ? { status: 503 } : { data: lecturas, headers: { 'x-total-count': '2' } },
+    )
+    const { result } = renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))
+    await act(async () => {})
+    expect(result.current.estadoHistorial).toBe('error')
+
+    await act(async () => cambiarEstado(true))
+    await act(async () => cambiarEstado(false))
+    await act(async () => cambiarEstado(true))
+    await act(async () => {})
+
+    // Sin lectura vista, el tramo es la ventana entera: equivale al historial.
+    expect(pedidasDeLecturas().at(-1)?.params.desde).toBe(pedidasDeLecturas()[0].params.desde)
+    expect(result.current.serie.map((l) => l.id)).toEqual(['l-0', 'l-1'])
+    expect(result.current.estadoHistorial).toBe('completo')
+    expect(result.current.cobertura).toEqual({ recibidas: 2, total: 2 })
+  })
+
   it('la primera conexión no repite la carga del historial', async () => {
     respuestas.push([lectura(0)])
     renderHook(() => useMonitoreoTermico(24, 'FARM-01-CDL'))

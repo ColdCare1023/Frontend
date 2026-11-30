@@ -180,11 +180,17 @@ export function useMonitoreoTermico(
         .get<LecturaTermica[]>('/api/lecturas', {
           params: { desde: desdeTramo, limite: MAX_LECTURAS_EN_MEMORIA, ...filtroEquipo },
         })
-        .then(({ data }) => {
+        .then(({ data, headers }) => {
           if (!activo) return
           setSerie((previa) => combinarConServidor(previa, data, desdeMs))
           setUltima((previa) => masRecienteQue(previa, data))
           registrarVista(data)
+          // Pedido desde el inicio de la ventana es la misma consulta que el
+          // historial: si este había fallado, ya está cubierto.
+          if (desdeTramo === desde) {
+            setCobertura({ recibidas: data.length, total: totalDeCabecera(headers) })
+            setEstadoHistorial('completo')
+          }
         })
         // Si falla, la curva conserva el hueco; el siguiente corte lo reintenta.
         .catch(() => {})
