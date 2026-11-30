@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlaskConical, Refrigerator, SlidersHorizontal } from 'lucide-react'
 
 import { useAlertasPendientes } from '@/application/hooks/useAlertasPendientes'
 import { useEstadoOperativo } from '@/application/hooks/useEstadoOperativo'
@@ -174,10 +173,7 @@ export function DashboardPage() {
         temperatura={datoDesactualizado ? null : ultima?.temperatura_interna}
       />
 
-      <PageHeader
-        eyebrow={t('nav.seccionOperacion')}
-        titulo={t('dashboard.titulo')}
-      >
+      <PageHeader titulo={t('dashboard.titulo')}>
         {/* HU-31 esc. 4: el panel de filtros (HU-36) también cambia el rango de la curva. */}
         <ConsultasFarmacia
           equipoId={deviceId}
@@ -191,11 +187,9 @@ export function DashboardPage() {
               recordarOrigen()
               setSimuladorAbierto(true)
             }}
-            aria-label={t('dashboard.simularEtiqueta')}
-            className="max-sm:size-11 max-sm:px-0"
+            aria-haspopup="dialog"
           >
-            <FlaskConical aria-hidden className="size-4" />
-            <span className="max-sm:sr-only">{t('dashboard.simular')}</span>
+            {t('dashboard.simular')}
           </Button>
         )}
       </PageHeader>
@@ -224,7 +218,6 @@ export function DashboardPage() {
 
       <div className="hoja-monitoreo">
         <div id="equipo-monitoreado" tabIndex={-1} className="flex min-w-0 scroll-mt-20 flex-wrap items-center gap-2 border-b border-border px-4 py-2 focus:outline-none sm:px-6">
-          <Refrigerator aria-hidden className="size-4 shrink-0 text-muted" />
           {equipos.length > 1 ? (
             <select aria-label={t('dashboard.equipo')} value={deviceId ?? ''} onChange={(event) => elegir(event.target.value)}
               className="min-h-10 min-w-0 max-w-full flex-1 cursor-pointer truncate bg-transparent pr-3 text-body font-semibold focus-visible:outline-ring sm:flex-none">
@@ -233,11 +226,11 @@ export function DashboardPage() {
                 return <option key={equipo.id} value={equipo.id}>{repetido ? `${equipo.nombre} (${equipo.id})` : equipo.nombre || equipo.id}</option>
               })}
             </select>
-          ) : <span className="min-w-0 flex-1 break-all text-body font-semibold">{estadoIoTPrincipal?.nombre || deviceId || t('dashboard.equipo')}</span>}
+          ) : <span className="min-w-0 flex-1 break-all text-body font-semibold">{estadoIoTPrincipal?.nombre || deviceId || ultima?.device_id || t('dashboard.equipo')}</span>}
           {/* OE2.I3 Tabla 3: la conexión del equipo se ve junto a su nombre. */}
           {estadoIoTPrincipal && <BadgeConectividad estado={estadoIoTPrincipal.estado_conectividad} desde={estadoIoTPrincipal.conectividad_cambiada_en} />}
-          {estadoIoTPrincipal && <Button variant="ghost" size="sm" className="ml-auto max-sm:size-11 max-sm:px-0" onClick={() => verDetalles(estadoIoTPrincipal.id)}>
-            <SlidersHorizontal aria-hidden className="size-4" /> <span className="max-sm:sr-only">{t('dashboard.ficha')}</span>
+          {estadoIoTPrincipal && <Button variant="secondary" size="sm" aria-haspopup="dialog" className="ml-auto" onClick={() => verDetalles(estadoIoTPrincipal.id)}>
+            {t('dashboard.ficha')}
           </Button>}
         </div>
         <div className={cn("grid min-w-0", haySerie && "lg:grid-cols-[minmax(17rem,0.78fr)_minmax(0,1.5fr)]")}>
@@ -270,11 +263,14 @@ export function DashboardPage() {
           </div>
           <div className="min-w-0 px-4 py-5 sm:px-6">{curva}</div>
         </div>
-        {/* OE2.I3 Fig. 3: tarjeta del equipo y lecturas recientes, lado a lado. */}
+        {/* OE2.I3 Fig. 3: equipos y lecturas recientes, lado a lado; lo técnico del
+            equipo queda plegado debajo de la lista. */}
         <div className="grid min-w-0 border-t border-border lg:grid-cols-2">
-          <div className="min-w-0 space-y-3 border-b border-border px-4 py-5 sm:px-6 lg:border-r lg:border-b-0">
-            <CeldaEquipo deviceId={deviceId} equipo={estadoIoTPrincipal} ultima={ultima} onVerDetalles={verDetalles} />
+          <div className="min-w-0 space-y-4 border-b border-border px-4 py-5 sm:px-6 lg:border-r lg:border-b-0">
             <CeldaEstadoEquipos equipos={flota} deviceId={deviceId} temperaturas={temperaturas} onElegir={mostrarLectura} onVerDetalles={verDetalles} />
+            <div className="border-t border-border px-2 pt-2">
+              <CeldaEquipo deviceId={deviceId} equipo={estadoIoTPrincipal} ultima={ultima} />
+            </div>
           </div>
           <div className="min-w-0 px-4 py-5 sm:px-6">
             <CeldaLecturasRecientes serie={serie} cargando={estadoHistorial === 'cargando'} ventana={ventana} />

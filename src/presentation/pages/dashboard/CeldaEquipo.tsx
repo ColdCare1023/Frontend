@@ -1,13 +1,12 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarClock, ChevronRight, HardDrive, TriangleAlert, Wifi, WifiOff } from 'lucide-react'
+import { ChevronDown, TriangleAlert } from 'lucide-react'
 
 import { CAPACIDAD_BUFFER_LITTLEFS, estadoCalibracion, type Dispositivo } from '@/domain/entities/Dispositivo'
 import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
 import { fechaDia, hora } from '@/lib/formato'
 import { clsx } from 'clsx'
 import { BadgeConectividad } from '../../components/BadgeConectividad'
-import { Button } from '../../components/ui/button'
 import { textoRangoBuffer } from './bufferNodo'
 
 /**
@@ -125,21 +124,18 @@ function CalibracionCelda({ equipo }: { equipo: Dispositivo | undefined }) {
 const horaCorta = (iso: string) => hora(iso).replace(/:\d{2}(?=\D*$)/, '')
 
 /**
- * Equipo en pantalla: conexión del nodo (HU-13, RF-18), buffer local (HU-48)
- * y calibración (HU-30). «Detalles» abre la ficha completa. Cada columna es
- * etiqueta, valor y una meta de una línea: la celda mide lo mismo que
- * Condiciones (136 px) y la Lectura no se estira (DIRECTION §12).
+ * Equipo en pantalla: conexión del nodo (HU-13, RF-18), lecturas por enviar
+ * (buffer local, HU-48) y calibración (HU-30). Plegado salvo que haya algo
+ * que mirar; la ficha completa se abre con «Ver equipo» en la barra superior.
  */
 export const CeldaEquipo = memo(function CeldaEquipo({
   deviceId,
   equipo,
   ultima,
-  onVerDetalles,
 }: {
   deviceId: string | null
   equipo: Dispositivo | undefined
   ultima: LecturaTermica | null
-  onVerDetalles: (id: string) => void
 }) {
   const { t } = useTranslation()
   const id = equipo?.id ?? ultima?.device_id ?? deviceId
@@ -148,34 +144,19 @@ export const CeldaEquipo = memo(function CeldaEquipo({
   const limite = buffer?.limite ?? CAPACIDAD_BUFFER_LITTLEFS
   const pendientes = buffer?.pendientes ?? 0
   const ultimoReporte = equipo?.ultimo_reporte_en
+  if (!id) return null
 
   return (
-    // <640 va al final (DIRECTION §12: Lectura, Condiciones, Curva, Estado de
-    // equipos, Alertas, Recientes, Equipo). Solo cambia el orden visual en
-    // móvil; el DOM sigue el orden del bento de escritorio.
-    <section aria-labelledby="equipo-titulo" className="superficie col-span-4 flex min-w-0 flex-col p-4 max-sm:order-last lg:col-span-5 xl:p-5">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <h2 id="equipo-titulo" className="eyebrow">
-          {t('dashboard.equipo')}
-        </h2>
-        {id && <span className="codigo min-w-0 [overflow-wrap:anywhere] text-meta text-muted">{id}</span>}
-        {id && (
-          <Button variant="ghost" size="sm" className="-my-2 -mr-2 ml-auto shrink-0" onClick={() => onVerDetalles(id)}>
-            {t('dashboard.detalles')}
-            <ChevronRight aria-hidden className="size-4" />
-          </Button>
-        )}
-      </div>
-      <details className="mt-2" open={Boolean(equipo && (conectividad !== 'online' || estadoCalibracion(equipo) !== 'vigente' || pendientes > 0 || buffer?.perdidas))}>
-        <summary className="flex min-h-11 cursor-pointer items-center text-body font-medium text-muted hover:text-foreground">
-          {t('lectura.nodo')}
+    <section aria-labelledby="equipo-titulo" className="min-w-0">
+      <details className="group" open={Boolean(equipo && (conectividad !== 'online' || estadoCalibracion(equipo) !== 'vigente' || pendientes > 0 || buffer?.perdidas))}>
+        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-sm text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          {/* Un encabezado dentro del summary: la región conserva su nombre. */}
+          <h2 id="equipo-titulo" className="text-body font-semibold">{t('lectura.nodo')}</h2>
+          <ChevronDown aria-hidden className="size-3.5 group-open:rotate-180" />
         </summary>
-        <dl className="mt-2 grid gap-3 sm:grid-cols-3 text-meta text-muted">
+        <dl className="mt-2 grid gap-3 text-meta text-muted sm:grid-cols-3">
           <div className="min-w-0">
-            <dt className="flex items-center gap-1.5 font-medium">
-              {conectividad === 'online' ? <Wifi aria-hidden className="size-3.5 shrink-0" /> : <WifiOff aria-hidden className="size-3.5 shrink-0" />}
-              <span className="min-w-0 [overflow-wrap:anywhere]">{t('dispositivos.conectividad')}</span>
-            </dt>
+            <dt className="font-medium">{t('dispositivos.conectividad')}</dt>
             <dd className="mt-1">
               {/* HU-13: estado del NODO (LWT/online/telemetría), no el de la
                   lectura, que siempre se envió conectada. Sin datos del equipo
@@ -190,10 +171,7 @@ export const CeldaEquipo = memo(function CeldaEquipo({
             )}
           </div>
           <div className="min-w-0">
-            <dt className="flex items-center gap-1.5 font-medium">
-              <HardDrive aria-hidden className="size-3.5 shrink-0" />
-              <span className="min-w-0 [overflow-wrap:anywhere]">{t('dashboard.bufferTitulo')}</span>
-            </dt>
+            <dt className="font-medium">{t('dashboard.bufferTitulo')}</dt>
             {buffer ? (
               <>
                 <dd className="mt-1 flex min-h-5 min-w-0 items-center gap-1.5">
@@ -218,10 +196,7 @@ export const CeldaEquipo = memo(function CeldaEquipo({
             )}
           </div>
           <div className="min-w-0">
-            <dt className="flex items-center gap-1.5 font-medium">
-              <CalendarClock aria-hidden className="size-3.5 shrink-0" />
-              <span className="min-w-0 [overflow-wrap:anywhere]">{t('dashboard.calibracionTitulo')}</span>
-            </dt>
+            <dt className="font-medium">{t('dashboard.calibracionTitulo')}</dt>
             <CalibracionCelda equipo={equipo} />
           </div>
         </dl>

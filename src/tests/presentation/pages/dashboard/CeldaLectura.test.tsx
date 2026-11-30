@@ -58,12 +58,12 @@ describe('CeldaLectura: estado del flujo SSE (HU-32)', () => {
   it('con el flujo abierto rotula «En vivo»', () => {
     montar()
     expect(screen.getByText('En vivo')).toBeInTheDocument()
-    expect(screen.queryByText('Reconectando al flujo de lecturas…')).not.toBeInTheDocument()
+    expect(screen.queryByText('Reconectando…')).not.toBeInTheDocument()
   })
 
-  it('esc. 2: con el flujo caído (sseConectado=false) muestra «Reconectando al flujo de lecturas…»', () => {
+  it('esc. 2: con el flujo caído (sseConectado=false) muestra «Reconectando…»', () => {
     montar({ sseConectado: false })
-    expect(screen.getByText('Reconectando al flujo de lecturas…')).toBeInTheDocument()
+    expect(screen.getByText('Reconectando…')).toBeInTheDocument()
     expect(screen.queryByText('En vivo')).not.toBeInTheDocument()
   })
 
@@ -71,7 +71,7 @@ describe('CeldaLectura: estado del flujo SSE (HU-32)', () => {
     montar({ sseConectado: false, motivoDesconexion: 'demasiados_flujos' })
     const estado = screen.getByText('Demasiadas pestañas en tiempo real').closest('[role="status"]')
     expect(estado).not.toBeNull()
-    expect(estado).toHaveTextContent(/cierra otra pestaña o equipo con ColdCare abierto/i)
-    expect(screen.queryByText('Reconectando al flujo de lecturas…')).not.toBeInTheDocument()
+    expect(estado).toHaveTextContent(/cierra otra pestaña de ColdCare/i)
+    expect(screen.queryByText('Reconectando…')).not.toBeInTheDocument()
   })
 })

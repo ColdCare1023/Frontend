@@ -173,10 +173,11 @@ describe('Atención de alertas en la pantalla de monitoreo', () => {
     expect(dialogo.getByRole('textbox', { name: /decisión/i })).toHaveValue('Traslado')
   })
 
-  it('presenta tres alertas y revela las restantes en la misma pantalla', async () => {
+  it('presenta dos alertas y revela las restantes en la misma pantalla', async () => {
     filas = [1, 2, 3, 4].map((n) => alerta(`EQ-${n}`))
     const user = montar()
-    const mas = await screen.findByText('Otras alertas (1)')
+    const mas = await screen.findByText('Otras alertas (2)')
+    expect(screen.queryByRole('button', { name: /Atender.*EQ-3/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Atender.*EQ-4/ })).not.toBeInTheDocument()
     await user.click(mas)
     expect(screen.getByRole('button', { name: /Atender.*EQ-4/ })).toBeVisible()

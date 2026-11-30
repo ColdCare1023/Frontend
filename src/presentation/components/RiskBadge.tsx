@@ -30,7 +30,11 @@ const PRESENTACION = {
   falla_sensor: { variante: 'warn', icono: Unplug },
 } as const
 
-export function RiskBadge({ nivel }: { nivel: NivelRiesgo | EstadoRiesgo | null }) {
+/**
+ * `detalle={false}` para listas (p. ej. lecturas recientes): la frase de qué
+ * hacer ya se dice una vez en la vista y no se repite en cada fila.
+ */
+export function RiskBadge({ nivel, detalle = true }: { nivel: NivelRiesgo | EstadoRiesgo | null; detalle?: boolean }) {
   const { t } = useTranslation()
   if (!nivel || !(nivel in PRESENTACION)) return <Badge variant="outline">—</Badge>
 
@@ -39,7 +43,7 @@ export function RiskBadge({ nivel }: { nivel: NivelRiesgo | EstadoRiesgo | null 
     <Badge variant={variante} data-estado-riesgo={nivel}>
       <Icono className={cn('size-3.5 shrink-0', nivel === 'normal' && 'text-success-600')} aria-hidden />
       {t(`riesgo.${nivel}`)}
-      <span className="sr-only"> — {t(`riesgo.detalle.${nivel}`)}</span>
+      {detalle && <span className="sr-only"> — {t(`riesgo.detalle.${nivel}`)}</span>}
     </Badge>
   )
 }

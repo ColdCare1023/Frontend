@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Hourglass, ShieldQuestion, TriangleAlert } from 'lucide-react'
+import { ChevronDown, Hourglass, TriangleAlert } from 'lucide-react'
 
 import { haceCuanto } from '@/lib/formato'
 import type { MotivoDesconexionSse } from '@/infrastructure/sse/sseClient'
@@ -14,7 +14,6 @@ import { Button } from '../../components/ui/button'
 import { Esqueleto } from '../../components/ui/esqueleto'
 import { tonoDesdeRiesgo } from '../../components/ui/estado-tonos'
 import { formatearCifra } from '../../components/ui/formato-cifra'
-import { IlustracionVacia } from '../../components/ui/ilustracion-vacia'
 import { Regla } from '../../components/ui/regla'
 import { EJE_REGLA } from '../../components/ui/regla-eje'
 import { Tooltip } from '../../components/ui/tooltip'
@@ -95,12 +94,9 @@ export const CeldaLectura = memo(function CeldaLectura({
             </Button>
           </div>
         ) : (
-          <div role="status" className="mt-4 flex items-center gap-4">
-            <IlustracionVacia variante="sin-datos" />
-            <div className="min-w-0 space-y-1">
-              <p className="text-title text-foreground">{t('dashboard.esperandoDatos')}</p>
-              <p className="max-w-prose text-body text-muted">{t('dashboard.esperandoDetalle')}</p>
-            </div>
+          <div role="status" className="mt-4 space-y-1">
+            <p className="text-title text-foreground">{t('dashboard.esperandoDatos')}</p>
+            <p className="max-w-prose text-body text-muted">{t('dashboard.esperandoDetalle')}</p>
           </div>
         )}
       </section>
@@ -152,13 +148,6 @@ export const CeldaLectura = memo(function CeldaLectura({
           </Tooltip>
         ) : (
           <RiskBadge nivel={riesgo} />
-        )}
-        {/* HU-34 esc. 2: el modelo en sombra ve riesgo preventivo; el estado no cambia. */}
-        {!desactualizado && !ultima.excursion_confirmada && ultima.ia_sombra?.clase === 'riesgo_preventivo' && (
-          <Badge variant="outline" data-testid="ia-modo-sombra" title={t('dashboard.iaModoSombraDetalle')}>
-            {t('dashboard.iaModoSombra')}
-            <span className="sr-only">. {t('dashboard.iaModoSombraDetalle')}</span>
-          </Badge>
         )}
       </div>
 
@@ -227,7 +216,17 @@ export const CeldaLectura = memo(function CeldaLectura({
           {t('dashboard.sinDatosRecientesDetalle')}
           {ultima.excursion_confirmada && <> {t('dashboard.excursionConfirmada')}</>}
         </p>}
-        {!desactualizado && riesgo === 'normal' && <p className="mt-2 text-meta text-muted">{t('riesgo.detalle.normal')}</p>}
+        {/* HU-34 esc. 2: el modelo en sombra ve riesgo preventivo; el estado no
+            cambia. Término técnico: plegado, para quien revisa. */}
+        {!desactualizado && !ultima.excursion_confirmada && ultima.ia_sombra?.clase === 'riesgo_preventivo' && (
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted">
+            <Badge variant="outline" data-testid="ia-modo-sombra">{t('dashboard.iaModoSombra')}</Badge>
+            <span>{t('dashboard.iaModoSombraDetalle')}</span>
+          </p>
+        )}
+        {!ultima.excursion_confirmada && ultima.nivel_riesgo === 'excursion_critica' && riesgo !== 'excursion_critica' && (
+          <p className="mt-2 text-meta text-muted">{t('dashboard.clasificacionIaDivergente')}</p>
+        )}
         {ultima.ia_experimental && !ultima.excursion_confirmada && (
           // HU-20 / B-1: la clase la produjo el modelo legado (datos sintéticos).
           // Plegado junto al rango: no compite con la temperatura.
@@ -245,21 +244,15 @@ export const CeldaLectura = memo(function CeldaLectura({
         </p>
       )}
 
-      {!desactualizado && riesgo !== 'normal' && <p className="mt-3 text-pretty text-body text-muted">
-        {riesgo ? t(`riesgo.detalle.${riesgo}`) : t('dashboard.sinClasificacion')}
-      </p>}
+      {/* Qué hacer, una sola vez en la vista: la insignia ya dice el estado. */}
+      {!desactualizado && riesgo !== 'normal' && riesgo !== 'sin_clasificacion_ia' && !sensorFallido && !sinLectura && (
+        <p className={clsx('mt-3 text-pretty text-body', critica ? 'font-semibold text-danger-700' : 'text-subtle')}>
+          {riesgo ? t(`dashboard.queHacer.${riesgo}`) : t('dashboard.sinClasificacion')}
+        </p>
+      )}
       {desactualizado && riesgo && riesgo !== 'normal' && riesgo !== 'sin_clasificacion_ia' && (
         <p className="mt-1 flex flex-wrap items-center gap-2 text-meta text-muted">
           {t('dashboard.ultimaLecturaHora')} <RiskBadge nivel={riesgo} />
-        </p>
-      )}
-      {!desactualizado && ultima.excursion_confirmada && (
-        <p className="mt-1 text-meta font-semibold text-danger-700">{t('dashboard.excursionConfirmada')}</p>
-      )}
-      {!ultima.excursion_confirmada && ultima.nivel_riesgo === 'excursion_critica' && riesgo !== 'excursion_critica' && (
-        <p className="mt-1 flex items-start gap-1.5 text-meta text-warning-700">
-          <ShieldQuestion className="mt-px size-3.5 shrink-0" aria-hidden />
-          {t('dashboard.clasificacionIaDivergente')}
         </p>
       )}
 

@@ -25,7 +25,6 @@ export const CeldaLecturasRecientes = memo(function CeldaLecturasRecientes({
 
   return (
     <section aria-labelledby="recientes-titulo" className="min-w-0">
-      {/* Visible: dentro de «Más detalles» separa las lecturas del diagnóstico. */}
       <h2 id="recientes-titulo" className="px-2 text-body font-semibold text-foreground">
         {t('dashboard.lecturasRecientesTitulo')}
       </h2>
@@ -44,22 +43,19 @@ export const CeldaLecturasRecientes = memo(function CeldaLecturasRecientes({
         )
       ) : (
         <ol className="mt-2 divide-y divide-border">
-          {recientes.map((lectura, indice) => (
+          {recientes.map((lectura) => (
             <li
               key={lectura.id || `${lectura.device_id}-${lectura.timestamp}`}
               className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 px-2 py-2 first:rounded-md first:bg-surface-sunken sm:gap-x-6"
             >
-              {/* HU-07: un arranque sin hora sincronizada se rotula «Sin hora». */}
-              <span className="min-w-0">
-                {indice === 0 && <span className="block text-meta font-medium text-subtle">{t('dashboard.ultimaLecturaHora')}</span>}
-                <HoraLectura lectura={lectura} className="nums text-meta text-muted" />
-              </span>
+              {/* Hora, valor y estado corto. HU-07: sin hora sincronizada, «Sin hora». */}
+              <HoraLectura lectura={lectura} className="nums min-w-0 text-meta text-muted" />
               <span className="nums text-body font-semibold text-foreground">
                 {lectura.temperatura_interna?.toFixed(1) ?? '—'}
                 <span className="ml-0.5 text-meta font-medium text-muted">°C</span>
               </span>
               {/* HU-34: sin clasificación IA no se rotula Normal. */}
-              <RiskBadge nivel={estadoRiesgoDe(lectura)} />
+              <RiskBadge nivel={estadoRiesgoDe(lectura)} detalle={false} />
             </li>
           ))}
         </ol>

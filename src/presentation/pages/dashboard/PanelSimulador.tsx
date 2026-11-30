@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ClockAlert, DoorClosed, DoorOpen, HardDrive, Hourglass, RefreshCw, TriangleAlert } from 'lucide-react'
 
 import { apiClient } from '@/infrastructure/api/apiClient'
 import { DISPOSITIVO_DEMO } from '@/infrastructure/demo/constantesDemo'
 import { rutaApi } from '@/lib/rutaApi'
 import { clsx } from 'clsx'
-import { Badge } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
 import {
   SidePanel,
@@ -20,6 +18,8 @@ import {
 } from '../../components/ui/side-panel'
 
 type EscenarioDashboard =
+  | 'excursion_critica'
+  | 'riesgo_preventivo'
   | 'sin_datos'
   | 'buffer_pendiente'
   | 'buffer_lleno'
@@ -29,15 +29,19 @@ type EscenarioDashboard =
   | 'sin_hora'
   | 'recuperar'
 
-const ESCENARIOS: Array<{ id: EscenarioDashboard; clave: string; icono: React.ComponentType<{ className?: string }> }> = [
-  { id: 'sin_datos', clave: 'dashboard.demoSinDatos', icono: Hourglass },
-  { id: 'buffer_pendiente', clave: 'dashboard.demoBufferPendiente', icono: HardDrive },
-  { id: 'buffer_lleno', clave: 'dashboard.demoBufferLleno', icono: HardDrive },
-  { id: 'falla_sensor', clave: 'dashboard.demoFallaSensor', icono: TriangleAlert },
-  { id: 'puerta_abierta', clave: 'dashboard.demoPuertaAbierta', icono: DoorOpen },
-  { id: 'puerta_cerrada', clave: 'dashboard.demoPuertaCerrada', icono: DoorClosed },
-  { id: 'sin_hora', clave: 'dashboard.demoSinHora', icono: ClockAlert },
-  { id: 'recuperar', clave: 'dashboard.demoRecuperar', icono: RefreshCw },
+// Las dos primeras usan el escenario del demo que también ofrece Alertas:
+// así la excursión se puede mostrar sin salir del monitoreo.
+const ESCENARIOS: Array<{ id: EscenarioDashboard; clave: string }> = [
+  { id: 'excursion_critica', clave: 'dashboard.demoExcursion' },
+  { id: 'riesgo_preventivo', clave: 'dashboard.demoPreventivo' },
+  { id: 'sin_datos', clave: 'dashboard.demoSinDatos' },
+  { id: 'buffer_pendiente', clave: 'dashboard.demoBufferPendiente' },
+  { id: 'buffer_lleno', clave: 'dashboard.demoBufferLleno' },
+  { id: 'falla_sensor', clave: 'dashboard.demoFallaSensor' },
+  { id: 'puerta_abierta', clave: 'dashboard.demoPuertaAbierta' },
+  { id: 'puerta_cerrada', clave: 'dashboard.demoPuertaCerrada' },
+  { id: 'sin_hora', clave: 'dashboard.demoSinHora' },
+  { id: 'recuperar', clave: 'dashboard.demoRecuperar' },
 ]
 
 const SELECT =
@@ -87,10 +91,7 @@ export function PanelSimulador({
     <SidePanel open={abierto} onOpenChange={onAbiertoCambia}>
       <SidePanelContent onCloseAutoFocus={onCloseAutoFocus}>
         <SidePanelHeader>
-          <SidePanelTitle className="flex flex-wrap items-center gap-2">
-            {t('dashboard.demoTitulo')}
-            <Badge variant="warn">{t('dashboard.demoEtiqueta')}</Badge>
-          </SidePanelTitle>
+          <SidePanelTitle>{t('dashboard.demoTitulo')}</SidePanelTitle>
           <SidePanelDescription>{t('dashboard.demoAyuda')}</SidePanelDescription>
         </SidePanelHeader>
         <SidePanelBody className="space-y-4">
@@ -125,7 +126,7 @@ export function PanelSimulador({
             </label>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            {ESCENARIOS.map(({ id, clave, icono: Icono }) => (
+            {ESCENARIOS.map(({ id, clave }) => (
               <Button
                 key={id}
                 type="button"
@@ -135,7 +136,6 @@ export function PanelSimulador({
                 disabled={ejecutando !== null}
                 onClick={() => void ejecutar(id)}
               >
-                <Icono aria-hidden className="size-4 shrink-0" />
                 <span key={ejecutando === id ? 'aplicando' : 'listo'} className="animate-(--animate-fade)">
                   {ejecutando === id ? t('dashboard.demoAplicando') : t(clave)}
                 </span>

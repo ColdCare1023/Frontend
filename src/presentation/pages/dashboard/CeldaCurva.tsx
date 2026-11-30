@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarX2, Info, OctagonAlert, TriangleAlert } from 'lucide-react'
+import { OctagonAlert, TriangleAlert } from 'lucide-react'
 
 import type { CoberturaHistorial } from '@/application/hooks/useMonitoreoTermico'
 import { estadoRiesgoDe, lecturaSinHora, serieGraficable, type LecturaTermica } from '@/domain/entities/LecturaTermica'
@@ -287,7 +287,8 @@ export const CeldaCurva = memo(function CeldaCurva({
           <h2 id="curva-titulo" className="text-title text-foreground">
             {t('dashboard.curvaTermica')}
           </h2>
-          <p className="nums text-meta text-faint">
+          {/* Cuántas lecturas cubre la curva: dato técnico, solo para lector de pantalla. */}
+          <p className="nums sr-only">
             {intervalo
               ? t('dashboard.lecturasAgregadas', { n: lecturasEnCurva.toLocaleString(), intervalo })
               : t('dashboard.ultimasLecturas', { n: serie.length })}
@@ -319,8 +320,7 @@ export const CeldaCurva = memo(function CeldaCurva({
         />
       </div>
       {calibracionVencidaDesde !== null && (
-        <p role="note" className="mt-2 flex items-start gap-1.5 text-meta font-medium text-warning-700">
-          <CalendarX2 aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        <p role="note" className="mt-2 text-meta font-medium text-warning-700">
           {t('dashboard.curvaCalibracionVencida', { fecha: fechaDia(vencimientoCalibracion) })}
         </p>
       )}
@@ -331,11 +331,7 @@ export const CeldaCurva = memo(function CeldaCurva({
           data-testid={`aviso-curva-${aviso.clave}`}
           className={clsx('mt-1.5 flex items-start gap-1.5 text-meta', aviso.tono === 'aviso' ? 'font-medium text-warning-700' : 'text-muted')}
         >
-          {aviso.tono === 'aviso' ? (
-            <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
-          ) : (
-            <Info aria-hidden className="mt-px size-3.5 shrink-0" />
-          )}
+          {aviso.tono === 'aviso' && <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />}
           {aviso.texto}
         </p>
       ))}

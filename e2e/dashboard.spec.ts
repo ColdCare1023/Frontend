@@ -37,7 +37,7 @@ test('monitoreo 1440×900: lectura y condiciones al entrar; curva y alertas en l
   await expect(curva).toBeVisible()
   await expect(lectura).toBeVisible()
   await expect(page.getByRole('tablist', { name: 'Monitoreo' })).toHaveCount(0)
-  const estado = page.getByRole('region', { name: 'Estado operativo de equipos' })
+  const estado = page.getByRole('region', { name: 'Equipos', exact: true })
   const cajaLista = (await estado.getByRole('list').boundingBox())!
   const cintas = estado.getByRole('img', { name: /^Últimas 24 h de / })
   await expect(cintas).toHaveCount(2)
@@ -66,7 +66,7 @@ test('monitoreo 768×1024 y 375×812 sin scroll horizontal', async ({ page }) =>
 test('cambiar de equipo desde Estado de equipos actualiza la lectura', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await entrar(page)
-  const estado = page.getByRole('region', { name: 'Estado operativo de equipos' })
+  const estado = page.getByRole('region', { name: 'Equipos', exact: true })
   const filas = estado.getByRole('listitem')
   await expect(filas).toHaveCount(2)
   const otra = estado.locator('li:not([aria-current])').getByRole('button', { name: /^Mostrar .* en el monitoreo$/ })
@@ -88,10 +88,10 @@ test('la cabecera abre el equipo elegido sin abandonar el tablero', async ({ pag
 
 test('panel de detalle de equipo: buffer, incidentes y ficha; Escape devuelve el foco', async ({ page }) => {
   await entrar(page)
-  const boton = page.getByRole('region', { name: 'Equipo', exact: true }).getByRole('button', { name: 'Detalles' })
+  const boton = page.getByRole('button', { name: 'Ver equipo', exact: true })
   await boton.click()
   const panel = page.getByRole('dialog')
-  await expect(panel.getByRole('heading', { name: 'Buffer local' })).toBeVisible()
+  await expect(panel.getByRole('heading', { name: 'Lecturas por enviar' })).toBeVisible()
   await expect(panel.getByRole('heading', { name: 'Incidentes recientes' })).toBeVisible()
   await expect(panel.getByRole('heading', { name: 'Ficha técnica' })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -118,14 +118,14 @@ for (const perfil of ['Administrador', 'Químico Farmacéutico', 'Técnico de Fa
     await page.goto('/login')
     await page.getByRole('button', { name: perfil }).click()
     await expect(page).toHaveURL(/\/dashboard$/)
-    await expect(page.getByRole('button', { name: /Probar estados del dashboard/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Simular', exact: true })).toBeVisible()
   })
 }
 
 /** Abre el simulador de la demo y aplica un escenario; el panel queda abierto. */
 async function aplicarEscenario(page: Page, escenario: string) {
   const panel = page.getByRole('dialog')
-  if (!(await panel.isVisible())) await page.getByRole('button', { name: /Probar estados del dashboard/ }).click()
+  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Simular', exact: true }).click()
   await panel.getByRole('button', { name: escenario }).click()
   await expect(panel.getByRole('status')).toContainText('Escenario aplicado')
 }
@@ -194,9 +194,9 @@ test('HU-48: buffer lleno muestra el periodo en cola, las pérdidas y la brecha 
   await entrar(page, 'Administrador')
   await aplicarEscenario(page, 'Simular buffer lleno y pérdidas')
   await cerrarSimulador(page)
-  const equipo = page.getByRole('region', { name: 'Equipo', exact: true })
+  const equipo = page.getByRole('region', { name: 'Conexión, sensores y calibración' })
   await expect(equipo.getByTestId('buffer-rango')).toContainText(/Periodo en cola: .+ – .+ · Perdidas: \d+/)
-  await equipo.getByRole('button', { name: 'Detalles' }).click()
+  await page.getByRole('button', { name: 'Ver equipo', exact: true }).click()
   const brechas = page.getByRole('dialog').getByRole('list', { name: 'Brechas por buffer lleno' })
   await expect(brechas.getByRole('listitem').first()).toContainText(/Se perdieron 3 lecturas · buffer local lleno · en curso/)
   await expect(brechas.getByRole('listitem').first()).toContainText(/Periodo afectado: .+ – .+/)
@@ -206,7 +206,7 @@ test('HU-48: buffer lleno muestra el periodo en cola, las pérdidas y la brecha 
   await aplicarEscenario(page, 'Recuperar y sincronizar')
   await cerrarSimulador(page)
   await expect(equipo.getByTestId('buffer-rango')).toHaveCount(0)
-  await equipo.getByRole('button', { name: 'Detalles' }).click()
+  await page.getByRole('button', { name: 'Ver equipo', exact: true }).click()
   const panel = page.getByRole('dialog')
   await expect(panel.getByText(/Sin pendientes; sincronización recuperada/)).toBeVisible()
   await expect(panel.getByRole('list', { name: 'Brechas por buffer lleno' }).getByRole('listitem').first()).not.toContainText('en curso')
@@ -214,13 +214,13 @@ test('HU-48: buffer lleno muestra el periodo en cola, las pérdidas y la brecha 
 
 test('simular silencio del equipo: Sin datos en la línea de estado y la fila', async ({ page }) => {
   await entrar(page, 'Administrador')
-  await page.getByRole('button', { name: /Probar estados del dashboard/ }).click()
+  await page.getByRole('button', { name: 'Simular', exact: true }).click()
   const panel = page.getByRole('dialog')
   await panel.getByRole('button', { name: 'Simular silencio del equipo' }).click()
   await expect(panel.getByRole('status')).toContainText('Escenario aplicado')
   await page.keyboard.press('Escape')
-  const estado = page.getByRole('region', { name: 'Estado operativo de equipos' })
-  await expect(estado.getByText(/^Sin datos \(\d+ s\)$/).first()).toBeVisible()
+  const estado = page.getByRole('region', { name: 'Equipos', exact: true })
+  await expect(estado.getByRole('listitem').getByText('Sin datos', { exact: true }).first()).toBeVisible()
 })
 
 for (const tema of ['light', 'dark'] as const) {
@@ -235,11 +235,11 @@ for (const tema of ['light', 'dark'] as const) {
       return resultado.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`))
     }
     expect(await axe(), 'monitoreo').toEqual([])
-    await page.getByRole('region', { name: 'Equipo', exact: true }).getByRole('button', { name: 'Detalles' }).click()
+    await page.getByRole('button', { name: 'Ver equipo', exact: true }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     expect(await axe(), 'detalle').toEqual([])
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: /Probar estados del dashboard/ }).click()
+    await page.getByRole('button', { name: 'Simular', exact: true }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     expect(await axe(), 'simulador').toEqual([])
   })

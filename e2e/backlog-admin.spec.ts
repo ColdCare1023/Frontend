@@ -18,7 +18,7 @@ test('HU-30: el Químico Farmacéutico registra la calibración y ve la vencida 
   await entrarComo(page, 'Químico Farmacéutico')
 
   // Ficha del equipo en Monitoreo: el QF no entra a Dispositivos (solo admin).
-  await page.getByRole('button', { name: 'Detalles', exact: true }).click()
+  await page.getByRole('button', { name: 'Ver equipo', exact: true }).click()
   const panel = page.getByRole('dialog')
   await panel.getByRole('button', { name: 'Registrar calibración' }).click()
   await panel.getByLabel('Fecha de calibración').fill(diaLocal(-400))
