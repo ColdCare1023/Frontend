@@ -37,6 +37,7 @@ import { PanelSimulador } from './dashboard/PanelSimulador'
 import { condicionesLineaEstado } from './dashboard/condicionesLinea'
 import { useEquipoSeleccionado } from './dashboard/useEquipoSeleccionado'
 import { ROLES_SIMULADOR, resumenVentana } from './dashboard/utilidades'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
 export function DashboardPage() {
   const { t } = useTranslation()
@@ -115,7 +116,7 @@ export function DashboardPage() {
   const puedeSimular = MODO_DEMO && rol !== undefined && tienePermiso(rol, ROLES_SIMULADOR)
   const puedeGestionar = rol !== undefined && tienePermiso(rol, [])
   // HU-30: el QF registra la calibración y el margen (el backend lo autoriza).
-  const puedeCalibrar = rol !== undefined && tienePermiso(rol, ['farmaceutico'])
+  const puedeCalibrar = puedeAccion(rol, 'registrarCalibracion')
   // HU-30 esc. 3: la curva del equipo en pantalla marca el tramo con certificado
   // vencido. Primitivos: el sondeo de 15 s no debe reconstruir la curva.
   const calibracionVencidaDesde = estadoIoTPrincipal ? inicioCalibracionVencida(estadoIoTPrincipal) : null

@@ -6,12 +6,12 @@ import type { useAlertasPendientes } from '@/application/hooks/useAlertasPendien
 import { LIMITE_ALERTAS } from '@/application/hooks/useAlertas'
 import { useAuthStore } from '@/application/stores/authStore'
 import type { AlertaTermica } from '@/domain/entities/AlertaTermica'
-import { tienePermiso } from '@/domain/value-objects/Rol'
 import { fechaHoraCompacta } from '@/lib/formato'
 import { Button } from '../../components/ui/button'
 import { formatearTemperatura } from '../../components/ui/formato-cifra'
 import { PanelAlerta } from '../alertas/PanelAlerta'
 import { puedeRectificarAccion, type BorradorAccion } from '../alertas/tipos'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
 const FILAS_INICIALES = 3
 
@@ -23,7 +23,7 @@ interface Props {
 export function BandejaAlertasOperativa({ bandeja, nombres }: Props) {
   const { t } = useTranslation()
   const usuario = useAuthStore((s) => s.usuario)
-  const puedeAtender = usuario !== null && tienePermiso(usuario.rol, ['farmaceutico'])
+  const puedeAtender = puedeAccion(usuario?.rol, 'reconocerAlerta')
   const tituloId = useId()
   const cabecera = useRef<HTMLHeadingElement>(null)
   const origen = useRef<HTMLButtonElement | null>(null)

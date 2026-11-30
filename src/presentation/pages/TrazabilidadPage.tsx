@@ -31,6 +31,7 @@ import { Input, Label, NativeSelect } from '../components/ui/input'
 import { SelectorFecha } from '../components/ui/selector-fecha'
 import { etiquetaEvento, iconoEvento, resumenPayload } from './trazabilidad/iconosEvento'
 import { AlcanceVerificacion, ComparacionSellos, VeredictoCadena } from './trazabilidad/VeredictoCadena'
+import { puedeAccion } from '@/presentation/permisosAcciones'
 
 const TIPOS_EVENTO = ['LECTURA_TERMICA', 'ALERTA_TERMICA', 'ACCION_CORRECTIVA', 'REPORTE_BPA', 'AUDITORIA', 'CONECTIVIDAD']
 const fechaDe = (r: RegistroTrazabilidad) => r.timestamp
@@ -102,7 +103,7 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
 
   const detalle = verificacion?.detalle_inconsistencia ?? null
   const estadoVerificacion = verificacion?.estado ?? (verificacion?.integra ? 'integra' : 'ruptura_detectada')
-  const puedeAislar = usuario?.rol === 'administrador' && Boolean(detalle) && estadoVerificacion === 'ruptura_detectada'
+  const puedeAislar = puedeAccion(usuario?.rol, 'aislarCorrupcion') && Boolean(detalle) && estadoVerificacion === 'ruptura_detectada'
 
   // El rango invertido se marca en los dos campos y se explica antes de enviar.
   const inicioSegmento = segmentoDesde ? instanteDelPeriodo(segmentoDesde, segmentoHoraDesde, 'inicio') : null
