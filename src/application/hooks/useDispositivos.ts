@@ -5,6 +5,7 @@ import {
   aplicarCambioConectividad,
   type CausaRotacion,
   type CredencialRotada,
+  type RevocacionCredencial,
   type Dispositivo,
   type DispositivoAlta,
   type HistorialConfiguracion,
@@ -226,12 +227,17 @@ export function useDispositivos() {
     [consultar],
   )
 
+  // HU-44 esc. 3: devuelve lo que hizo el broker (null si la respuesta llegó
+  // sin cuerpo); el llamador no informa éxito si no retiró y expulsó.
   const revocarCredencial = useCallback(
-    async (deviceId: string, motivo: string): Promise<'revocada' | 'error'> => {
+    async (deviceId: string, motivo: string): Promise<RevocacionCredencial | null | 'error'> => {
       try {
-        await apiClient.post(rutaApi`/api/dispositivos/${deviceId}/credenciales/revocar`, { motivo })
+        const { data } = await apiClient.post<RevocacionCredencial | null>(
+          rutaApi`/api/dispositivos/${deviceId}/credenciales/revocar`,
+          { motivo },
+        )
         await consultar()
-        return 'revocada'
+        return data || null
       } catch {
         return 'error'
       }

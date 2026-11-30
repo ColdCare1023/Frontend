@@ -9,17 +9,22 @@ import { Button } from '../../../components/ui/button'
 import { Input, Label, NativeSelect } from '../../../components/ui/input'
 import { Aviso, MensajeFormulario, PieFormulario, RevelarToken, Tarjeta, type Mensaje } from '../compartido'
 import { useFlota } from '../contextoFlota'
-import { ZonaRiesgo } from './ZonaRiesgo'
+import { ZonaRiesgo, type AvisoRevocacion } from './ZonaRiesgo'
 
 /** HU-43/44 y FE-003: credencial MQTT, consola del broker y zona de riesgo. */
 export function TabSeguridad({ dispositivo }: { dispositivo: Dispositivo }) {
   const { t } = useTranslation()
-  const [aviso, setAviso] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<AvisoRevocacion | null>(null)
   const credencial = estadoCredencial(dispositivo)
 
   return (
     <div className="grid grid-cols-12 items-start gap-3 xl:gap-4">
-      {aviso && <MensajeFormulario className="col-span-12" mensaje={{ tipo: 'ok', texto: aviso }} />}
+      {aviso?.tono === 'ok' && <MensajeFormulario className="col-span-12" mensaje={{ tipo: 'ok', texto: aviso.texto }} />}
+      {aviso?.tono === 'warn' && (
+        <div role="status" className="col-span-12">
+          <Aviso tono="warn" ayuda={aviso.detalle}>{aviso.texto}</Aviso>
+        </div>
+      )}
       <Tarjeta
         id="seguridad-credencial"
         titulo={t('dispositivos.credencialEstado')}

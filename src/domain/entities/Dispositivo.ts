@@ -114,6 +114,31 @@ export interface CredencialRotada {
   telemetria_retenida?: boolean
 }
 
+/**
+ * HU-44 esc. 3: respuesta de la revocación. En el backend la credencial queda
+ * revocada de inmediato; esto dice qué hizo el broker.
+ */
+export interface RevocacionCredencial {
+  device_id: string
+  revocada_en: string
+  /** true: el broker retiró el usuario; false: su API falló; null: no se intentó (modo manual o sin API). */
+  credencial_broker_retirada?: boolean | null
+  /** true: cerró la sesión abierta (o no había); false: no la cerró; null: API del broker no configurada. */
+  sesion_broker_cerrada?: boolean | null
+  broker_pendiente?: OperacionBroker | null
+  broker_pendiente_motivo?: string | null
+  /** Instrucción del backend cuando el broker no completó la revocación. */
+  mensaje_broker?: string | null
+}
+
+/**
+ * HU-44 esc. 3: la revocación solo se informa como completa si el broker retiró
+ * la credencial y no dejó la sesión abierta. Sin cuerpo no se sabe: no lo está.
+ */
+export function revocacionCompletaEnBroker(revocacion: RevocacionCredencial | null | undefined): boolean {
+  return revocacion?.credencial_broker_retirada === true && revocacion.sesion_broker_cerrada !== false
+}
+
 /** HU-44: «compromiso» = el token anterior se filtró (retiene la telemetría hasta confirmar la consola). */
 export type CausaRotacion = 'preventiva' | 'compromiso'
 

@@ -1404,7 +1404,13 @@ export const demoAdapter: AxiosAdapter = async (config) => {
       broker_pendiente: 'retirar', broker_pendiente_motivo: 'modo_manual',
       broker_pendiente_desde: dispositivo.mqtt_credencial_actualizada_en, broker_pendiente_por: actorDemo(config),
     })
-    return responder(config, null, 204)
+    // HU-44 esc. 3: como el backend en modo manual, informa lo que falta en el broker.
+    return responder(config, {
+      device_id: dispositivo.id, revocada_en: dispositivo.mqtt_credencial_actualizada_en,
+      credencial_broker_retirada: null, sesion_broker_cerrada: null,
+      broker_pendiente: 'retirar', broker_pendiente_motivo: 'modo_manual',
+      mensaje_broker: `Pendiente en el broker. Retire el usuario «${dispositivo.id}» en la consola de EMQX y confirme la operación en el sistema.`,
+    })
   }
   // HU-43/HU-44: el administrador confirma lo hecho en la consola del broker.
   const confirmarBroker = /^\/api\/dispositivos\/([^/]+)\/broker\/confirmar$/.exec(url)

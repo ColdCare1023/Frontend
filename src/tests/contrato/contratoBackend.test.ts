@@ -8,7 +8,7 @@ import { obtenerEvidenciaInferencia } from '@/application/hooks/useEvidenciaInfe
 import { cuerpoCalibracion } from '@/application/hooks/useCalibracion'
 import { cuerpoDesactivacion, cuerpoRegistroVersion } from '@/application/hooks/useVersionesModelo'
 import { TIME_QUALITY_LECTURA } from '@/domain/entities/LecturaTermica'
-import { OPERACIONES_BROKER } from '@/domain/entities/Dispositivo'
+import { OPERACIONES_BROKER, type RevocacionCredencial } from '@/domain/entities/Dispositivo'
 import es from '@/infrastructure/i18n/locales/es.json'
 import en from '@/infrastructure/i18n/locales/en.json'
 import openapi from './openapi-backend.json'
@@ -142,6 +142,21 @@ describe('contrato con el backend — Dispositivos', () => {
     }).components.schemas.LecturaResponse.properties.time_quality
     const valores = propiedad.anyOf.find((o) => o.enum)?.enum ?? []
     expect([...valores].sort()).toEqual([...TIME_QUALITY_LECTURA].sort())
+  })
+
+  it('HU-44 esc. 3: la revocación responde 200 con RevocacionCredencialResponse', () => {
+    const operacion = (openapi as unknown as {
+      paths: Record<string, Record<string, { responses: Record<string, { content?: Record<string, { schema: { $ref?: string } }> }> }>>
+    }).paths['/api/dispositivos/{device_id}/credenciales/revocar'].post
+    expect(operacion.responses['200']?.content?.['application/json'].schema.$ref).toBe('#/components/schemas/RevocacionCredencialResponse')
+    const esquema = (openapi as unknown as { components: { schemas: Record<string, { properties: Record<string, unknown>; required: string[] }> } })
+      .components.schemas.RevocacionCredencialResponse
+    const ejemplo: Required<RevocacionCredencial> = {
+      device_id: 'FARM-09', revocada_en: '2026-11-29T10:00:00Z', credencial_broker_retirada: true, sesion_broker_cerrada: false,
+      broker_pendiente: 'expulsar_sesion', broker_pendiente_motivo: 'api_broker_error', mensaje_broker: 'Reintente la expulsión.',
+    }
+    expect(Object.keys(ejemplo).sort()).toEqual(Object.keys(esquema.properties).sort())
+    expect(errores(ejemplo, { $ref: '#/components/schemas/RevocacionCredencialResponse' })).toEqual([])
   })
 
   it('HU-44 esc. 3: broker_pendiente usa las operaciones que publica la API, todas traducidas', () => {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { estadoCredencial, MOTIVOS_BAJA, type Dispositivo, type MotivoBaja } from '@/domain/entities/Dispositivo'
+import { estadoCredencial, MOTIVOS_BAJA, revocacionCompletaEnBroker, type Dispositivo, type MotivoBaja } from '@/domain/entities/Dispositivo'
 import { fechaCorta, fechaHora } from '@/lib/formato'
 import { Button } from '../../../components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../../components/ui/dialog'
@@ -9,13 +9,16 @@ import { Input, Label, NativeSelect, Textarea } from '../../../components/ui/inp
 import { MensajeFormulario, type Mensaje } from '../compartido'
 import { useFlota } from '../contextoFlota'
 
+/** HU-44 esc. 3: resultado de la revocación; «warn» si el broker no la completó. */
+export type AvisoRevocacion = { tono: 'ok'; texto: string } | { tono: 'warn'; texto: string; detalle: string }
+
 const BOTON_PELIGRO = 'border border-danger-200 bg-surface text-danger-700 hover:border-danger-200 hover:bg-danger-100'
 
 /**
  * Zona de riesgo (PLAN_FINAL opción B): revocar la credencial y dar de baja
  * viven al final de Seguridad, cada una con su `alertdialog` y motivo.
  */
-export function ZonaRiesgo({ dispositivo, alRevocar }: { dispositivo: Dispositivo; alRevocar: (texto: string) => void }) {
+export function ZonaRiesgo({ dispositivo, alRevocar }: { dispositivo: Dispositivo; alRevocar: (aviso: AvisoRevocacion) => void }) {
   const { t } = useTranslation()
   const [dialogo, setDialogo] = useState<'revocar' | 'baja' | null>(null)
   const revocada = estadoCredencial(dispositivo) === 'revocada'
@@ -71,9 +74,9 @@ export function ZonaRiesgo({ dispositivo, alRevocar }: { dispositivo: Dispositiv
         abierto={dialogo === 'revocar'}
         dispositivo={dispositivo}
         alCerrar={() => setDialogo(null)}
-        alRevocar={(texto) => {
+        alRevocar={(aviso) => {
           setDialogo(null)
-          alRevocar(texto)
+          alRevocar(aviso)
         }}
       />
       <DialogoBaja abierto={dialogo === 'baja'} dispositivo={dispositivo} alCerrar={() => setDialogo(null)} />
@@ -90,7 +93,7 @@ function DialogoRevocar({
   abierto: boolean
   dispositivo: Dispositivo
   alCerrar: () => void
-  alRevocar: (texto: string) => void
+  alRevocar: (aviso: AvisoRevocacion) => void
 }) {
   const { t } = useTranslation()
   const { revocarCredencial } = useFlota()
@@ -105,9 +108,18 @@ function DialogoRevocar({
     setMensaje(null)
     const resultado = await revocarCredencial(dispositivo.id, motivo.trim())
     setEnviando(false)
-    if (resultado === 'revocada') {
+    if (resultado !== 'error') {
       setMotivo('')
-      alRevocar(t('dispositivos.credencialRevocada'))
+      // HU-44 esc. 3: no se informa éxito si el broker no retiró la credencial o no expulsó la sesión.
+      alRevocar(
+        revocacionCompletaEnBroker(resultado)
+          ? { tono: 'ok', texto: t('dispositivos.credencialRevocada') }
+          : {
+              tono: 'warn',
+              texto: t('dispositivos.credencialRevocadaBrokerIncompleto'),
+              detalle: resultado?.mensaje_broker || t('dispositivos.credencialRevocadaBrokerSinDetalle', { id: dispositivo.id }),
+            },
+      )
     } else {
       setMensaje({ tipo: 'error', texto: t('comunes.error') })
     }
