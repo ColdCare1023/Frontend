@@ -2346,7 +2346,7 @@
       },
       "preventivo": {
         "titulo": "Riesgo preventivo",
-        "descripcion": "La lectura se acerca a uno de los límites. Vigila el equipo.",
+        "descripcion": "La lectura se acerca a uno de los límites.",
         "fueraDeOperacion": "Fuera de operación en este sistema; no se generan alertas preventivas.",
         "condicional": "Solo aparece cuando el sistema tiene activo un modelo preventivo aprobado.",
         "insignia": "Fuera de operación"
@@ -2362,7 +2362,7 @@
     },
     "rangoNota": "Consulta en Monitoreo el rango permitido para el equipo y compara la lectura con su fecha y hora.",
     "alertaEyebrow": "Ante un aviso",
-    "alertaTitulo": "Revisa la situación y deja constancia",
+    "alertaTitulo": "Qué hacer ante una alerta",
     "alertaDescripcion": "La alerta muestra el nivel de riesgo y la lectura relacionada. El registro de una acción deja constancia de la respuesta.",
     "alertaPasos": {
       "revisar": {
@@ -2384,9 +2384,9 @@
     "pantallasTitulo": "Encuentra una pantalla",
     "pantallasDescripcion": "Solo ves las pantallas de tu rol.",
     "grupos": {
-      "vigilar": "Revisar condiciones",
-      "consultar": "Consultar registros y resultados",
-      "administrar": "Administrar equipos y personas"
+      "vigilar": "Vigilar",
+      "consultar": "Consultar",
+      "administrar": "Administrar"
     },
     "pantallas": {
       "monitoreo": {
@@ -2435,7 +2435,7 @@
     "conceptos": {
       "rango": {
         "titulo": "Rango permitido",
-        "descripcion": "Límites de temperatura del equipo (referencia 2⁠–⁠8 °C)."
+        "descripcion": "Límites de temperatura; referencia 2⁠–⁠8 °C."
       },
       "preventivo": {
         "titulo": "A punto de salir del rango",
@@ -2447,11 +2447,11 @@
       },
       "integridad": {
         "titulo": "Integridad de registros",
-        "descripcion": "Revisión que señala registros modificados."
+        "descripcion": "Señala registros modificados."
       },
       "bpa": {
         "titulo": "BPA",
-        "descripcion": "Buenas Prácticas de Almacenamiento. ColdCare ayuda, no certifica."
+        "descripcion": "Buenas Prácticas de Almacenamiento. ColdCare no certifica su cumplimiento."
       }
     },
     "preguntasTitulo": "Dudas frecuentes",

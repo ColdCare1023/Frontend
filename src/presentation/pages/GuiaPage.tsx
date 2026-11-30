@@ -83,10 +83,8 @@ export function GuiaPage({ integrada = false, navegacion }: PropsGuia = {}) {
 
   return (
     <div>
-      {!integrada && <PageHeader
-        titulo={t('guia.titulo')}
-        meta={rol ? t('guia.metaRol', { rol: t(`roles.${rol}`) }) : undefined}
-      />}
+      {/* Sin meta de rol: «Encontrar una pantalla» ya dice que se adapta al rol. */}
+      {!integrada && <PageHeader titulo={t('guia.titulo')} />}
       <div className="superficie mx-auto max-w-4xl divide-y divide-border">
         <div className="min-w-0">
           <nav aria-label={t('guia.navegacion')} className="p-3 sm:px-5">

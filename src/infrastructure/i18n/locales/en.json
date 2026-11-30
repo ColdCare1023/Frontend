@@ -2346,7 +2346,7 @@
       },
       "preventivo": {
         "titulo": "Preventive risk",
-        "descripcion": "The reading is approaching a limit. Keep an eye on the device.",
+        "descripcion": "The reading is approaching a limit.",
         "fueraDeOperacion": "Out of operation in this system; no preventive alerts are created.",
         "condicional": "It only appears when the system has an approved preventive model active.",
         "insignia": "Out of operation"
@@ -2362,7 +2362,7 @@
     },
     "rangoNota": "Check the allowed range in Monitoring and compare the reading with its date and time.",
     "alertaEyebrow": "When an alert appears",
-    "alertaTitulo": "Review the situation and record what happened",
+    "alertaTitulo": "What to do when an alert appears",
     "alertaDescripcion": "An alert shows a risk level and its related reading. Recording an action documents the response.",
     "alertaPasos": {
       "revisar": {
@@ -2384,9 +2384,9 @@
     "pantallasTitulo": "Find a screen",
     "pantallasDescripcion": "You only see your role's screens.",
     "grupos": {
-      "vigilar": "Review conditions",
-      "consultar": "Look up records and results",
-      "administrar": "Manage devices and people"
+      "vigilar": "Watch",
+      "consultar": "Look up",
+      "administrar": "Manage"
     },
     "pantallas": {
       "monitoreo": {
@@ -2435,7 +2435,7 @@
     "conceptos": {
       "rango": {
         "titulo": "Allowed range",
-        "descripcion": "The device's temperature limits (2⁠–⁠8 °C reference)."
+        "descripcion": "Temperature limits; 2⁠–⁠8 °C reference."
       },
       "preventivo": {
         "titulo": "About to leave the range",
@@ -2447,11 +2447,11 @@
       },
       "integridad": {
         "titulo": "Record integrity",
-        "descripcion": "A check that flags modified records."
+        "descripcion": "Flags modified records."
       },
       "bpa": {
         "titulo": "GSP",
-        "descripcion": "Good Storage Practices. ColdCare helps; it does not certify."
+        "descripcion": "Good Storage Practices. ColdCare does not certify compliance."
       }
     },
     "preguntasTitulo": "Frequently asked questions",
