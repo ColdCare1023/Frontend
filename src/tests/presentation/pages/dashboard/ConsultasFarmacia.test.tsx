@@ -8,7 +8,13 @@ import { ConsultasFarmacia } from '@/presentation/pages/dashboard/ConsultasFarma
 import type { Rol } from '@/domain/value-objects/Rol'
 
 vi.mock('@/presentation/pages/HistorialPage', () => ({
-  HistorialPage: ({ equipoId }: { equipoId?: string }) => <><p>Lecturas de {equipoId}</p><input aria-label="Filtro de prueba" /></>,
+  HistorialPage: ({ equipoId, rangoCurva }: { equipoId?: string; rangoCurva?: { horas: number; onCambiar: (horas: number) => void } }) => (
+    <>
+      <p>Lecturas de {equipoId}</p>
+      <input aria-label="Filtro de prueba" />
+      {rangoCurva && <button type="button" onClick={() => rangoCurva.onCambiar(168)}>{`Curva de ${rangoCurva.horas} h a 7 d`}</button>}
+    </>
+  ),
 }))
 vi.mock('@/presentation/pages/ReportesPage', () => ({
   ReportesPage: ({ equipoId }: { equipoId?: string }) => <p>PDF de {equipoId}</p>,
@@ -94,5 +100,18 @@ describe('Consultas en el tablero', () => {
     const indice = within(screen.getByRole('tabpanel'))
     expect(indice.queryByRole('button', { name: /Reportes|clasificador/i })).toBeNull()
     expect(indice.getByRole('button', { name: /Integridad de registros/ })).toBeVisible()
+  })
+})
+
+describe('Consultas en el tablero — rango de la curva (HU-31 esc. 4)', () => {
+  it('entrega al Historial el rango de la curva del tablero para cambiarlo desde sus filtros', async () => {
+    const usuario = userEvent.setup()
+    const onCambiar = vi.fn()
+    useAuthStore.setState({ usuario: { id: 'qa', email: 'qa@example.test', expiraEn: Date.now() + 60_000, rol: 'farmaceutico' } })
+    render(<MemoryRouter initialEntries={['/dashboard']}><ConsultasFarmacia equipoId="FRIO-1" rangoCurva={{ horas: 24, opciones: [1, 24, 168], onCambiar }} /></MemoryRouter>)
+    await usuario.click(screen.getByRole('button', { name: 'Historial y reportes' }))
+    const dialogo = within(await screen.findByRole('dialog', { name: 'Historial y reportes' }))
+    await usuario.click(await dialogo.findByRole('button', { name: 'Curva de 24 h a 7 d' }))
+    expect(onCambiar).toHaveBeenCalledWith(168)
   })
 })

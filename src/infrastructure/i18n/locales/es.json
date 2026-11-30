@@ -560,7 +560,14 @@
       "resultadosPeriodo_other": "{{count}} lecturas en el periodo",
       "conexion": "Conexión",
       "todasConexiones": "Todas",
-      "chipConexion": "Conexión: {{valor}}"
+      "chipConexion": "Conexión: {{valor}}",
+      "rangoCurva": "Rango de la curva del monitoreo",
+      "rangoCurvaAyuda": "Cambia el rango de la curva térmica del tablero; por defecto muestra las últimas 24 h.",
+      "rangoCurvaOpciones": {
+        "1": "Última hora",
+        "24": "Últimas 24 h",
+        "168": "Últimos 7 días"
+      }
     },
     "curva": {
       "titulo": "Curva del periodo",

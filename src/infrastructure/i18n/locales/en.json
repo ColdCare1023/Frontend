@@ -560,7 +560,14 @@
       "resultadosPeriodo_other": "{{count}} readings in the period",
       "conexion": "Connection",
       "todasConexiones": "All",
-      "chipConexion": "Connection: {{valor}}"
+      "chipConexion": "Connection: {{valor}}",
+      "rangoCurva": "Monitoring curve range",
+      "rangoCurvaAyuda": "Changes the range of the dashboard temperature curve; it shows the last 24 h by default.",
+      "rangoCurvaOpciones": {
+        "1": "Last hour",
+        "24": "Last 24 h",
+        "168": "Last 7 days"
+      }
     },
     "curva": {
       "titulo": "Period curve",
