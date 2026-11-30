@@ -1184,7 +1184,8 @@
     "usar30": "Usar 30 días",
     "generadoAnuncio": "Reporte generado: {{lecturas}} lecturas, {{alertas}} alertas y {{registros}} registros de trazabilidad.",
     "descargas": "Descargas",
-    "curvaLeyenda": "Equipos en la curva"
+    "curvaLeyenda": "Equipos en la curva",
+    "ubicacionPeriodo": "Ubicación del sensor en el periodo"
   },
   "auditoria": {
     "titulo": "Bitácora de auditoría",

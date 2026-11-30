@@ -1184,7 +1184,8 @@
     "usar30": "Use 30 days",
     "generadoAnuncio": "Report generated: {{lecturas}} readings, {{alertas}} alerts and {{registros}} traceability records.",
     "descargas": "Downloads",
-    "curvaLeyenda": "Devices in the curve"
+    "curvaLeyenda": "Devices in the curve",
+    "ubicacionPeriodo": "Sensor location in the period"
   },
   "auditoria": {
     "titulo": "Audit log",

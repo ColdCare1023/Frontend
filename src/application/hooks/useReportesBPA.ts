@@ -76,6 +76,56 @@ function clasificarFallo(err: unknown): ErrorReporte {
   return 'generico'
 }
 
+/**
+ * HU-51 esc. 4: ubicación e instalación VIGENTES DURANTE el periodo de un
+ * equipo, con las mismas claves que la sección de ubicación del PDF
+ * (`exportar_reporte_bpa_pdf.py`). Todas opcionales: el backend desplegado
+ * puede no enviarlas todavía.
+ */
+export interface UbicacionReporte {
+  ubicacion_periodo?: string | null
+  ubicacion_inicio_periodo?: string | null
+  fecha_instalacion_periodo?: string | null
+  observaciones_instalacion_periodo?: string | null
+  instalado_por_periodo?: string | null
+  instalado_por_nombre?: string | null
+  cambios_ubicacion?: unknown[]
+  cambios_historial_total?: number
+  cambios_posteriores_al_periodo?: number
+}
+
+const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
+  typeof valor === 'object' && valor !== null && !Array.isArray(valor)
+
+/**
+ * HU-51 esc. 4: ubicación por equipo que trae el reporte JSON. Se lee el
+ * objeto opcional `ubicacion` del reporte de un equipo (`device_id`) y el de
+ * cada entrada por dispositivo (`{ device_id, ubicacion }`) de una lista del
+ * reporte. Sin ninguno (backend anterior) el mapa queda vacío.
+ */
+export function ubicacionesDelReporte(reporte: ReporteBPA): Map<string, UbicacionReporte> {
+  const mapa = new Map<string, UbicacionReporte>()
+  const crudo = reporte as unknown as Record<string, unknown>
+  if (reporte.device_id && esObjeto(crudo.ubicacion)) mapa.set(reporte.device_id, crudo.ubicacion as UbicacionReporte)
+  for (const valor of Object.values(crudo)) {
+    if (!Array.isArray(valor)) continue
+    for (const entrada of valor) {
+      if (esObjeto(entrada) && typeof entrada.device_id === 'string' && esObjeto(entrada.ubicacion) && !mapa.has(entrada.device_id)) {
+        mapa.set(entrada.device_id, entrada.ubicacion as UbicacionReporte)
+      }
+    }
+  }
+  return mapa
+}
+
+/** Ubicación vigente en el periodo; si cambió dentro de él, «inicio → fin» (como el PDF). */
+function textoUbicacion(ubicacion: UbicacionReporte | undefined): string {
+  if (!ubicacion) return ''
+  const fin = ubicacion.ubicacion_periodo ?? ''
+  const inicio = ubicacion.ubicacion_inicio_periodo ?? ''
+  return inicio && fin && inicio !== fin ? `${inicio} → ${fin}` : fin || inicio
+}
+
 export interface ReporteBPA {
   device_id: string | null
   fecha_desde: string
@@ -90,6 +140,8 @@ export interface ReporteBPA {
   alertas_truncadas?: boolean
   trazabilidad_truncada?: boolean
   limite_por_coleccion?: number | null
+  /** HU-51 esc. 4: ubicación del equipo en el periodo (backend con G3). */
+  ubicacion?: UbicacionReporte | null
 }
 
 /** Nombre del archivo exportado; un reporte truncado lo dice en el nombre. */
@@ -185,6 +237,11 @@ export function useReportesBPA() {
       t('historial.puerta'),
       t('historial.riesgo'),
     ]
+    // HU-51 esc. 4: con la ubicación del backend, cada lectura lleva su punto
+    // de medición vigente en el periodo. Sin ella, el CSV no cambia.
+    const ubicaciones = ubicacionesDelReporte(reporte)
+    const conUbicacion = ubicaciones.size > 0
+    if (conUbicacion) cabecera.push(t('reportes.ubicacionPeriodo'))
     // FE-010: los textos se neutralizan; las temperaturas (posiblemente
     // negativas) salen como números, sin prefijo que las convierta en texto.
     const filas = reporte.lecturas.map((l) =>
@@ -204,6 +261,7 @@ export function useReportesBPA() {
         // HU-34: un reporte de cumplimiento no puede presentar la clase
         // cruda de la IA como si fuera el veredicto — es `riesgo_efectivo`.
         textoCsv(l.riesgo_efectivo ? t(`riesgo.${l.riesgo_efectivo}`) : ''),
+        ...(conUbicacion ? [textoCsv(textoUbicacion(ubicaciones.get(l.device_id)))] : []),
       ].join(';'),
     )
     // BOM UTF-8 + separador ';' para que Excel en español lo abra directo.
