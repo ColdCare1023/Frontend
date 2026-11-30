@@ -1304,12 +1304,19 @@
       "todas": "All",
       "ayuda": "Queries the server for actions with that result only."
     },
+    "filtroIp": {
+      "etiqueta": "Source IP",
+      "placeholder": "E.g. 203.0.113.7",
+      "ayuda": "Queries the server for actions recorded from that IP, not only the loaded rows.",
+      "invalida": "Enter a complete IPv4 or IPv6 address, without a mask (e.g. 203.0.113.7 or 2001:db8::1)."
+    },
     "chip": {
       "accion": "Action: {{valor}}",
       "usuario": "User: {{valor}}",
       "periodo": "Period: {{valor}}",
       "resultado": "Result: {{valor}}",
-      "categoria": "Category: {{valor}}"
+      "categoria": "Category: {{valor}}",
+      "ip": "IP: {{valor}}"
     },
     "filtro": {
       "etiqueta": "Filter the log",
@@ -1357,7 +1364,8 @@
       "origenes": "Most frequent origins",
       "origenValor_one": "{{count}} action",
       "origenValor_other": "{{count}} actions",
-      "alcance": "Scope"
+      "alcance": "Scope",
+      "filtrarIp": "Filter by IP {{ip}} on the server"
     },
     "categorias": {
       "acceso": "Access and credentials",

@@ -1304,12 +1304,19 @@
       "todas": "Todos",
       "ayuda": "Consulta en el servidor solo las acciones con ese resultado."
     },
+    "filtroIp": {
+      "etiqueta": "IP de origen",
+      "placeholder": "Ej.: 203.0.113.7",
+      "ayuda": "Consulta en el servidor las acciones registradas desde esa IP, no solo las filas cargadas.",
+      "invalida": "Escribe una dirección IPv4 o IPv6 completa, sin máscara (p. ej. 203.0.113.7 o 2001:db8::1)."
+    },
     "chip": {
       "accion": "Acción: {{valor}}",
       "usuario": "Usuario: {{valor}}",
       "periodo": "Periodo: {{valor}}",
       "resultado": "Resultado: {{valor}}",
-      "categoria": "Categoría: {{valor}}"
+      "categoria": "Categoría: {{valor}}",
+      "ip": "IP: {{valor}}"
     },
     "filtro": {
       "etiqueta": "Filtrar la bitácora",
@@ -1357,7 +1364,8 @@
       "origenes": "Orígenes más frecuentes",
       "origenValor_one": "{{count}} acción",
       "origenValor_other": "{{count}} acciones",
-      "alcance": "Alcance"
+      "alcance": "Alcance",
+      "filtrarIp": "Filtrar por la IP {{ip}} en el servidor"
     },
     "categorias": {
       "acceso": "Acceso y credenciales",
