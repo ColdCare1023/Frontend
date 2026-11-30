@@ -174,7 +174,7 @@ describe('MetricasIAPage — HU-16: estado del modelo', () => {
   it('disponible: lo dice junto con la versión cargada y muestra la evaluación', () => {
     montar()
     expect(estadoModelo()).toHaveAttribute('data-estado', 'disponible')
-    expect(estadoModelo()).toHaveTextContent('Modelo disponible. La versión 3.0.0-reproducible se cargó y superó la verificación de integridad.')
+    expect(estadoModelo()).toHaveTextContent('Modelo disponible. Versión 3.0.0-reproducible cargada y verificada.')
     expect(screen.getByTestId('f1-valor')).toBeInTheDocument()
   })
 
@@ -272,7 +272,7 @@ describe('MetricasIAPage — clasificación preventiva', () => {
     const tarjeta = screen.getByTestId('estado-preventivo')
     expect(tarjeta).toHaveAttribute('data-situacion', 'operativa')
     expect(within(tarjeta).getByText('En operación')).toBeInTheDocument()
-    expect(tarjeta).toHaveTextContent('Modelo preventivo p-1.0.0: es la versión activa y aprobada del registro.')
+    expect(tarjeta).toHaveTextContent('Versión p-1.0.0 activa y aprobada.')
   })
 
   it('modo sombra: registra evidencia, pero no decide ni abre alertas', () => {
