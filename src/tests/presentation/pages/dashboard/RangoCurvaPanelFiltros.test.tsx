@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LecturaTermica } from '@/domain/entities/LecturaTermica'
 
 const useMonitoreoTermico = vi.hoisted(() => vi.fn())
-const useSerieTermica = vi.hoisted(() => vi.fn((_deviceId: string | null, _horas: number, _periodo?: { desde: string; hasta: string } | null) => ({ serie: null, estado: 'no_disponible', recargar: () => {} })))
+const useSerieTermica = vi.hoisted(() => vi.fn((_deviceId: string | null, _horas: number, _periodo?: { desde: string; hasta: string | null } | null) => ({ serie: null, estado: 'no_disponible', recargar: () => {} })))
 vi.mock('@/application/hooks/useMonitoreoTermico', () => ({ useMonitoreoTermico }))
 vi.mock('@/application/hooks/useSerieTermica', () => ({ useSerieTermica }))
 vi.mock('@/application/hooks/useEstadoOperativo', () => ({ useEstadoOperativo: () => ({ equipos: [], consultar: async () => {} }) }))
@@ -18,8 +18,8 @@ vi.mock('@/presentation/pages/dashboard/ConsultasFarmacia', () => ({
       horas: number
       opciones: readonly number[]
       onCambiar: (horas: number) => void
-      periodo?: { desde: string; hasta: string } | null
-      onCambiarPeriodo?: (periodo: { desde: string; hasta: string } | null) => void
+      periodo?: { desde: string; hasta: string | null } | null
+      onCambiarPeriodo?: (periodo: { desde: string; hasta: string | null } | null) => void
     }
   }) =>
     rangoCurva ? (
@@ -29,6 +29,7 @@ vi.mock('@/presentation/pages/dashboard/ConsultasFarmacia', () => ({
           <button key={horas} type="button" onClick={() => rangoCurva.onCambiar(horas)}>{`Curva ${horas} h`}</button>
         ))}
         <button type="button" onClick={() => rangoCurva.onCambiarPeriodo?.({ desde: '2026-11-10T13:00:00.000Z', hasta: '2026-11-12T01:00:00.000Z' })}>Aplicar fechas</button>
+        <button type="button" onClick={() => rangoCurva.onCambiarPeriodo?.({ desde: '2026-11-10T13:00:00.000Z', hasta: null })}>Aplicar solo desde</button>
         <button type="button" onClick={() => rangoCurva.onCambiarPeriodo?.(null)}>Quitar fechas</button>
         <span data-testid="periodo-panel">{rangoCurva.periodo ? `${rangoCurva.periodo.desde}|${rangoCurva.periodo.hasta}` : 'sin periodo'}</span>
       </div>
@@ -103,6 +104,14 @@ describe('Dashboard — rango de la curva (HU-31 esc. 4)', () => {
     expect(segmentoActivo()).toBeUndefined()
     expect(screen.getByTestId('periodo-curva')).toHaveTextContent(/^Periodo del filtro: /)
     expect(screen.getByTestId('periodo-panel')).toHaveTextContent(`${periodo.desde}|${periodo.hasta}`)
+  })
+
+  it('con solo «Desde» la curva dice que llega hasta ahora (periodo abierto, no congelado)', async () => {
+    montar()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Aplicar solo desde' }))
+    expect(useMonitoreoTermico.mock.lastCall?.[2]).toEqual({ desde: '2026-11-10T13:00:00.000Z', hasta: null })
+    expect(useSerieTermica.mock.lastCall?.[2]).toEqual({ desde: '2026-11-10T13:00:00.000Z', hasta: null })
+    expect(screen.getByTestId('periodo-curva')).toHaveTextContent(/^Periodo del filtro: desde .+ hasta ahora$/)
   })
 
   it('un atajo de la curva (24 h) descarta las fechas del filtro y vuelve a la ventana móvil', async () => {

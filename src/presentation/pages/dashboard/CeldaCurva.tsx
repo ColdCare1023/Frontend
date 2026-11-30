@@ -162,7 +162,8 @@ export const CeldaCurva = memo(function CeldaCurva({
 
   const opcion = useMemo(() => {
     const ultimoMs = puntos ? (puntos.at(-1)?.x ?? 0) : Date.parse(graficable.at(-1)?.timestamp ?? '') || 0
-    const hasta = periodo ? Date.parse(periodo.hasta) : Math.max(marcaVentana * 15_000, ultimoMs)
+    // Periodo abierto (solo «Desde»): llega hasta ahora, como la ventana móvil.
+    const hasta = periodo?.hasta ? Date.parse(periodo.hasta) : Math.max(marcaVentana * 15_000, ultimoMs)
     const rango = { desde: periodo ? Date.parse(periodo.desde) : hasta - horasVentana * 60 * 60 * 1000, hasta }
     const etiquetas = {
       interna: t('dashboard.tempInterna'),
@@ -329,7 +330,9 @@ export const CeldaCurva = memo(function CeldaCurva({
       {periodo && (
         <p data-testid="periodo-curva" className="nums mt-2 flex items-start gap-1.5 text-meta text-muted">
           <CalendarRange aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-          {t('dashboard.periodoCurva', { desde: fechaHora(periodo.desde), hasta: fechaHora(periodo.hasta) })}
+          {periodo.hasta
+            ? t('dashboard.periodoCurva', { desde: fechaHora(periodo.desde), hasta: fechaHora(periodo.hasta) })
+            : t('dashboard.periodoCurvaAbierto', { desde: fechaHora(periodo.desde) })}
         </p>
       )}
       {calibracionVencidaDesde !== null && (

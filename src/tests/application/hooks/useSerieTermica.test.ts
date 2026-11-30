@@ -142,6 +142,43 @@ describe('useSerieTermica (HU-31: serie agregada de 24 h y 7 d)', () => {
     expect(result.current.estado).toBe('lista')
   })
 
+  /**
+   * Revisión adversarial: con solo «Desde» (periodo abierto) la serie llega
+   * hasta ahora y se sigue refrescando; antes se fijaba `hasta` al aplicar y,
+   * al ser un periodo «cerrado», la curva quedaba congelada.
+   */
+  it('con un periodo abierto pide hasta ahora y se sigue refrescando', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    vi.setSystemTime(Date.parse('2026-11-12T20:00:00.000Z'))
+    adaptador = instalarAdaptadorFalso(() => ({ data: SERIE }))
+    const abierto = { desde: '2026-11-12T08:00:00.000Z', hasta: null }
+    renderHook(() => useSerieTermica('FARM-01-CDL', 24, abierto))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(adaptador.peticiones).toHaveLength(1)
+    expect(adaptador.peticiones[0].params).toMatchObject({ desde: abierto.desde, hasta: '2026-11-12T20:00:00.000Z' })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000)
+    })
+    expect(adaptador.peticiones.length).toBeGreaterThanOrEqual(2)
+    // El refresco amplía «hasta» al nuevo ahora: la curva avanza.
+    expect(Date.parse(String(adaptador.peticiones.at(-1)!.params.hasta))).toBeGreaterThan(Date.parse('2026-11-12T20:00:00.000Z'))
+  })
+
+  it('un periodo cerrado en el pasado no se refresca', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    adaptador = instalarAdaptadorFalso(() => ({ data: SERIE }))
+    renderHook(() => useSerieTermica('FARM-01-CDL', 24, { desde: '2026-11-10T08:00:00.000Z', hasta: '2026-11-11T08:00:00.000Z' }))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10 * 60_000)
+    })
+    expect(adaptador.peticiones).toHaveLength(1)
+  })
+
   it('al cambiar o quitar el periodo vuelve a pedir la serie de la nueva ventana', async () => {
     adaptador = instalarAdaptadorFalso(() => ({ data: SERIE }))
     const p1 = { desde: '2026-11-10T08:00:00.000Z', hasta: '2026-11-12T20:00:00.000Z' }

@@ -11,6 +11,7 @@ import { DECIMALES_HUMEDAD } from '../../components/ui/formato-cifra'
 import { useSegundosDesde } from '../../hooks/useReloj'
 import { aperturasEnSerie, estadoPuerta, fallaSensor } from './puerta'
 import { submuestrear } from './utilidades'
+import type { PeriodoCurva } from '@/domain/value-objects/PeriodoCurva'
 
 /** Sparkline SVG en línea (PERF B3: sin ECharts). Decorativa: el valor ya se dice. */
 function Sparkline({ valores, className }: { valores: readonly number[]; className?: string }) {
@@ -170,7 +171,7 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
   /** HU-35 esc. 1: cambio de puerta en vivo (evento SSE `puerta`) del equipo mostrado. */
   puertaEnVivo?: { abierta: boolean; desde: string } | null
   /** HU-31 esc. 4: periodo de la curva fijado con las fechas del panel de filtros. */
-  periodo?: { desde: string; hasta: string } | null
+  periodo?: PeriodoCurva | null
 }) {
   const { t } = useTranslation()
   const [mostrarTendencia, setMostrarTendencia] = useState(false)
@@ -305,7 +306,7 @@ export const CeldaCondiciones = memo(function CeldaCondiciones({
                   serie={serie}
                   umbral={puerta.umbral}
                   desde={periodo ? Date.parse(periodo.desde) : hasta - horasVentana * 3_600_000}
-                  hasta={periodo ? Date.parse(periodo.hasta) : hasta}
+                  hasta={periodo?.hasta ? Date.parse(periodo.hasta) : hasta}
                 />
               </dd>}
               {/* «5 aperturas · 24 h» cabe en la columna; la frase larga queda en el title. Con el

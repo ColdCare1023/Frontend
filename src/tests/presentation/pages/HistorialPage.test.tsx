@@ -478,12 +478,10 @@ describe('HistorialPage integrada — rango de la curva del tablero (HU-31 esc. 
     render(<HistorialPage integrada equipoId="FARM-01-CDL" rangoCurva={{ horas: 24, opciones: [1, 24, 168], onCambiar: vi.fn(), periodo: null, onCambiarPeriodo }} />)
     const usuario = userEvent.setup()
     await usuario.type(screen.getByLabelText(/^desde$/i), '2026-07-20T08:00')
-    const antes = Date.now()
     await usuario.click(screen.getByRole('button', { name: /consultar|filtrar|buscar|aplicar/i }))
 
-    const periodo = onCambiarPeriodo.mock.lastCall?.[0] as { desde: string; hasta: string }
-    expect(periodo.desde).toBe(new Date('2026-07-20T08:00').toISOString())
-    expect(Date.parse(periodo.hasta)).toBeGreaterThanOrEqual(antes - 1000)
+    // Periodo abierto (hasta = null): la curva no se congela en el instante de aplicar.
+    expect(onCambiarPeriodo).toHaveBeenLastCalledWith({ desde: new Date('2026-07-20T08:00').toISOString(), hasta: null })
   })
 
   it('sin fechas en el filtro la curva vuelve a su ventana (quita el periodo)', async () => {

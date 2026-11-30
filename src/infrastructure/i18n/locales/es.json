@@ -263,6 +263,7 @@
     "ventana7d": "7 d",
     "ventanaPeriodoCorta": "periodo",
     "periodoCurva": "Periodo del filtro: {{desde}} – {{hasta}}",
+    "periodoCurvaAbierto": "Periodo del filtro: desde {{desde}} hasta ahora",
     "variacionVsAnterior": "Frente a la lectura anterior",
     "errorHistorial": "No pudimos cargar las lecturas recientes.",
     "estadoIoTTitulo": "Estado operativo de equipos",
@@ -328,7 +329,8 @@
       "1": "la última hora",
       "24": "las últimas 24 h",
       "168": "los últimos 7 días",
-      "periodo": "el periodo del {{desde}} al {{hasta}}"
+      "periodo": "el periodo del {{desde}} al {{hasta}}",
+      "periodoAbierto": "el periodo desde el {{desde}} hasta ahora"
     },
     "condicionesTitulo": "Condiciones",
     "ambienteCorto": "Ambiente",

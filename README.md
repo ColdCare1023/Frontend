@@ -65,7 +65,10 @@ Decisiones tomadas para que el código cumpla el texto del criterio. Son
   Además, en el panel «Consultas de la farmacia» (Historial, HU-36), las
   fechas «Desde» y «Hasta» aplicadas mueven también la curva del tablero a ese
   periodo (`useMonitoreoTermico` y `useSerieTermica` reciben el periodo). La
-  curva lo indica con «Periodo del filtro: …». Un atajo o quitar las fechas
+  curva lo indica con «Periodo del filtro: …». Con solo «Desde» el periodo
+  queda abierto («desde … hasta ahora»): la curva sigue recibiendo lecturas en
+  vivo y la serie agregada se sigue refrescando; solo un periodo con «Hasta»
+  en el pasado queda fijo. Un atajo o quitar las fechas
   devuelve la curva a la ventana móvil. Para revertirlo basta con no pasar
   `onCambiarPeriodo` en `DashboardPage` (el panel vuelve a cambiar solo los
   atajos).

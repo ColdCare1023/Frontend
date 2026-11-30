@@ -79,7 +79,9 @@ export function DashboardPage() {
     (ultima !== null && vencido)
 
   const ventana = periodoCurva
-    ? t('dashboard.ventanaFrase.periodo', { desde: fechaHora(periodoCurva.desde), hasta: fechaHora(periodoCurva.hasta) })
+    ? periodoCurva.hasta
+      ? t('dashboard.ventanaFrase.periodo', { desde: fechaHora(periodoCurva.desde), hasta: fechaHora(periodoCurva.hasta) })
+      : t('dashboard.ventanaFrase.periodoAbierto', { desde: fechaHora(periodoCurva.desde) })
     : t(`dashboard.ventanaFrase.${horasVentana}`)
   const resumen = useMemo(() => (agregada ? resumenCombinado(agregada, serie) : resumenVentana(serie)), [agregada, serie])
   // HU-31: el historial crudo (lista, aperturas) no cubre la ventana.
