@@ -45,7 +45,7 @@ test('HU-23: la acción sobre una PENDIENTE la reconoce y la cronología lo mues
   await expect(cronologia.getByText('Acción correctiva registrada')).toBeVisible()
   const eventos = cronologia.getByRole('listitem')
   await expect(eventos.nth(1)).toContainText('Alerta reconocida')
-  await expect(eventos.nth(1)).toContainText('Reconocida al registrar la acción correctiva')
+  await expect(eventos.nth(1)).toContainText('Reconocida al registrar la acción')
   await expect(eventos.nth(1)).toContainText('Responsable: Farmacéutica Demo')
   await expect(eventos.nth(2)).toContainText('Acción correctiva registrada')
 })
@@ -91,7 +91,7 @@ test('HU-54: el enlace SIN_DATOS (/alertas) muestra el rail de incidentes tras e
   await page.getByRole('button', { name: 'Químico Farmacéutico' }).click()
   await expect(page).toHaveURL(/\/alertas$/)
   const rail = page.getByRole('complementary', { name: 'Contexto operativo' })
-  await expect(rail.getByRole('heading', { name: 'Incidentes operativos' })).toBeVisible()
+  await expect(rail.getByRole('heading', { name: 'Incidentes de equipos' })).toBeVisible()
 })
 
 test('auditor solo consulta la cronología', async ({ page }) => {
@@ -106,12 +106,12 @@ test('auditor solo consulta la cronología', async ({ page }) => {
   await expect(panel.getByRole('link', { name: 'Ver en Historial' })).toHaveAttribute('href', '/historial')
 })
 
-test('HU-28: «Verificar cadena del equipo» abre Trazabilidad con la cadena de ese equipo elegida', async ({ page }) => {
+test('HU-28: «Verificar integridad del registro» abre Trazabilidad con la cadena de ese equipo elegida', async ({ page }) => {
   await entrarComo(page, 'Auditor Consulta de registros')
   const equipo = (await fila(page).getAttribute('data-equipo-id'))!
   await accionAlerta(page, /ver cronología de atención/i)
   const panel = page.getByRole('dialog')
-  const enlace = panel.getByRole('link', { name: 'Verificar cadena del equipo' })
+  const enlace = panel.getByRole('link', { name: 'Verificar integridad del registro' })
   await expect(enlace).toHaveAttribute('href', `/trazabilidad?cadena=${encodeURIComponent(equipo)}`)
 
   await enlace.click()
@@ -163,15 +163,15 @@ test('escritorio 1440: incidentes visibles y estadísticas accesibles con el tec
   await page.setViewportSize({ width: 1440, height: 900 })
   await entrarComo(page, 'Químico Farmacéutico')
   const rail = page.getByRole('complementary', { name: 'Contexto operativo' })
-  await expect(rail.getByRole('heading', { name: 'Incidentes operativos' })).toBeVisible()
+  await expect(rail.getByRole('heading', { name: 'Incidentes de equipos' })).toBeVisible()
   const incidente = rail.getByRole('listitem').first()
   const detalleIncidente = incidente.locator('details')
   await expect(detalleIncidente).not.toHaveAttribute('open')
   await expect(incidente.locator('summary')).toContainText('Sin datos')
   await incidente.locator('summary').focus()
   await page.keyboard.press('Enter')
-  await expect(incidente.getByText(/umbral .* s/)).toBeVisible()
-  const historial = page.locator('summary').filter({ hasText: 'Actividad reciente y estadísticas' })
+  await expect(incidente.getByText(/^Desde \d/)).toBeVisible()
+  const historial = page.locator('summary').filter({ hasText: 'Actividad reciente' })
   const cinta = page.getByRole('heading', { name: 'Últimas 24 h' })
   await expect(cinta).toBeHidden()
   await historial.focus()
@@ -219,8 +219,8 @@ test('demo: simular excursión crítica hace llegar una fila nueva sin recargar'
   await expect(nueva).toContainText(/Pico 8\.6\s°C/)
   await expect(nueva.getByRole('button', { name: /registrar acción correctiva/i })).toBeVisible()
   // El resumen se consulta a petición y debe incorporar la alerta recibida por SSE.
-  await page.locator('summary').filter({ hasText: 'Actividad reciente y estadísticas' }).click()
-  await expect(page.getByRole('region', { name: 'Resumen de alertas' })).toContainText('2 excursiones críticas sin atender')
+  await page.locator('summary').filter({ hasText: 'Actividad reciente' }).click()
+  await expect(page.getByRole('region', { name: 'Resumen de alertas' })).toContainText('2 críticas sin atender')
   expect(await page.evaluate(() => (window as unknown as { __sinRecargar?: boolean }).__sinRecargar)).toBe(true)
 })
 
