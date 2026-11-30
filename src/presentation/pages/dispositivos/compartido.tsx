@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, KeyRound, ShieldAlert, TriangleAlert } from 'lucide-react'
+import { Check, ShieldAlert, TriangleAlert } from 'lucide-react'
 
 import type { CredencialRotada } from '@/domain/entities/Dispositivo'
 import { cn } from '@/lib/utils'
@@ -37,17 +37,15 @@ export function Dato({ etiqueta, children, className }: { etiqueta: ReactNode; c
   )
 }
 
-/** Tarjeta de una pestaña: superficie plana con su título. */
+/** Tarjeta de una pestaña: superficie plana con su título (sin icono decorativo). */
 export function Tarjeta({
   titulo,
-  icono: Icono,
   accion,
   className,
   children,
   id,
 }: {
   titulo: ReactNode
-  icono?: React.ComponentType<{ className?: string }>
   accion?: ReactNode
   className?: string
   children: ReactNode
@@ -57,10 +55,7 @@ export function Tarjeta({
   return (
     <section aria-labelledby={idTitulo} className={cn('superficie min-w-0 p-4 xl:p-5', className)}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id={idTitulo} className="flex items-center gap-2 text-title text-foreground">
-          {Icono && <Icono aria-hidden className="size-4 text-muted" />}
-          {titulo}
-        </h2>
+        <h2 id={idTitulo} className="text-title text-foreground">{titulo}</h2>
         {accion}
       </div>
       {children}
@@ -151,7 +146,6 @@ export function RevelarToken({
       </p>
       <div className="flex flex-wrap justify-end gap-2">
         <Button ref={copiar} variant="secondary" onClick={() => void copiarToken()} aria-live="polite">
-          <KeyRound />
           {t(copiado ? 'dispositivos.tokenCopiado' : 'dispositivos.copiarToken')}
         </Button>
         <Button variant="ghost" onClick={alTerminar}>{textoTerminar ?? t('dispositivos.seguridadTab.tokenListo')}</Button>

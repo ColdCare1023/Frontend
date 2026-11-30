@@ -188,7 +188,7 @@ describe('Lista de dispositivos (HU-43, RF-18)', () => {
     await user.click(screen.getByRole('button', { name: /Opciones: FARM-01-CDL/ }))
     expect(await screen.findByRole('menuitem', { name: 'Calibración' })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Seguridad' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: /Dar de baja|Revocar/ })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: /Dar de baja|Anular/ })).toBeNull()
   })
 
   it('filtro Con atención y búsqueda por código o ubicación', async () => {
@@ -216,7 +216,7 @@ describe('Detalle de dispositivo (pestañas)', () => {
     expect(tab).toHaveAttribute('aria-selected', 'true')
     tab.focus()
     await userEvent.setup().keyboard('{ArrowRight}')
-    expect(screen.getByRole('tab', { name: /Ubicación y responsable/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Ubicación' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('equipo inexistente muestra no encontrado con regreso', () => {
@@ -263,7 +263,7 @@ describe('Detalle de dispositivo (pestañas)', () => {
     montar([dispositivo()], { actualizarInstalacion }, '/dispositivos/FARM-01-CDL?tab=ubicacion')
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Editar ubicación de FARM-01-CDL' }))
-    const ubicacion = screen.getByLabelText('Ubicación')
+    const ubicacion = screen.getByLabelText('Ubicación', { selector: 'input' })
     await user.clear(ubicacion)
     await user.type(ubicacion, 'Almacén QA')
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
@@ -295,22 +295,22 @@ describe('Detalle de dispositivo (pestañas)', () => {
     })
     montar([dispositivo({ mqtt_token_activo: true })], { rotarCredencial }, '/dispositivos/FARM-01-CDL?tab=seguridad')
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Rotar credencial' }))
-    const enviar = screen.getAllByRole('button', { name: 'Rotar credencial' }).at(-1)!
+    await user.click(screen.getByRole('button', { name: 'Cambiar clave' }))
+    const enviar = screen.getAllByRole('button', { name: 'Cambiar clave' }).at(-1)!
     expect(enviar).toBeDisabled()
     await user.type(screen.getByLabelText('Motivo'), 'Rotación periódica')
     await user.selectOptions(screen.getByLabelText('Causa'), 'compromiso')
-    expect(screen.getByText(/retiene la telemetría del equipo/)).toBeInTheDocument()
+    expect(screen.getByText(/quedan en espera hasta que el equipo use la clave nueva/)).toBeInTheDocument()
     await user.click(enviar)
     expect(rotarCredencial).toHaveBeenCalledWith('FARM-01-CDL', 'Rotación periódica', 'compromiso')
     expect(await screen.findByTestId('token-rotado')).toHaveTextContent('token-visible-una-vez')
-    await user.click(screen.getByRole('button', { name: 'Listo, ya lo guardé' }))
+    await user.click(screen.getByRole('button', { name: 'Listo, ya la guardé' }))
     expect(screen.queryByText('token-visible-una-vez')).toBeNull()
   })
 
   it('rotar está deshabilitado en un equipo dado de baja', () => {
     montar([dispositivo({ activo: false })], {}, '/dispositivos/FARM-01-CDL?tab=seguridad')
-    expect(screen.getByRole('button', { name: 'Rotar credencial' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cambiar clave' })).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Dar de baja…' })).toBeNull()
   })
 
@@ -321,14 +321,14 @@ describe('Detalle de dispositivo (pestañas)', () => {
     })
     montar([dispositivo({ mqtt_token_activo: true })], { revocarCredencial }, '/dispositivos/FARM-01-CDL?tab=seguridad')
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Revocar credencial…' }))
+    await user.click(screen.getByRole('button', { name: 'Anular clave…' }))
     const dialogo = screen.getByRole('alertdialog')
-    const confirmar = within(dialogo).getByRole('button', { name: 'Revocar credencial' })
+    const confirmar = within(dialogo).getByRole('button', { name: 'Anular clave' })
     expect(confirmar).toBeDisabled()
     await user.type(within(dialogo).getByLabelText('Motivo'), 'Equipo extraviado')
     await user.click(confirmar)
     expect(revocarCredencial).toHaveBeenCalledWith('FARM-01-CDL', 'Equipo extraviado')
-    expect(await screen.findByText(/Credencial revocada: el sistema ya no acepta/)).toBeInTheDocument()
+    expect(await screen.findByText(/Clave anulada\. El sistema ya no acepta/)).toBeInTheDocument()
   })
 
   it('HU-44 esc. 3: si el broker no expulsó la sesión, avisa en lugar de informar éxito', async () => {
@@ -339,14 +339,14 @@ describe('Detalle de dispositivo (pestañas)', () => {
     })
     montar([dispositivo({ mqtt_token_activo: true })], { revocarCredencial }, '/dispositivos/FARM-01-CDL?tab=seguridad')
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Revocar credencial…' }))
+    await user.click(screen.getByRole('button', { name: 'Anular clave…' }))
     const dialogo = screen.getByRole('alertdialog')
     await user.type(within(dialogo).getByLabelText('Motivo'), 'Equipo extraviado')
-    await user.click(within(dialogo).getByRole('button', { name: 'Revocar credencial' }))
+    await user.click(within(dialogo).getByRole('button', { name: 'Anular clave' }))
 
     expect(await screen.findByText('La API del broker no expulsó la sesión abierta del nodo.')).toBeInTheDocument()
-    expect(screen.getByText(/el broker no completó la revocación/i)).toBeInTheDocument()
-    expect(screen.queryByText(/Credencial revocada: el sistema ya no acepta/)).not.toBeInTheDocument()
+    expect(screen.getByText(/falta retirarla en la consola/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Clave anulada\. El sistema ya no acepta/)).not.toBeInTheDocument()
   })
 
   it('HU-44 esc. 3: con el broker manual (credencial no retirada) también avisa', async () => {
@@ -356,13 +356,13 @@ describe('Detalle de dispositivo (pestañas)', () => {
     })
     montar([dispositivo({ mqtt_token_activo: true })], { revocarCredencial }, '/dispositivos/FARM-01-CDL?tab=seguridad')
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Revocar credencial…' }))
+    await user.click(screen.getByRole('button', { name: 'Anular clave…' }))
     const dialogo = screen.getByRole('alertdialog')
     await user.type(within(dialogo).getByLabelText('Motivo'), 'Equipo extraviado')
-    await user.click(within(dialogo).getByRole('button', { name: 'Revocar credencial' }))
+    await user.click(within(dialogo).getByRole('button', { name: 'Anular clave' }))
 
-    expect(await screen.findByText(/el broker no completó la revocación/i)).toBeInTheDocument()
-    expect(screen.queryByText(/Credencial revocada: el sistema ya no acepta/)).not.toBeInTheDocument()
+    expect(await screen.findByText(/falta retirarla en la consola/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Clave anulada\. El sistema ya no acepta/)).not.toBeInTheDocument()
   })
 
   it('una credencial revocada en el backend no ofrece revocar de nuevo', () => {
@@ -371,7 +371,7 @@ describe('Detalle de dispositivo (pestañas)', () => {
       {},
       '/dispositivos/FARM-01-CDL?tab=seguridad',
     )
-    expect(screen.queryByRole('button', { name: 'Revocar credencial…' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Anular clave…' })).toBeNull()
   })
 
   it('HU-43: dar de baja pide motivo y anuncia que el histórico se conserva', async () => {
@@ -380,11 +380,11 @@ describe('Detalle de dispositivo (pestañas)', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Dar de baja…' }))
     const dialogo = screen.getByRole('alertdialog')
-    expect(dialogo).toHaveTextContent(/histórico de lecturas y trazabilidad permanece intacto/)
+    expect(dialogo).toHaveTextContent(/lecturas pasadas se conservan/)
     await user.selectOptions(within(dialogo).getByLabelText('Motivo de baja'), 'reemplazo')
     await user.click(within(dialogo).getByRole('button', { name: 'Confirmar' }))
     expect(darDeBaja).toHaveBeenCalledWith('FARM-01-CDL', 'reemplazo', '', '')
-    expect(await within(dialogo).findByRole('status')).toHaveTextContent('Dispositivo dado de baja correctamente.')
+    expect(await within(dialogo).findByRole('status')).toHaveTextContent('Equipo dado de baja.')
   })
 
   it('HU-44: con la consola confirmada la retención sigue hasta la prueba de posesión', async () => {

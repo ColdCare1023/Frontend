@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleCheck, KeyRound, RefreshCw, Server } from 'lucide-react'
 
 import { estadoCredencial, type CausaRotacion, type CredencialRotada, type Dispositivo } from '@/domain/entities/Dispositivo'
 import { fechaHora } from '@/lib/formato'
@@ -27,8 +26,7 @@ export function TabSeguridad({ dispositivo }: { dispositivo: Dispositivo }) {
       )}
       <Tarjeta
         id="seguridad-credencial"
-        titulo={t('dispositivos.credencialEstado')}
-        icono={KeyRound}
+        titulo={t('dispositivos.claveEquipo')}
         className="col-span-12 lg:col-span-7"
         accion={<Badge variant={credencial === 'revocada' || credencial === 'error' ? 'critical' : credencial === 'pendiente' ? 'warn' : 'outline'}>{t(`dispositivos.credencial.${credencial}`)}</Badge>}
       >
@@ -39,7 +37,7 @@ export function TabSeguridad({ dispositivo }: { dispositivo: Dispositivo }) {
         )}
         <div className="space-y-2">
           {dispositivo.rotacion_por_compromiso && (
-            <Aviso tono="critical" ayuda={t('dispositivos.telemetriaRetenidaAyuda')}>{t('dispositivos.telemetriaRetenida')}</Aviso>
+            <Aviso tono="critical" ayuda={t('dispositivos.lecturasEnEsperaAyuda')}>{t('dispositivos.telemetriaRetenida')}</Aviso>
           )}
           {dispositivo.posesion_pendiente && <AvisoPosesion dispositivo={dispositivo} />}
         </div>
@@ -82,7 +80,6 @@ function AvisoPosesion({ dispositivo }: { dispositivo: Dispositivo }) {
             title={t('dispositivos.reenviarDesafioAyuda')}
             onClick={() => void reenviar()}
           >
-            <RefreshCw />
             {t('dispositivos.reenviarDesafio')}
           </Button>
           <MensajeFormulario className="mt-2" mensaje={resultado} />
@@ -138,7 +135,6 @@ function RotarCredencial({ dispositivo }: { dispositivo: Dispositivo }) {
     return (
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <Button variant="secondary" disabled={!dispositivo.activo} onClick={() => setAbierto(true)}>
-          <KeyRound />
           {t('dispositivos.rotarCredencial')}
         </Button>
       </div>
@@ -210,7 +206,7 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
   }
 
   return (
-    <Tarjeta id="seguridad-consola" titulo={t('dispositivos.seguridadTab.consola')} icono={Server} className="col-span-12 lg:col-span-5">
+    <Tarjeta id="seguridad-consola" titulo={t('dispositivos.seguridadTab.consola')} className="col-span-12 lg:col-span-5">
       {dispositivo.broker_pendiente ? (
         <form onSubmit={(e) => void enviar(e)} className="space-y-3">
           <Aviso
@@ -246,7 +242,6 @@ function ConsolaBroker({ dispositivo }: { dispositivo: Dispositivo }) {
           <MensajeFormulario mensaje={mensaje} />
           <div className="flex justify-end">
             <Button type="submit" disabled={enviando}>
-              <CircleCheck />
               {enviando ? t('dispositivos.procesando') : t('dispositivos.confirmarBroker')}
             </Button>
           </div>

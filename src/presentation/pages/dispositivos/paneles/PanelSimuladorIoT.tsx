@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlaskConical, KeyRound } from 'lucide-react'
 
 import { CAPACIDAD_BUFFER_LITTLEFS } from '@/domain/entities/Dispositivo'
 import { Button } from '../../../components/ui/button'
@@ -17,12 +16,12 @@ import { useFlota } from '../contextoFlota'
 
 type EscenarioIoT = 'sin_datos' | 'buffer_pendiente' | 'buffer_lleno' | 'falla_sensor' | 'recuperar'
 
-const ESCENARIOS: ReadonlyArray<readonly [EscenarioIoT, string, string]> = [
-  ['sin_datos', 'dispositivos.escenarioSinDatos', 'dispositivos.simulador.ayudaSinDatos'],
-  ['buffer_pendiente', 'dispositivos.escenarioBuffer', 'dispositivos.simulador.ayudaBuffer'],
-  ['buffer_lleno', 'dispositivos.escenarioPerdida', 'dispositivos.simulador.ayudaPerdida'],
-  ['falla_sensor', 'dispositivos.escenarioSensor', 'dispositivos.simulador.ayudaSensor'],
-  ['recuperar', 'dispositivos.escenarioRecuperacion', 'dispositivos.simulador.ayudaRecuperacion'],
+const ESCENARIOS: ReadonlyArray<readonly [EscenarioIoT, string]> = [
+  ['sin_datos', 'dispositivos.escenarioSinDatos'],
+  ['buffer_pendiente', 'dispositivos.escenarioBuffer'],
+  ['buffer_lleno', 'dispositivos.escenarioPerdida'],
+  ['falla_sensor', 'dispositivos.escenarioSensor'],
+  ['recuperar', 'dispositivos.escenarioRecuperacion'],
 ]
 
 /** Solo MODO_DEMO: los mismos 5 escenarios locales de siempre. */
@@ -59,19 +58,15 @@ export function PanelSimuladorIoT({ deviceId, alCerrar }: { deviceId: string | n
         </SidePanelHeader>
         <SidePanelBody className="space-y-4">
           <div className="grid gap-2">
-            {ESCENARIOS.map(([escenario, clave, ayuda]) => (
+            {ESCENARIOS.map(([escenario, clave]) => (
               <Button
                 key={escenario}
                 variant="secondary"
-                className="h-auto min-h-14 w-full min-w-0 justify-start px-3 py-2 text-left sm:h-auto"
+                className="h-auto min-h-11 w-full min-w-0 justify-start px-3 py-2 text-left whitespace-normal sm:h-auto"
                 disabled={enviando}
                 onClick={() => void ejecutar(escenario)}
               >
-                {escenario === 'recuperar' ? <KeyRound /> : <FlaskConical />}
-                <span className="min-w-0 whitespace-normal">
-                  <span className="block font-medium leading-snug">{t(clave)}</span>
-                  <span className="block text-meta font-normal text-muted">{t(ayuda)}</span>
-                </span>
+                {t(clave)}
               </Button>
             ))}
           </div>

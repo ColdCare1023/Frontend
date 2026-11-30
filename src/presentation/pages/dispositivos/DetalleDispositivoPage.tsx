@@ -2,18 +2,19 @@ import { useReloj } from '@/presentation/hooks/useReloj'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, FlaskConical } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 
 import { useEstadoVivoStore } from '@/application/stores/estadoVivoStore'
 import { estadoCalibracion, type Dispositivo } from '@/domain/entities/Dispositivo'
 import { MODO_DEMO } from '@/infrastructure/demo/modoDemo'
 import { fechaCorta, fechaHora } from '@/lib/formato'
+import { cn } from '@/lib/utils'
 import { EstadoCarga, EstadoError, EstadoVacio } from '../../components/EstadoPagina'
 import { Button } from '../../components/ui/button'
 import { PanelPestana, Pestanas } from '../../components/ui/pestanas'
 import { IconoEquipo } from './compartido'
 import { useFlota } from './contextoFlota'
-import { accionFila, esPestanaEquipo, estadoVisualEquipo, PESTANAS_EQUIPO, type EstadoVisual, type PestanaEquipo } from './estadoEquipo'
+import { accionFila, esPestanaEquipo, estadoVisualEquipo, PESTANAS_EQUIPO, TEXTO_EQUIPO, type EstadoVisual, type PestanaEquipo } from './estadoEquipo'
 import { AccionContextual } from './lista/AccionContextual'
 import { PanelSimuladorIoT } from './paneles/PanelSimuladorIoT'
 import { TabCalibracion } from './detalle/TabCalibracion'
@@ -120,23 +121,24 @@ export function DetalleDispositivoPage() {
         {volver}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <h1 ref={titulo} tabIndex={-1} className="flex items-center gap-2 text-page text-foreground focus:outline-none">
-              <IconoEquipo estado={estado} className="size-5" />
-              <span className="min-w-0 [overflow-wrap:anywhere]">{nombre}</span>
+            <h1 ref={titulo} tabIndex={-1} className="text-page text-foreground [overflow-wrap:anywhere] focus:outline-none">
+              {nombre}
             </h1>
             <p className="mt-1 text-meta text-muted">
               {[dispositivo.ubicacion, nombre !== dispositivo.id && dispositivo.id].filter(Boolean).join(' · ')}
             </p>
-            {estado !== 'normal' && (
-              <p className="mt-2 max-w-[68ch] text-body text-subtle">{guia(dispositivo, estado, t)}</p>
+            {/* Estado primero, con su icono junto al texto; la indicación solo si hay algo que hacer. */}
+            <p className={cn('mt-2 inline-flex items-center gap-1.5 text-body font-medium', TEXTO_EQUIPO[estado])}>
+              <IconoEquipo estado={estado} className="size-4" />
+              {estado === 'baja' ? guia(dispositivo, estado, t) : t(`dispositivos.estadoEquipo.${estado}`)}
+            </p>
+            {estado !== 'normal' && estado !== 'baja' && (
+              <p className="mt-1 max-w-[68ch] text-body text-subtle">{guia(dispositivo, estado, t)}</p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {MODO_DEMO && (
-              <Button variant="secondary" size="sm" onClick={() => setSimulando(dispositivo.id)}>
-                <FlaskConical />
-                {t('dispositivos.probarIoT')}
-              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setSimulando(dispositivo.id)}>{t('dispositivos.probarIoT')}</Button>
             )}
             {accion && <AccionContextual dispositivo={dispositivo} accion={accion} primaria />}
           </div>
