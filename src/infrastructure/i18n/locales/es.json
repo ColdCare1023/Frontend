@@ -943,7 +943,13 @@
     "posterioresConsistentes": "Posteriores que siguen enlazados",
     "posterioresConsistentesValor": "{{c}} de {{n}}",
     "alcanceVerificacion": "Esta verificación comprueba la consistencia de la cadena de trazabilidad y detecta las alteraciones identificables bajo el mecanismo de encadenamiento y las condiciones de seguridad empleados; de existir una ruptura, informa en qué punto ocurrió. En los eslabones v1/v2 (SHA-256 sin clave), una reescritura completa de la cadena con recálculo de todos los hashes posteriores podría no detectarse; en los v3 (HMAC-SHA256), la protección supone que la clave se mantenga secreta. El resultado no equivale a inmutabilidad, no certifica por sí mismo toda la historia del dato y no constituye una certificación sanitaria, regulatoria ni de conformidad DIGEMID sobre la conservación de los medicamentos.",
-    "alcanceCorto": "Detecta cambios en los registros. No es una certificación DIGEMID.",
+    "alcanceLineas": {
+      "detecta": "Detecta cambios en los registros con el sellado usado.",
+      "sinClave": "Sello v1/v2 (sin clave): una reescritura completa podría no detectarse.",
+      "conClave": "Sello v3 (con clave): protege mientras la clave siga secreta.",
+      "noInmutable": "No equivale a inmutabilidad ni certifica toda la historia del dato.",
+      "noCertifica": "No es una certificación sanitaria, regulatoria ni de DIGEMID."
+    },
     "detallesTecnicos": "Detalles técnicos",
     "confirmarAislar": "El registro saldrá de la revisión. Queda auditado y no se puede deshacer.",
     "verificarSegmento": "Revisar un equipo por fechas",

@@ -943,7 +943,13 @@
     "posterioresConsistentes": "Subsequent records still linked",
     "posterioresConsistentesValor": "{{c}} of {{n}}",
     "alcanceVerificacion": "This verification checks the consistency of the traceability chain and detects the alterations identifiable under the chaining mechanism and the security conditions used; if there is a break, it reports where it occurred. In v1/v2 links (keyless SHA-256), a complete rewrite of the chain recalculating every later hash might go undetected; in v3 links (HMAC-SHA256), the protection assumes that the key stays secret. The result is not equivalent to immutability, does not by itself certify the whole history of the data, and is not a health, regulatory or DIGEMID compliance certification on the storage of medicines.",
-    "alcanceCorto": "Detects changes in records. It is not a DIGEMID certification.",
+    "alcanceLineas": {
+      "detecta": "Detects changes in records under the sealing used.",
+      "sinClave": "v1/v2 seal (keyless): a full rewrite might go undetected.",
+      "conClave": "v3 seal (keyed): protected while the key stays secret.",
+      "noInmutable": "It is not immutability and does not certify the data's whole history.",
+      "noCertifica": "It is not a health, regulatory or DIGEMID certification."
+    },
     "detallesTecnicos": "Technical details",
     "confirmarAislar": "The record will leave the check. It is audited and cannot be undone.",
     "verificarSegmento": "Check one unit by dates",

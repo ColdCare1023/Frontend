@@ -67,7 +67,12 @@ test('HU-26: el auditor elige la cadena del sistema y la verifica con su alcance
   await page.getByRole('button', { name: 'Revisar integridad' }).click()
   await expect(page.getByRole('heading', { name: 'No se detectaron cambios' })).toBeVisible()
   await expect(page.getByText('Cadena verificada')).toBeVisible()
-  await expect(page.getByTestId('alcance-verificacion')).toContainText('DIGEMID')
+  const alcance = page.getByTestId('alcance-verificacion')
+  await expect(alcance).toBeVisible()
+  await expect(alcance).toContainText('DIGEMID')
+  await expect(alcance).toContainText('No equivale a inmutabilidad ni certifica toda la historia del dato')
+  await expect(alcance).toContainText('una reescritura completa podría no detectarse')
+  await expect(alcance).toContainText('protege mientras la clave siga secreta')
 })
 
 test('HU-37: una lectura alterada en el periodo se rotula «Corrupta» con su ID', async ({ page }) => {

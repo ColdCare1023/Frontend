@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RegistroTrazabilidad } from '@/domain/entities/RegistroTrazabilidad'
 import { useAuthStore } from '@/application/stores/authStore'
+import es from '@/infrastructure/i18n/locales/es.json'
 
 const useTrazabilidad = vi.hoisted(() => vi.fn())
 vi.mock('@/application/hooks/useTrazabilidad', () => ({ useTrazabilidad }))
@@ -185,6 +186,46 @@ describe('TrazabilidadPage (RF-14, RF-15, HU-26, HU-47)', () => {
       },
     })
     expect(screen.getByTestId('alcance-verificacion')).toHaveTextContent(/DIGEMID/)
+  })
+
+  it('sin alcance del backend, declara a la vista cada punto del criterio (HU-26 esc. 4)', () => {
+    montar({
+      verificacion: {
+        integra: true, estado: 'integra', total_registros: 1, primer_registro_inconsistente: null,
+        detalle_inconsistencia: null, registros_posteriores_afectados: 0, versiones_hash: [],
+      },
+    })
+    const alcance = screen.getByTestId('alcance-verificacion')
+    expect(alcance).toBeVisible()
+    expect(alcance).toHaveTextContent(/detecta cambios en los registros con el sellado usado/i)
+    expect(alcance).toHaveTextContent(/v1\/v2 \(sin clave\): una reescritura completa podría no detectarse/i)
+    expect(alcance).toHaveTextContent(/v3 \(con clave\): protege mientras la clave siga secreta/i)
+    expect(alcance).toHaveTextContent(/no equivale a inmutabilidad ni certifica toda la historia del dato/i)
+    expect(alcance).toHaveTextContent(/no es una certificación sanitaria, regulatoria ni de DIGEMID/i)
+  })
+
+  it('el límite visible se ajusta a las versiones de sellado verificadas', () => {
+    montar({
+      verificacion: {
+        integra: true, estado: 'integra', total_registros: 4, primer_registro_inconsistente: null,
+        detalle_inconsistencia: null, registros_posteriores_afectados: 0, versiones_hash: [3],
+      },
+    })
+    const alcance = screen.getByTestId('alcance-verificacion')
+    expect(alcance).toHaveTextContent(/la clave siga secreta/i)
+    expect(alcance).not.toHaveTextContent(/v1\/v2/)
+    expect(alcance).toHaveTextContent(/inmutabilidad/i)
+  })
+
+  it('el texto normativo completo del alcance sigue en «Detalles técnicos»', async () => {
+    montar({
+      verificacion: {
+        integra: true, estado: 'integra', total_registros: 1, primer_registro_inconsistente: null,
+        detalle_inconsistencia: null, registros_posteriores_afectados: 0, versiones_hash: [1, 3],
+      },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Detalles técnicos' }))
+    expect(screen.getByText(es.trazabilidad.alcanceVerificacion)).toBeVisible()
   })
 })
 

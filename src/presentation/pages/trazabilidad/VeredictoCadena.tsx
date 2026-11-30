@@ -206,7 +206,7 @@ export function VeredictoCadena({
             )}
             {datosCadena}
           </dl>
-          <AlcanceVerificacion texto={verificacion?.alcance} className="mt-3" />
+          <AlcanceVerificacion texto={verificacion?.alcance} versiones={versiones} className="mt-3" />
           {tecnico(<ComparacionSellos detalle={detalle} />)}
         </div>
       ) : (
@@ -241,8 +241,8 @@ export function VeredictoCadena({
               <Dato etiqueta={t('trazabilidad.datos.ultimaVerificacionEquipo')}>{textoUltima}</Dato>
             </dl>
           </ContenedorDatos>
-          {/* HU-26 esc. 4: el alcance se declara junto al resultado, a la vista. */}
-          {verificacion && <AlcanceVerificacion texto={verificacion.alcance} className="mt-3" />}
+          {/* HU-26 esc. 4: el alcance se declara junto al resultado, a la vista (texto completo en «Detalles técnicos»). */}
+          {verificacion && <AlcanceVerificacion texto={verificacion.alcance} versiones={versiones} className="mt-3" />}
           {tecnico()}
         </>
       )}
@@ -289,14 +289,45 @@ export function ComparacionSellos({ detalle }: { detalle: DetalleInconsistencia 
 
 /**
  * HU-26 escenario 4: el resultado declara qué certifica y qué no. El alcance
- * que envía el backend se muestra tal cual, a la vista; sin él, una línea
- * corta a la vista y el texto completo en «Detalles técnicos» (`completo`).
+ * que envía el backend se muestra tal cual. Sin él, a la vista va una frase
+ * por cada punto del criterio (qué detecta, el límite de cada versión de
+ * sellado presente, que no equivale a inmutabilidad ni certifica toda la
+ * historia, y que no es una certificación sanitaria ni regulatoria); el texto
+ * normativo completo queda en «Detalles técnicos» (`completo`).
  */
-export function AlcanceVerificacion({ texto, completo = false, className }: { texto?: string; completo?: boolean; className?: string }) {
+export function AlcanceVerificacion({
+  texto,
+  completo = false,
+  versiones = [],
+  className,
+}: {
+  texto?: string
+  completo?: boolean
+  /** Versiones de sellado verificadas; vacío = desconocidas, se declaran ambos límites. */
+  versiones?: number[]
+  className?: string
+}) {
   const { t } = useTranslation()
+  if (texto || completo) {
+    return (
+      <p data-testid={texto ? 'alcance-verificacion' : undefined} className={cn('max-w-[72ch] text-meta text-muted', className)}>
+        {texto ?? t('trazabilidad.alcanceVerificacion')}
+      </p>
+    )
+  }
+  const desconocidas = versiones.length === 0
+  const lineas = [
+    'detecta',
+    (desconocidas || versiones.some((v) => v < 3)) && 'sinClave',
+    (desconocidas || versiones.some((v) => v >= 3)) && 'conClave',
+    'noInmutable',
+    'noCertifica',
+  ].filter((l): l is string => Boolean(l))
   return (
-    <p data-testid={completo && !texto ? undefined : 'alcance-verificacion'} className={cn('max-w-[72ch] text-meta text-muted', className)}>
-      {texto ?? t(completo ? 'trazabilidad.alcanceVerificacion' : 'trazabilidad.alcanceCorto')}
-    </p>
+    <ul data-testid="alcance-verificacion" className={cn('max-w-[72ch] space-y-0.5 text-meta text-muted', className)}>
+      {lineas.map((l) => (
+        <li key={l}>{t(`trazabilidad.alcanceLineas.${l}`)}</li>
+      ))}
+    </ul>
   )
 }
