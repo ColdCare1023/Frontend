@@ -155,6 +155,7 @@ describe('contrato con el backend — Dispositivos', () => {
     const ejemplo: Required<RevocacionCredencial> = {
       device_id: 'FARM-09', revocada_en: '2026-11-29T10:00:00Z', credencial_broker_retirada: true, sesion_broker_cerrada: false,
       broker_pendiente: 'expulsar_sesion', broker_pendiente_motivo: 'api_broker_error', mensaje_broker: 'Reintente la expulsión.',
+      resultado_broker: 'error', evento_id: '6b1f3a3e-1c1e-4b55-9a0b-2b7a3c2d1e10',
     }
     expect(Object.keys(ejemplo).sort()).toEqual(Object.keys(esquema.properties).sort())
     expect(errores(ejemplo, { $ref: '#/components/schemas/RevocacionCredencialResponse' })).toEqual([])

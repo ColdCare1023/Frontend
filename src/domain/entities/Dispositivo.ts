@@ -118,7 +118,15 @@ export interface CredencialRotada {
   sesion_broker_cerrada: boolean | null
   /** HU-44: rotación por compromiso pendiente en la consola: la telemetría se retiene. */
   telemetria_retenida?: boolean
+  /** HU-44 esc. 3 (aditivos): pendiente en el broker, resultado global y evento unificado. */
+  broker_pendiente?: OperacionBroker | null
+  broker_pendiente_motivo?: string | null
+  resultado_broker?: ResultadoBroker | null
+  evento_id?: string | null
 }
+
+/** HU-44 esc. 3: resultado de una rotación o revocación en el broker (evento OPERACION_CREDENCIAL_DISPOSITIVO). */
+export type ResultadoBroker = 'sincronizado' | 'broker_pendiente' | 'error'
 
 /**
  * HU-44 esc. 3: respuesta de la revocación. En el backend la credencial queda
@@ -135,6 +143,9 @@ export interface RevocacionCredencial {
   broker_pendiente_motivo?: string | null
   /** Instrucción del backend cuando el broker no completó la revocación. */
   mensaje_broker?: string | null
+  /** HU-44 esc. 3: resultado global; ausente en backends anteriores. */
+  resultado_broker?: ResultadoBroker | null
+  evento_id?: string | null
 }
 
 /**
@@ -142,6 +153,7 @@ export interface RevocacionCredencial {
  * la credencial y no dejó la sesión abierta. Sin cuerpo no se sabe: no lo está.
  */
 export function revocacionCompletaEnBroker(revocacion: RevocacionCredencial | null | undefined): boolean {
+  if (revocacion?.resultado_broker) return revocacion.resultado_broker === 'sincronizado'
   return revocacion?.credencial_broker_retirada === true && revocacion.sesion_broker_cerrada !== false
 }
 
