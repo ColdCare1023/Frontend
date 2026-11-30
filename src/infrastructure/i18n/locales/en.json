@@ -2031,7 +2031,7 @@
     "muestraIlustrativa": "Illustrative, non-reportable value",
     "estadoNoVerificado": "Evaluation not verified.",
     "contextoNoVerificado": "It is not compared with the criterion.",
-    "contextoUmbral": "Prototype criterion: {{umbral}} or higher.",
+    "contextoUmbral": "Prototype criterion: {{umbral}} or higher. It does not show the refrigerator's current status.",
     "exactitudGeneral": "Correct classifications",
     "definicionExactitud": "Share of cases classified correctly.",
     "deteccionCriticas": "Critical excursion detection",

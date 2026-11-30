@@ -2031,7 +2031,7 @@
     "muestraIlustrativa": "Valor ilustrativo, no reportable",
     "estadoNoVerificado": "Evaluación no verificada.",
     "contextoNoVerificado": "No se compara con el criterio.",
-    "contextoUmbral": "Criterio del prototipo: {{umbral}} o más.",
+    "contextoUmbral": "Criterio del prototipo: {{umbral}} o más. No indica el estado actual del refrigerador.",
     "exactitudGeneral": "Clasificaciones correctas",
     "definicionExactitud": "Porcentaje de casos clasificados correctamente.",
     "deteccionCriticas": "Detección de excursiones críticas",
