@@ -1185,7 +1185,14 @@
     "generadoAnuncio": "Reporte generado: {{lecturas}} lecturas, {{alertas}} alertas y {{registros}} registros de trazabilidad.",
     "descargas": "Descargas",
     "curvaLeyenda": "Equipos en la curva",
-    "ubicacionPeriodo": "Ubicación del sensor en el periodo"
+    "ubicacionPeriodo": "Ubicación del sensor en el periodo",
+    "ubicacionSinDato": "Sin ubicación registrada",
+    "ubicacionCambio": "{{anterior}} → {{nuevo}} desde {{fecha}}",
+    "ubicacionInstalador": "Instalado por {{nombre}}",
+    "ubicacionHistorial_one": "{{count}} cambio en el historial de configuración",
+    "ubicacionHistorial_other": "{{count}} cambios en el historial de configuración",
+    "ubicacionPosteriores_one": "{{count}} cambio posterior al periodo",
+    "ubicacionPosteriores_other": "{{count}} cambios posteriores al periodo"
   },
   "auditoria": {
     "titulo": "Bitácora de auditoría",
