@@ -81,7 +81,7 @@ function lectura(): LecturaTermica {
 }
 
 function celdaCalibracion(): HTMLElement {
-  const titulo = screen.getByText('Calibración', { selector: 'dt span' })
+  const titulo = screen.getByText('Calibración', { selector: 'dt' })
   return titulo.closest('div') as HTMLElement
 }
 

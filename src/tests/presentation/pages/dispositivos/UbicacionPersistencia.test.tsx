@@ -109,7 +109,7 @@ describe('HU-51 esc. 1: ubicación del DS18B20 visible en la ficha y persistente
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Editar ubicación de FARM-01-CDL' }))
-    const campo = screen.getByLabelText('Ubicación')
+    const campo = screen.getByRole('textbox', { name: 'Ubicación' })
     await user.clear(campo)
     await user.type(campo, 'Almacén QA — puerta, sonda DS18B20 a media altura')
     await user.click(screen.getByRole('button', { name: 'Guardar' }))

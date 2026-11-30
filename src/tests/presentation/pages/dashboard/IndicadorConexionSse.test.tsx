@@ -106,7 +106,7 @@ describe('HU-32 esc. 2: indicador «Reconectando…» al perder la red o el back
   const avanzar = (ms: number) => act(async () => {
     await vi.advanceTimersByTimeAsync(ms)
   })
-  const indicador = () => screen.queryByText('Reconectando al flujo de lecturas…')
+  const indicador = () => screen.queryByText('Reconectando…')
 
   async function conectar() {
     const vista = render(<Arnes />)
