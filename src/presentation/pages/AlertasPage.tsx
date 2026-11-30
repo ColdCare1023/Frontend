@@ -371,6 +371,16 @@ export function AlertasPage({ integrada = false }: { integrada?: boolean } = {})
                   className="grid w-full grid-cols-4 sm:inline-flex sm:w-auto"
                   botonClassName="px-1.5 text-meta sm:px-3 sm:text-body"
                 />
+                {/* HU-54: aviso corto arriba para que el QF vea un SIN_DATOS sin bajar hasta el panel.
+                    Con la lista vacía, el estado vacío ya trae su propio enlace. */}
+                {(incidentesActivos ?? 0) > 0 && ordenadas.length > 0 && (
+                  <a
+                    href="#incidentes-operativos"
+                    className="inline-flex min-h-11 items-center rounded-sm px-2 text-meta font-medium text-warning-700 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {t('alertas.resumen.verIncidentes', { count: incidentesActivos ?? 0 })}
+                  </a>
+                )}
               </div>
 
               {errorCarga ? (

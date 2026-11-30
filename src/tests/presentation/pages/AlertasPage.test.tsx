@@ -546,4 +546,27 @@ describe('HU-54: el enlace del correo SIN_DATOS lleva al rail de incidentes', ()
     expect(item).toHaveTextContent('Sin datos')
     expect(within(tarjeta).getByText('1 activo')).toBeInTheDocument()
   })
+
+  it('con alertas en la lista, avisa del incidente activo encima de la tabla', () => {
+    sesionCon('farmaceutico')
+    useIncidentesOperativos.mockReturnValue({ incidentes: [sinDatos], cargando: false, errorCarga: false, consultar: vi.fn() })
+    montarEn('/alertas', [alerta()])
+
+    const [aviso] = screen.getAllByRole('link', { name: 'Ver 1 incidente activo' })
+    expect(aviso).toBeVisible()
+    expect(aviso).toHaveAttribute('href', '#incidentes-operativos')
+    expect(aviso.compareDocumentPosition(screen.getByRole('table')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('sin incidentes activos no muestra el aviso encima de la tabla', () => {
+    sesionCon('farmaceutico')
+    useIncidentesOperativos.mockReturnValue({ incidentes: [], cargando: false, errorCarga: false, consultar: vi.fn() })
+    montarEn('/alertas', [alerta()])
+
+    const tabla = screen.getByRole('table')
+    const antesDeTabla = screen
+      .queryAllByRole('link', { name: /incidentes? activos?/i })
+      .filter((enlace) => enlace.compareDocumentPosition(tabla) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(antesDeTabla).toHaveLength(0)
+  })
 })
