@@ -374,8 +374,25 @@ describe('Detalle de dispositivo (pestañas)', () => {
     expect(screen.queryByRole('button', { name: 'Revocar credencial…' })).toBeNull()
   })
 
+  it('HU-44 esc. 3: una baja con el broker incompleto no se anuncia como éxito silencioso', async () => {
+    const darDeBaja = vi.fn().mockResolvedValue({
+      estado: 'ok',
+      broker: { resultado_broker: 'error', sesion_broker_cerrada: false, broker_pendiente: 'expulsar_sesion',
+        mensaje_broker: 'La API del broker no expulsó la sesión abierta del nodo.' },
+    })
+    montar([dispositivo()], { darDeBaja }, '/dispositivos/FARM-01-CDL?tab=seguridad')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Dar de baja…' }))
+    const dialogo = screen.getByRole('alertdialog')
+    await user.click(within(dialogo).getByRole('button', { name: 'Confirmar' }))
+    const aviso = await within(dialogo).findByRole('alert')
+    expect(aviso).toHaveTextContent(/el broker no completó el retiro de la credencial/i)
+    expect(aviso).toHaveTextContent('La API del broker no expulsó la sesión abierta del nodo.')
+    expect(within(dialogo).queryByText('Dispositivo dado de baja correctamente.')).not.toBeInTheDocument()
+  })
+
   it('HU-43: dar de baja pide motivo y anuncia que el histórico se conserva', async () => {
-    const darDeBaja = vi.fn().mockResolvedValue('ok')
+    const darDeBaja = vi.fn().mockResolvedValue({ estado: 'ok', broker: { resultado_broker: 'sincronizado' } })
     montar([dispositivo()], { darDeBaja }, '/dispositivos/FARM-01-CDL?tab=seguridad')
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Dar de baja…' }))

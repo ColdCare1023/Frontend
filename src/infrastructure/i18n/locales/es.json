@@ -1553,6 +1553,7 @@
     "deviceIdReemplazo": "Código del equipo de reemplazo (opcional)",
     "deviceIdReemplazoPlaceholder": "esp32-nuevo",
     "bajaExitosa": "Dispositivo dado de baja correctamente.",
+    "bajaBrokerIncompleto": "Dispositivo dado de baja en el sistema, pero el broker no completó el retiro de la credencial o la expulsión de la sesión.",
     "procesando": "Procesando…",
     "confirmar": "Confirmar",
     "motivos": {

@@ -1553,6 +1553,7 @@
     "deviceIdReemplazo": "Replacement equipment code (optional)",
     "deviceIdReemplazoPlaceholder": "esp32-new",
     "bajaExitosa": "Device decommissioned successfully.",
+    "bajaBrokerIncompleto": "Device decommissioned in the system, but the broker did not finish removing the credential or closing the session.",
     "procesando": "Processing…",
     "confirmar": "Confirm",
     "motivos": {

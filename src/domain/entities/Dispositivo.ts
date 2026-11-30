@@ -129,6 +129,26 @@ export interface CredencialRotada {
 export type ResultadoBroker = 'sincronizado' | 'broker_pendiente' | 'error'
 
 /**
+ * HU-44 esc. 3: la baja también revoca la credencial. Campos aditivos de
+ * `DispositivoBajaResponse` con lo que hizo el broker; ausentes en backends
+ * anteriores.
+ */
+export interface ResultadoBajaBroker {
+  credencial_broker_retirada?: boolean | null
+  sesion_broker_cerrada?: boolean | null
+  broker_pendiente?: OperacionBroker | null
+  mensaje_broker?: string | null
+  resultado_broker?: ResultadoBroker | null
+  evento_id?: string | null
+}
+
+/** Solo «sincronizado» es éxito; sin `resultado_broker` (backend anterior) no se sabe y se conserva el aviso de siempre. */
+export function bajaCompletaEnBroker(baja: ResultadoBajaBroker | null | undefined): boolean {
+  if (!baja?.resultado_broker) return true
+  return baja.resultado_broker === 'sincronizado'
+}
+
+/**
  * HU-44 esc. 3: respuesta de la revocación. En el backend la credencial queda
  * revocada de inmediato; esto dice qué hizo el broker.
  */

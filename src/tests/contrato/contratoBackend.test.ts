@@ -8,7 +8,7 @@ import { obtenerEvidenciaInferencia } from '@/application/hooks/useEvidenciaInfe
 import { cuerpoCalibracion } from '@/application/hooks/useCalibracion'
 import { cuerpoDesactivacion, cuerpoRegistroVersion } from '@/application/hooks/useVersionesModelo'
 import { TIME_QUALITY_LECTURA } from '@/domain/entities/LecturaTermica'
-import { OPERACIONES_BROKER, type RevocacionCredencial } from '@/domain/entities/Dispositivo'
+import { OPERACIONES_BROKER, type ResultadoBajaBroker, type RevocacionCredencial } from '@/domain/entities/Dispositivo'
 import { TIPOS_DISCREPANCIA } from '@/domain/entities/RegistroTrazabilidad'
 import es from '@/infrastructure/i18n/locales/es.json'
 import en from '@/infrastructure/i18n/locales/en.json'
@@ -159,6 +159,19 @@ describe('contrato con el backend — Dispositivos', () => {
     }
     expect(Object.keys(ejemplo).sort()).toEqual(Object.keys(esquema.properties).sort())
     expect(errores(ejemplo, { $ref: '#/components/schemas/RevocacionCredencialResponse' })).toEqual([])
+  })
+
+  it('HU-44 esc. 3: la baja responde con el resultado en el broker (DispositivoBajaResponse)', () => {
+    const operacion = (openapi as unknown as {
+      paths: Record<string, Record<string, { responses: Record<string, { content?: Record<string, { schema: { $ref?: string } }> }> }>>
+    }).paths['/api/dispositivos/{device_id}/baja'].post
+    expect(operacion.responses['200']?.content?.['application/json'].schema.$ref).toBe('#/components/schemas/DispositivoBajaResponse')
+    const esquema = (openapi as unknown as { components: { schemas: Record<string, { properties: Record<string, unknown> }> } })
+      .components.schemas.DispositivoBajaResponse
+    const campos: Array<keyof Required<ResultadoBajaBroker>> = [
+      'credencial_broker_retirada', 'sesion_broker_cerrada', 'broker_pendiente', 'mensaje_broker', 'resultado_broker', 'evento_id',
+    ]
+    for (const campo of campos) expect(esquema.properties).toHaveProperty(campo)
   })
 
   it('HU-44 esc. 3: broker_pendiente usa las operaciones que publica la API, todas traducidas', () => {
