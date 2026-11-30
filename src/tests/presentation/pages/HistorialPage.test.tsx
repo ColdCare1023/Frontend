@@ -203,7 +203,7 @@ describe('HistorialPage — HU-34/HU-35: riesgo efectivo y puerta MC-38 opcional
     montar([lectura({ nivel_riesgo: 'riesgo_preventivo', riesgo_efectivo: 'excursion_critica' })])
 
     // La celda de riesgo debe reflejar `riesgo_efectivo`, no `nivel_riesgo`.
-    expect(screen.getByRole('cell', { name: /excursión crítica/i })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: /fuera de rango/i })).toBeInTheDocument()
   })
 
   it('distingue un sensor ausente de una puerta cerrada al consultar el detalle', async () => {

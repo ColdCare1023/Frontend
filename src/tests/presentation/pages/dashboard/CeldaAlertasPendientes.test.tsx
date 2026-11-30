@@ -44,13 +44,13 @@ describe('Dashboard — Alertas pendientes', () => {
   it('cada fila dice el nivel y el pico del episodio, con el equipo y la duración debajo', () => {
     renderizar([alerta({ temperatura_pico: 9.6, duracion_s: 2400, iniciada_en: HACE_HORAS(20) })])
     const fila = screen.getAllByRole('listitem')[0]
-    expect(fila).toHaveTextContent(/Excursión crítica · 9\.6\s°C/)
+    expect(fila).toHaveTextContent(/Fuera de rango · 9\.6\s°C/)
     expect(fila).toHaveTextContent(/Refrigerador principal · .* · 40\smin/)
   })
 
   it('sin pico registrado (alertas anteriores a la evidencia) muestra solo el nivel', () => {
     renderizar([alerta({ nivel_riesgo: 'riesgo_preventivo' })])
-    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/^Riesgo preventivo/)
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/^A punto de salir del rango/)
   })
 
   it('con menos de 3 pendientes completa la lista con la última atendida', () => {
@@ -63,8 +63,8 @@ describe('Dashboard — Alertas pendientes', () => {
 
   it('la cinta de pendientes dice cuándo empezaron, para lector de pantalla', () => {
     renderizar([alerta({ iniciada_en: HACE_HORAS(20), duracion_s: 2400 })])
-    const cinta = screen.getByRole('img', { name: /Alertas pendientes en las últimas 24 h: Excursión crítica, Refrigerador principal/ })
-    expect(within(cinta).getAllByTitle(/^Excursión crítica · /)).toHaveLength(1)
+    const cinta = screen.getByRole('img', { name: /Alertas pendientes en las últimas 24 h: Fuera de rango, Refrigerador principal/ })
+    expect(within(cinta).getAllByTitle(/^Fuera de rango · /)).toHaveLength(1)
   })
 
   it('con 3 o más pendientes no añade la atendida ni la cinta', () => {

@@ -81,7 +81,7 @@ describe('AlertasPage (RF-09, RF-10, HU-20/21/23/27/41)', () => {
 
     expect(screen.getByText('FARM-01-CDL')).toBeInTheDocument()
     const fila = screen.getByRole('row', { name: /FARM-01-CDL/ })
-    expect(fila).toHaveTextContent('Excursión crítica')
+    expect(fila).toHaveTextContent('Fuera de rango')
     await userEvent.setup().click(within(fila).getByRole('button', { name: /ver cronología/i }))
     expect(within(await screen.findByRole('dialog')).getByRole('heading', { name: /fuera del rango 2-8/i })).toBeVisible()
   })
@@ -255,7 +255,7 @@ describe('AlertasPage (RF-09, RF-10, HU-20/21/23/27/41)', () => {
   it('no muestra esqueleto durante un refresco en segundo plano', () => {
     montar([alerta()], { cargando: false, refrescando: true })
 
-    expect(screen.getByRole('row', { name: /FARM-01-CDL/ })).toHaveTextContent('Excursión crítica')
+    expect(screen.getByRole('row', { name: /FARM-01-CDL/ })).toHaveTextContent('Fuera de rango')
     expect(screen.getByRole('region', { name: 'Alertas' })).not.toHaveAttribute('aria-busy')
     expect(screen.queryByText('Cargando…')).not.toBeInTheDocument()
   })

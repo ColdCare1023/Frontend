@@ -130,8 +130,8 @@
   },
   "riesgo": {
     "normal": "Normal",
-    "riesgo_preventivo": "Riesgo preventivo",
-    "excursion_critica": "Excursión crítica",
+    "riesgo_preventivo": "A punto de salir del rango",
+    "excursion_critica": "Fuera de rango",
     "sin_clasificacion_ia": "Sin clasificación IA",
     "falla_sensor": "Falla de sensor",
     "detalle": {
@@ -2636,8 +2636,8 @@
     "equipos": "Equipos",
     "estado": {
       "normal": "Normal",
-      "riesgo_preventivo": "Preventivo",
-      "excursion_critica": "Crítico",
+      "riesgo_preventivo": "A punto de salir del rango",
+      "excursion_critica": "Fuera de rango",
       "sin_clasificacion_ia": "Sin clasificación IA",
       "falla_sensor": "Falla de sensor",
       "sin_datos": "Sin datos",

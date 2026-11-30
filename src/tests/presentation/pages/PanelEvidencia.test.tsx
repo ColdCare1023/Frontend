@@ -195,7 +195,7 @@ describe('PanelEvidencia: predicción preventiva (HU-18/HU-47)', () => {
     expect(bloque.getByText('p-1.2.0')).toBeInTheDocument()
     expect(bloque.getByText('30 min')).toBeInTheDocument()
     expect(bloque.getByText('ds18b20+sht31')).toBeInTheDocument()
-    expect(bloque.getByText('Riesgo preventivo')).toBeInTheDocument()
+    expect(bloque.getByText('A punto de salir del rango')).toBeInTheDocument()
     expect(bloque.getByText('72.0 %')).toBeInTheDocument()
     expect(bloque.getByText('Versión no aprobada')).toBeInTheDocument()
     expect(bloque.getByText('Experimental')).toBeInTheDocument()

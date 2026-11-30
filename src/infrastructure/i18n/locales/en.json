@@ -130,8 +130,8 @@
   },
   "riesgo": {
     "normal": "Normal",
-    "riesgo_preventivo": "Preventive risk",
-    "excursion_critica": "Critical excursion",
+    "riesgo_preventivo": "About to leave the range",
+    "excursion_critica": "Out of range",
     "sin_clasificacion_ia": "No AI classification",
     "falla_sensor": "Sensor fault",
     "detalle": {
@@ -2636,8 +2636,8 @@
     "equipos": "Devices",
     "estado": {
       "normal": "Normal",
-      "riesgo_preventivo": "Preventive",
-      "excursion_critica": "Critical",
+      "riesgo_preventivo": "About to leave the range",
+      "excursion_critica": "Out of range",
       "sin_clasificacion_ia": "No AI classification",
       "falla_sensor": "Sensor fault",
       "sin_datos": "No data",

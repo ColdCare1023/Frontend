@@ -213,7 +213,7 @@ test('demo: simular excursión crítica hace llegar una fila nueva sin recargar'
   // La alerta llega por el stream en vivo, como por SSE: una fila más, con su evidencia.
   await expect(page.getByRole('row')).toHaveCount(filas + 1)
   // La fila simulada (id `al-sim-…`): la serie demo puede traer otra de 8.6 °C.
-  const nueva = page.locator('tr[data-alerta-id^="al-sim-"]').filter({ hasText: 'Excursión crítica' })
+  const nueva = page.locator('tr[data-alerta-id^="al-sim-"]').filter({ hasText: 'Fuera de rango' })
   await expect(nueva).toBeVisible()
   // Evidencia: el pico con su Regla S (el lector oye «Pico 8.6 °C»).
   await expect(nueva).toContainText(/Pico 8\.6\s°C/)
