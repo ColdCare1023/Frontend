@@ -29,7 +29,7 @@ import { Detalles } from '../components/ui/detalles'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../components/ui/dialog'
 import { Input, Label, NativeSelect } from '../components/ui/input'
 import { SelectorFecha } from '../components/ui/selector-fecha'
-import { etiquetaEvento, resumenPayload } from './trazabilidad/iconosEvento'
+import { etiquetaEvento, resumenPayload, temperaturasDeAlertas } from './trazabilidad/iconosEvento'
 import { AlcanceVerificacion, ComparacionSellos, VeredictoCadena } from './trazabilidad/VeredictoCadena'
 import { puedeAccion } from '@/presentation/permisosAcciones'
 
@@ -90,6 +90,7 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
   }
   const visibles = useMemo(() => registros.slice(...rangoPagina(pagina, tamanoPagina)), [registros, pagina, tamanoPagina])
   const porDia = useMemo(() => contarPorDia(registros, fechaDe), [registros])
+  const temperaturaAlerta = useMemo(() => temperaturasDeAlertas(registros), [registros])
   const equiposVistos = useMemo(
     () => [...new Set([...cadenas.filter((c) => !c.es_sistema).map((c) => c.chain_id), ...registros.flatMap((r) => (r.device_id ? [r.device_id] : []))])].sort(),
     [cadenas, registros],
@@ -311,7 +312,7 @@ export function TrazabilidadPage({ integrada = false }: { integrada?: boolean } 
           }
           renderCeldas={(r) => {
             const corrupto = detalle?.id === r.id
-            const resumen = resumenPayload(r, t)
+            const resumen = resumenPayload(r, t, temperaturaAlerta.get(r.id))
             return (
               <>
                 {/* La cadena de custodia como carril: un nodo neutro por registro. */}

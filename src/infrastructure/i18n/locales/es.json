@@ -1139,7 +1139,8 @@
     },
     "resumenPayload": {
       "lectura": "{{temp}} °C · {{riesgo}}",
-      "verificacion": "{{device}} · {{resultado}} · {{n}} registros"
+      "verificacion": "{{device}} · {{resultado}} · {{n}} registros",
+      "alerta": "{{nivel}} · {{temp}} °C"
     },
     "vacio": {
       "filtrosTitulo": "Sin registros para este filtro",

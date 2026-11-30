@@ -296,6 +296,40 @@ describe('TrazabilidadPage — rediseño P6 (veredicto y registros)', () => {
     expect(detalle).toHaveTextContent('b'.repeat(64))
     expect(detalle).toHaveTextContent(/contenido del registro/i)
   })
+
+  it('una alerta se rotula corta en la lista; el texto del backend queda en su detalle', async () => {
+    comoRol('auditor')
+    const MENSAJE = 'Excursión crítica: la temperatura está fuera del rango 2-8 C.'
+    const alertas = [0, 1, 2, 3].flatMap((i) => [
+      registro({
+        id: `l-${i}`,
+        tipo_evento: 'LECTURA_TERMICA',
+        timestamp: `2026-07-25T12:0${i}:00Z`,
+        payload: { temperatura_interna: 26.7 + i, riesgo_efectivo: 'excursion_critica' },
+      }),
+      registro({
+        id: `a-${i}`,
+        tipo_evento: 'ALERTA_TERMICA',
+        timestamp: `2026-07-25T12:0${i}:01Z`,
+        payload: { nivel_riesgo: 'excursion_critica', mensaje: MENSAJE },
+      }),
+    ])
+    montar({ registros: alertas })
+    expect(screen.getAllByText('Fuera de rango · 26.7 °C').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Fuera de rango · 29.7 °C').length).toBeGreaterThan(0)
+    expect(screen.queryByText(MENSAJE)).not.toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('button', { name: /ver detalle de «alerta de temperatura»/i })[0])
+    expect(screen.getAllByText(MENSAJE)).toHaveLength(1)
+  })
+
+  it('sin la lectura que la abrió, la alerta muestra solo su nivel', () => {
+    comoRol('auditor')
+    montar({
+      registros: [registro({ id: 'a-1', tipo_evento: 'ALERTA_TERMICA', payload: { nivel_riesgo: 'riesgo_preventivo', mensaje: 'Riesgo preventivo: ...' } })],
+    })
+    expect(screen.getAllByText('A punto de salir del rango').length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Riesgo preventivo: \.\.\./)).not.toBeInTheDocument()
+  })
 })
 
 describe('TrazabilidadPage — HU-26: verificación por chain_id', () => {
