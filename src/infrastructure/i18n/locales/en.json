@@ -1196,12 +1196,11 @@
   },
   "auditoria": {
     "titulo": "Audit log",
-    "descripcion": "Critical actions recorded in the system",
     "filtros": "Filters",
     "fecha": "Date",
     "accion": "Action",
     "accionPlaceholder": "E.g. LOGIN_FALLIDO",
-    "ayudaAccion": "Exact action code; pick one from the list.",
+    "ayudaAccion": "Pick an action from the list.",
     "recurso": "Resource",
     "usuario": "User",
     "usuarioId": "User ID",
@@ -1212,9 +1211,9 @@
     "totalEventos": "Recorded actions",
     "fallidos": "Failed or denied",
     "bloqueos": "Temporary lockouts",
-    "alcancePanel": "Supervision and technical evidence of the recorded controls. It is not a security certification or confirmation of an attack.",
-    "bloqueosTemporales_one": "{{count}} temporary access lock recorded. This does not confirm an attack.",
-    "bloqueosTemporales_other": "{{count}} temporary access locks recorded. This does not confirm an attack.",
+    "alcancePanel": "A record of controls. It is not a security certification.",
+    "bloqueosTemporales_one": "{{count}} temporary access lockout recorded.",
+    "bloqueosTemporales_other": "{{count}} temporary access lockouts recorded.",
     "ip": "Source IP",
     "sinRegistros": "There are no recorded actions yet.",
     "eventos": {
@@ -1304,9 +1303,9 @@
     "usuariosDistintos": "Distinct users",
     "sinUsuario": "No session",
     "guia": {
-      "sinFallos": "No failed or denied attempts in the loaded actions.",
-      "fallidos_one": "{{count}} failed or denied action; check its origin in the details.",
-      "fallidos_other": "{{count}} failed or denied actions; check their origin in the details."
+      "sinFallos": "No failed or denied attempts.",
+      "fallidos_one": "{{count}} failed or denied action. Open it for details.",
+      "fallidos_other": "{{count}} failed or denied actions. Open them for details."
     },
     "resultados": {
       "exitoso": "Succeeded",
@@ -1317,13 +1316,13 @@
     "filtroResultado": {
       "etiqueta": "Result",
       "todas": "All",
-      "ayuda": "Queries the server for actions with that result only."
+      "ayuda": "Searches the server for that result only."
     },
     "filtroIp": {
       "etiqueta": "Source IP",
       "placeholder": "E.g. 203.0.113.7",
-      "ayuda": "Queries the server for actions recorded from that IP, not only the loaded rows.",
-      "invalida": "Enter a complete IPv4 or IPv6 address, without a mask (e.g. 203.0.113.7 or 2001:db8::1)."
+      "ayuda": "Searches the server for actions from that IP.",
+      "invalida": "Type a valid IP (IPv4 or IPv6), without a mask."
     },
     "chip": {
       "accion": "Action: {{valor}}",
@@ -1347,7 +1346,7 @@
       "exitosas": "Succeeded",
       "fallidas": "Failed or denied",
       "barra": "{{dia}}: {{total}} actions, {{fallidas}} failed or denied. Filter this day.",
-      "base": "Based on the {{n}} loaded actions",
+      "base": "Based on {{n}} loaded actions",
       "semana": "{{desde}} to {{hasta}}"
     },
     "dia": {
@@ -1395,17 +1394,17 @@
     "vacio": {
       "filtrosTitulo": "No actions for these filters",
       "filtrosDetalle": "Try another period or remove a filter.",
-      "sinDatosDetalle": "Access, user and device actions will appear here.",
+      "sinDatosDetalle": "Sign-ins and changes to users and devices appear here.",
       "actualizar": "Refresh",
-      "categoriaDetalle": "None of the loaded actions belongs to that category. Choose another or show all."
+      "categoriaDetalle": "No action in that category. Pick another."
     },
     "errorFiltros": "Check the filters: the user must be their full identifier (UUID) and the period must be valid.",
-    "usuarioAyuda": "Full user identifier (UUID). “Show only this user”, in a row’s detail, fills it in.",
+    "usuarioAyuda": "Full user ID (UUID). «Only this user» fills it in.",
     "exportando": "Exporting…",
-    "exportarAyuda": "The server exports the audit log with the period, user, action and result filters (up to 10,000 rows); the category is not applied. The export itself is recorded in the audit log.",
+    "exportarAyuda": "Exports up to 10 000 rows with the applied filters, except category. It is logged.",
     "exportarCuota": "You reached the per-minute export limit. Wait a moment.",
     "exportarError": "We could not export the audit log. Try again.",
-    "limiteLista": "The {{n}} most recent actions are shown. Narrow the period or export the CSV (up to 10,000 rows).",
+    "limiteLista": "Showing the {{n}} most recent. Narrow the period or export the CSV.",
     "kpi": {
       "fallidos": "Failed",
       "denegados": "Denied"

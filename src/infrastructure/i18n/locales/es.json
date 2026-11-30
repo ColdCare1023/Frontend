@@ -1196,12 +1196,11 @@
   },
   "auditoria": {
     "titulo": "Bitácora de auditoría",
-    "descripcion": "Acciones críticas registradas en el sistema",
     "filtros": "Filtros",
     "fecha": "Fecha",
     "accion": "Acción",
     "accionPlaceholder": "Ej.: LOGIN_FALLIDO",
-    "ayudaAccion": "Código exacto de la acción; elige uno de la lista.",
+    "ayudaAccion": "Elige una acción de la lista.",
     "recurso": "Recurso",
     "usuario": "Usuario",
     "usuarioId": "ID de usuario",
@@ -1212,9 +1211,9 @@
     "totalEventos": "Acciones registradas",
     "fallidos": "Fallidas o denegadas",
     "bloqueos": "Bloqueos temporales",
-    "alcancePanel": "Supervisión y evidencia técnica de los controles registrados. No constituye una certificación de seguridad ni la confirmación de un ataque.",
-    "bloqueosTemporales_one": "{{count}} bloqueo temporal de acceso registrado. Esto no confirma un ataque.",
-    "bloqueosTemporales_other": "{{count}} bloqueos temporales de acceso registrados. Esto no confirma un ataque.",
+    "alcancePanel": "Registro de controles. No es una certificación de seguridad.",
+    "bloqueosTemporales_one": "{{count}} bloqueo temporal de acceso registrado.",
+    "bloqueosTemporales_other": "{{count}} bloqueos temporales de acceso registrados.",
     "ip": "IP de origen",
     "sinRegistros": "Todavía no hay acciones registradas.",
     "eventos": {
@@ -1304,9 +1303,9 @@
     "usuariosDistintos": "Usuarios distintos",
     "sinUsuario": "Sin sesión",
     "guia": {
-      "sinFallos": "Sin intentos fallidos ni denegados en las acciones cargadas.",
-      "fallidos_one": "{{count}} acción fallida o denegada; revisa su origen en el detalle.",
-      "fallidos_other": "{{count}} acciones fallidas o denegadas; revisa su origen en el detalle."
+      "sinFallos": "Sin intentos fallidos ni denegados.",
+      "fallidos_one": "{{count}} acción fallida o denegada. Ábrela para ver el detalle.",
+      "fallidos_other": "{{count}} acciones fallidas o denegadas. Ábrelas para ver el detalle."
     },
     "resultados": {
       "exitoso": "Exitoso",
@@ -1317,13 +1316,13 @@
     "filtroResultado": {
       "etiqueta": "Resultado",
       "todas": "Todos",
-      "ayuda": "Consulta en el servidor solo las acciones con ese resultado."
+      "ayuda": "Busca en el servidor solo ese resultado."
     },
     "filtroIp": {
       "etiqueta": "IP de origen",
       "placeholder": "Ej.: 203.0.113.7",
-      "ayuda": "Consulta en el servidor las acciones registradas desde esa IP, no solo las filas cargadas.",
-      "invalida": "Escribe una dirección IPv4 o IPv6 completa, sin máscara (p. ej. 203.0.113.7 o 2001:db8::1)."
+      "ayuda": "Busca en el servidor las acciones desde esa IP.",
+      "invalida": "Escribe una IP válida (IPv4 o IPv6), sin máscara."
     },
     "chip": {
       "accion": "Acción: {{valor}}",
@@ -1347,7 +1346,7 @@
       "exitosas": "Exitosas",
       "fallidas": "Fallidas o denegadas",
       "barra": "{{dia}}: {{total}} acciones, {{fallidas}} fallidas o denegadas. Filtrar este día.",
-      "base": "Según las {{n}} acciones cargadas",
+      "base": "Según {{n}} acciones cargadas",
       "semana": "Del {{desde}} al {{hasta}}"
     },
     "dia": {
@@ -1394,18 +1393,18 @@
     },
     "vacio": {
       "filtrosTitulo": "Sin acciones para estos filtros",
-      "filtrosDetalle": "Prueba con otro periodo o quita un filtro.",
-      "sinDatosDetalle": "Las acciones de acceso, usuarios y equipos aparecerán aquí.",
+      "filtrosDetalle": "Prueba otro periodo o quita un filtro.",
+      "sinDatosDetalle": "Aquí verás accesos y cambios de usuarios y equipos.",
       "actualizar": "Actualizar",
-      "categoriaDetalle": "Ninguna acción cargada pertenece a esa categoría. Elige otra o muestra todas."
+      "categoriaDetalle": "Ninguna acción de esa categoría. Elige otra."
     },
     "errorFiltros": "Revisa los filtros: el usuario debe ser su identificador completo (UUID) y el periodo, válido.",
-    "usuarioAyuda": "Identificador completo del usuario (UUID). «Ver solo este usuario», en el detalle de una fila, lo rellena.",
+    "usuarioAyuda": "ID completo del usuario (UUID). «Ver solo este usuario» lo completa.",
     "exportando": "Exportando…",
-    "exportarAyuda": "El servidor exporta la bitácora con los filtros de periodo, usuario, acción y resultado (hasta 10 000 filas); la categoría no se aplica. La exportación queda registrada en la bitácora.",
+    "exportarAyuda": "Exporta hasta 10 000 filas con los filtros aplicados, salvo la categoría. Queda registrado.",
     "exportarCuota": "Alcanzaste el límite de exportaciones por minuto. Espera un momento.",
     "exportarError": "No pudimos exportar la bitácora. Intenta de nuevo.",
-    "limiteLista": "Se muestran las {{n}} acciones más recientes. Acota el periodo o exporta el CSV (hasta 10 000 filas).",
+    "limiteLista": "Se muestran las {{n}} más recientes. Acota el periodo o exporta el CSV.",
     "kpi": {
       "fallidos": "Fallidas",
       "denegados": "Denegadas"

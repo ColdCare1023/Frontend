@@ -1,7 +1,7 @@
 import { SeccionDetalle } from '@/presentation/components/ui/seccion-detalle'
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleCheck, Download, FilterX, Info, Search, ShieldAlert, TriangleAlert } from 'lucide-react'
+import { CircleCheck, Download, Search, ShieldAlert, TriangleAlert } from 'lucide-react'
 
 import { useAuditoria, type FiltrosAuditoria, type ResultadoExportacion } from '@/application/hooks/useAuditoria'
 import { useAuthStore } from '@/application/stores/authStore'
@@ -23,7 +23,7 @@ import { Button } from '../components/ui/button'
 import { Input, Label, NativeSelect } from '../components/ui/input'
 import { SelectorFecha } from '../components/ui/selector-fecha'
 import { TiraEstado } from '../components/ui/tira-estado'
-import { CATEGORIAS_AUDITORIA, clasificarAccion, CODIGOS_SEGURIDAD, ICONO_CATEGORIA, nombreAccion, type CategoriaAuditoria } from './auditoria/categoriasAuditoria'
+import { CATEGORIAS_AUDITORIA, clasificarAccion, CODIGOS_SEGURIDAD, nombreAccion, type CategoriaAuditoria } from './auditoria/categoriasAuditoria'
 import { HistogramaActividad } from './auditoria/HistogramaActividad'
 import { esFallida } from './auditoria/categoriasAuditoria'
 
@@ -218,12 +218,7 @@ export function AuditoriaPage() {
       ? t('auditoria.meta', { n: registros.length, desde: fechaHora(registros.at(-1)?.created_at).split(',')[0], hasta: fechaHora(registros[0].created_at).split(',')[0] })
       : undefined
 
-  const alcance = (
-    <p className="flex items-start gap-1.5 text-meta text-faint">
-      <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-      {t('auditoria.alcancePanel')}
-    </p>
-  )
+  const alcance = <p className="text-meta text-faint">{t('auditoria.alcancePanel')}</p>
 
   const barra = (
     <>
@@ -317,7 +312,6 @@ export function AuditoriaPage() {
           <Button type="submit" size="sm">{t('historial.aplicar')}</Button>
           {hayFiltros && (
             <Button type="button" variant="ghost" size="sm" className="text-muted" onClick={limpiar}>
-              <FilterX aria-hidden />
               {t('historial.limpiar')}
             </Button>
           )}
@@ -391,17 +385,13 @@ export function AuditoriaPage() {
             </>
           }
           renderCeldas={(r) => {
-            const { icono: Icono } = clasificarAccion(r.accion)
             return (
               <>
                 <CeldaRegistro area="oculta" className="nums whitespace-nowrap text-body text-subtle">{hora(r.created_at)}</CeldaRegistro>
                 <CeldaRegistro area="a">
-                  <div className="flex min-w-0 items-start gap-2.5">
-                    <Icono aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
-                    <div className="min-w-0">
-                      <p className="truncate text-body text-foreground">{nombreAccion(r.accion, t)}</p>
-                      <p className="nums text-meta text-muted sm:hidden">{hora(r.created_at)}</p>
-                    </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-body text-foreground">{nombreAccion(r.accion, t)}</p>
+                    <p className="nums text-meta text-muted sm:hidden">{hora(r.created_at)}</p>
                   </div>
                 </CeldaRegistro>
                 <CeldaRegistro area="c">
@@ -471,7 +461,7 @@ export function AuditoriaPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader titulo={t('auditoria.titulo')} descripcion={t('auditoria.descripcion')} meta={meta}>
+      <PageHeader titulo={t('auditoria.titulo')} meta={meta}>
         <Button
           variant="secondary"
           onClick={() => void exportarCsv()}
@@ -492,8 +482,7 @@ export function AuditoriaPage() {
         </p>
       )}
       {limite != null && registros.length >= limite && (
-        <p role="status" className="flex items-center gap-1.5 text-meta text-faint">
-          <Info aria-hidden className="size-3.5 shrink-0" />
+        <p role="status" className="text-meta text-faint">
           {t('auditoria.limiteLista', { n: limite })}
         </p>
       )}
@@ -519,7 +508,6 @@ export function AuditoriaPage() {
             <TarjetaRail titulo={t('auditoria.rail.categorias')}>
               <ul className="-mx-2 space-y-0.5">
                 {porCategoria.map(({ categoria: c, total, fallidas }) => {
-                  const Icono = ICONO_CATEGORIA[c]
                   const activa = categoria === c
                   return (
                     <li key={c}>
@@ -533,7 +521,6 @@ export function AuditoriaPage() {
                         )}
                       >
                         <span className="flex w-full items-center gap-2 text-body">
-                          <Icono aria-hidden className="size-4 shrink-0 text-muted" />
                           <span className="min-w-0 flex-1 truncate text-foreground">{t(`auditoria.categorias.${c}`)}</span>
                           {fallidas > 0 && <span className="nums text-meta text-critical">{t('auditoria.dia.fallidas', { count: fallidas })}</span>}
                           <span className="nums text-meta text-muted">{total}</span>
